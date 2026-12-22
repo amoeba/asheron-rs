@@ -53,6 +53,7 @@ impl crate::writers::ACWritable for PacketHeaderFlags {
 #[repr(u16)]
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TryFromPrimitive)]
 pub enum FragmentGroup {
+    Logon = 0x4,
     Event = 0x5,
     Private = 0x9,
     Object = 0xA,
@@ -75,6 +76,7 @@ impl crate::writers::ACWritable for FragmentGroup {
 impl std::fmt::Display for FragmentGroup {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let s = match self {
+            FragmentGroup::Logon => "Logon",
             FragmentGroup::Event => "Event",
             FragmentGroup::Private => "Private",
             FragmentGroup::Object => "Object",
