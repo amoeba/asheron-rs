@@ -53,6 +53,8 @@ impl crate::writers::ACWritable for PacketHeaderFlags {
 #[repr(u16)]
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TryFromPrimitive)]
 pub enum FragmentGroup {
+    Weenie = 0x3,
+    Logon = 0x4,
     Event = 0x5,
     Private = 0x9,
     Object = 0xA,
@@ -75,6 +77,8 @@ impl crate::writers::ACWritable for FragmentGroup {
 impl std::fmt::Display for FragmentGroup {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let s = match self {
+            FragmentGroup::Weenie => "Weenie",
+            FragmentGroup::Logon => "Logon",
             FragmentGroup::Event => "Event",
             FragmentGroup::Private => "Private",
             FragmentGroup::Object => "Object",
@@ -6072,6 +6076,7 @@ impl std::fmt::Display for Command {
 #[repr(u16)]
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TryFromPrimitive)]
 pub enum StanceMode {
+    Invalid = 0x0,
     HandCombat = 0x3C,
     NonCombat = 0x3D,
     SwordCombat = 0x3E,
@@ -6107,6 +6112,7 @@ impl crate::writers::ACWritable for StanceMode {
 impl std::fmt::Display for StanceMode {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let s = match self {
+            StanceMode::Invalid => "Invalid",
             StanceMode::HandCombat => "HandCombat",
             StanceMode::NonCombat => "NonCombat",
             StanceMode::SwordCombat => "SwordCombat",
