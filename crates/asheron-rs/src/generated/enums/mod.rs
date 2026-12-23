@@ -50,43 +50,6 @@ impl crate::writers::ACWritable for PacketHeaderFlags {
     }
 }
 
-#[repr(u16)]
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TryFromPrimitive)]
-pub enum FragmentGroup {
-    Weenie = 0x3,
-    Logon = 0x4,
-    Event = 0x5,
-    Private = 0x9,
-    Object = 0xA,
-}
-
-impl crate::readers::ACDataType for FragmentGroup {
-    fn read(reader: &mut dyn ACReader) -> Result<Self, Box<dyn std::error::Error>> {
-        let value = crate::readers::read_u16(reader)?;
-        Ok(FragmentGroup::try_from(value)?)
-    }
-}
-
-impl crate::writers::ACWritable for FragmentGroup {
-    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
-        crate::writers::write_u16(writer, self.clone() as u16)?;
-        Ok(())
-    }
-}
-
-impl std::fmt::Display for FragmentGroup {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let s = match self {
-            FragmentGroup::Weenie => "Weenie",
-            FragmentGroup::Logon => "Logon",
-            FragmentGroup::Event => "Event",
-            FragmentGroup::Private => "Private",
-            FragmentGroup::Object => "Object",
-        };
-        write!(f, "{}", s)
-    }
-}
-
 /// The type of server to switch
 #[repr(u32)]
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TryFromPrimitive)]
@@ -189,7 +152,8 @@ impl std::fmt::Display for NetAuthType {
     }
 }
 
-#[repr(u32)]
+/// Queue that handles a message, sent in each fragment header
+#[repr(u16)]
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TryFromPrimitive)]
 pub enum GameMessageGroup {
     Event = 0x1,
@@ -206,14 +170,14 @@ pub enum GameMessageGroup {
 
 impl crate::readers::ACDataType for GameMessageGroup {
     fn read(reader: &mut dyn ACReader) -> Result<Self, Box<dyn std::error::Error>> {
-        let value = crate::readers::read_u32(reader)?;
+        let value = crate::readers::read_u16(reader)?;
         Ok(GameMessageGroup::try_from(value)?)
     }
 }
 
 impl crate::writers::ACWritable for GameMessageGroup {
     fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
-        crate::writers::write_u32(writer, self.clone() as u32)?;
+        crate::writers::write_u16(writer, self.clone() as u16)?;
         Ok(())
     }
 }
@@ -469,6 +433,8 @@ pub enum S2CMessage {
     EffectsPlayScriptType = 0xF755,
     #[serde(rename = "Login_AccountBanned")]
     LoginAccountBanned = 0xF7C1,
+    #[serde(rename = "Admin_UnknownF7C2")]
+    AdminUnknownF7C2 = 0xF7C2,
     #[serde(rename = "Admin_ReceiveAccountData")]
     AdminReceiveAccountData = 0xF7CA,
     #[serde(rename = "Admin_ReceivePlayerData")]
@@ -594,6 +560,7 @@ impl std::fmt::Display for S2CMessage {
             S2CMessage::EffectsPlayScriptId => "Effects_PlayScriptId",
             S2CMessage::EffectsPlayScriptType => "Effects_PlayScriptType",
             S2CMessage::LoginAccountBanned => "Login_AccountBanned",
+            S2CMessage::AdminUnknownF7C2 => "Admin_UnknownF7C2",
             S2CMessage::AdminReceiveAccountData => "Admin_ReceiveAccountData",
             S2CMessage::AdminReceivePlayerData => "Admin_ReceivePlayerData",
             S2CMessage::ItemUpdateObject => "Item_UpdateObject",

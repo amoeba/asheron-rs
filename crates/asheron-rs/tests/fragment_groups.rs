@@ -1,6 +1,7 @@
 use std::io::Cursor;
 
-use asheron_rs::enums::FragmentGroup;
+use asheron_rs::enums::GameMessageGroup;
+use asheron_rs::message::S2CMessage;
 use asheron_rs::packets::c2s_packet::C2SPacket;
 use asheron_rs::readers::ACDataType;
 
@@ -29,7 +30,7 @@ fn parses_retail_enter_world_request_in_logon_group() {
     let packet = packet_in_group(0x4, 0x0000_f7c8);
     let parsed = C2SPacket::read(&mut Cursor::new(packet)).unwrap();
     let fragments = parsed.fragments.unwrap();
-    assert_eq!(fragments.group, FragmentGroup::Logon);
+    assert_eq!(fragments.group, GameMessageGroup::Logon);
     assert_eq!(fragments.data, 0x0000_f7c8u32.to_le_bytes());
 }
 
@@ -39,6 +40,14 @@ fn parses_retail_ordered_game_action_in_weenie_group() {
     let packet = packet_in_group(0x3, 0x0000_f7b1);
     let parsed = C2SPacket::read(&mut Cursor::new(packet)).unwrap();
     let fragments = parsed.fragments.unwrap();
-    assert_eq!(fragments.group, FragmentGroup::Weenie);
+    assert_eq!(fragments.group, GameMessageGroup::Weenie);
     assert_eq!(fragments.data, 0x0000_f7b1u32.to_le_bytes());
+}
+
+#[test]
+fn parses_retail_unknown_f7c2() {
+    // The only contents seen in January 2017 retail captures.
+    let bytes = [0xC2, 0xF7, 0, 0, 1, 0, 0, 0];
+    let message = S2CMessage::read(&mut Cursor::new(bytes)).unwrap();
+    assert!(matches!(message, S2CMessage::AdminUnknownF7C2(_)));
 }
