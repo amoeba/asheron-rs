@@ -24,8 +24,8 @@ required-features = ["dat-export", "dat-tokio"]
 anyhow = { workspace = true }
 bitflags = { workspace = true }
 byteorder = "1.5.0"
-clap = { version = "4.5", features = ["derive"], optional = true }
-crossterm = { version = "0.28", optional = true }
+clap = { workspace = true, optional = true }
+crossterm = { workspace = true, optional = true }
 encoding_rs = "0.8"
 futures = { version = "0.3", optional = true }
 futures-util = { version = "0.3.31", optional = true }
@@ -35,7 +35,7 @@ num-derive = "0.4.2"
 num_enum = { workspace = true }
 num-traits = "0.2.19"
 rand = { version = "0.8", optional = true }
-ratatui = { version = "0.28", optional = true }
+ratatui = { workspace = true, optional = true }
 reqwest = { version = "0.12.15", optional = true }
 serde = { workspace = true }
 serde_json = { workspace = true, optional = true }

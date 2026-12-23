@@ -8,6 +8,5 @@ license.workspace = true
 publish = false
 
 [dependencies]
-env_logger = { workspace = true }
 log = { workspace = true }
 quick-xml = { workspace = true }

@@ -9,6 +9,4 @@ publish = false
 
 [dependencies]
 codegen = { path = "../codegen" }
-env = { workspace = true }
 env_logger = { workspace = true }
-log = { workspace = true }
