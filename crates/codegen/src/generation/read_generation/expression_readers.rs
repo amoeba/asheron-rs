@@ -132,7 +132,12 @@ pub fn convert_condition_expression(expr: &str, all_fields: &[Field]) -> String 
 }
 
 /// Convert a length expression from XML format to Rust code
-/// Examples: "Count" -> "count", "RecordCount - 1" -> "(record_count - 1)"
+///
+/// Subtraction stops at zero, since the values come from the data being read and
+/// could otherwise overflow.
+///
+/// Examples: "Count" -> "count as usize",
+/// "RecordCount - 1" -> "(record_count as usize).saturating_sub(1)"
 pub fn convert_length_expression(expr: &str, all_fields: &[Field]) -> String {
     let expr = expr.trim();
 
@@ -145,6 +150,14 @@ pub fn convert_length_expression(expr: &str, all_fields: &[Field]) -> String {
     if let Some(field) = all_fields.iter().find(|f| f.name == expr) {
         let safe_name = safe_identifier(&field.name, IdentifierType::Field).name;
         return format!("{} as usize", safe_name);
+    }
+
+    if let Some((left, right)) = expr.rsplit_once(" - ") {
+        return format!(
+            "({}).saturating_sub({})",
+            convert_length_expression(left, all_fields),
+            convert_length_expression(right, all_fields)
+        );
     }
 
     parse_expression(
