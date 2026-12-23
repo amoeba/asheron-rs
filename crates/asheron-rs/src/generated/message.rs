@@ -2380,6 +2380,7 @@ pub enum S2CMessage {
     EffectsPlayScriptId(s2c::EffectsPlayScriptId),
     EffectsPlayScriptType(s2c::EffectsPlayScriptType),
     LoginAccountBanned(s2c::LoginAccountBanned),
+    AdminUnknownF7C2(s2c::AdminUnknownF7C2),
     AdminReceiveAccountData(s2c::AdminReceiveAccountData),
     AdminReceivePlayerData(s2c::AdminReceivePlayerData),
     ItemUpdateObject(s2c::ItemUpdateObject),
@@ -2485,6 +2486,7 @@ impl S2CMessage {
             crate::enums::S2CMessage::EffectsPlayScriptId => Ok(S2CMessage::EffectsPlayScriptId(s2c::EffectsPlayScriptId::read(reader)?)),
             crate::enums::S2CMessage::EffectsPlayScriptType => Ok(S2CMessage::EffectsPlayScriptType(s2c::EffectsPlayScriptType::read(reader)?)),
             crate::enums::S2CMessage::LoginAccountBanned => Ok(S2CMessage::LoginAccountBanned(s2c::LoginAccountBanned::read(reader)?)),
+            crate::enums::S2CMessage::AdminUnknownF7C2 => Ok(S2CMessage::AdminUnknownF7C2(s2c::AdminUnknownF7C2::read(reader)?)),
             crate::enums::S2CMessage::AdminReceiveAccountData => Ok(S2CMessage::AdminReceiveAccountData(s2c::AdminReceiveAccountData::read(reader)?)),
             crate::enums::S2CMessage::AdminReceivePlayerData => Ok(S2CMessage::AdminReceivePlayerData(s2c::AdminReceivePlayerData::read(reader)?)),
             crate::enums::S2CMessage::ItemUpdateObject => Ok(S2CMessage::ItemUpdateObject(s2c::ItemUpdateObject::read(reader)?)),
@@ -2587,6 +2589,7 @@ impl S2CMessage {
             S2CMessage::EffectsPlayScriptId(_) => Some(MessageQueue::SmartBox),
             S2CMessage::EffectsPlayScriptType(_) => Some(MessageQueue::SmartBox),
             S2CMessage::LoginAccountBanned(_) => Some(MessageQueue::UIQueue),
+            S2CMessage::AdminUnknownF7C2(_) => Some(MessageQueue::Control),
             S2CMessage::AdminReceiveAccountData(_) => Some(MessageQueue::UIQueue),
             S2CMessage::AdminReceivePlayerData(_) => Some(MessageQueue::UIQueue),
             S2CMessage::ItemUpdateObject(_) => Some(MessageQueue::SmartBox),
@@ -2995,6 +2998,11 @@ impl ACWritable for S2CMessage {
             }
             S2CMessage::LoginAccountBanned(msg) => {
                 write_u32(writer, crate::enums::S2CMessage::LoginAccountBanned as u32)?;
+                write_item(writer, msg)?;
+                Ok(())
+            }
+            S2CMessage::AdminUnknownF7C2(msg) => {
+                write_u32(writer, crate::enums::S2CMessage::AdminUnknownF7C2 as u32)?;
                 write_item(writer, msg)?;
                 Ok(())
             }

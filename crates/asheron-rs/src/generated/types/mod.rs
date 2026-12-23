@@ -1062,7 +1062,7 @@ pub struct BlobFragments {
     #[serde(rename = "Index")]
     pub index: u16,
     #[serde(rename = "Group")]
-    pub group: FragmentGroup,
+    pub group: GameMessageGroup,
     #[serde(rename = "Data")]
     pub data: Vec<u8>,
 }
@@ -6951,7 +6951,7 @@ impl crate::readers::ACDataType for BlobFragments {
             let pos = reader.stream_position().unwrap_or(0);
             tracing::span!(tracing::Level::TRACE, "field", name = "Group", position = pos).entered()
         };
-        let group = FragmentGroup::try_from(read_u16(reader)?)?;
+        let group = GameMessageGroup::try_from(read_u16(reader)?)?;
         #[cfg(feature = "tracing")]
         drop(_field_span_group);
         #[cfg(feature = "tracing")]
