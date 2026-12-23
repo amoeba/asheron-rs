@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 use std::io;
 
-use crate::generated::network::Fragment;
 use crate::readers::ACDataType;
 
+use super::fragment_impl::FRAGMENT_CHUNK_SIZE;
 use super::packet::PacketHeader;
 use super::packet_reader::PacketReader;
 use super::raw_message::RawMessage;
@@ -20,16 +20,65 @@ pub struct ExtractedFragment {
     pub is_complete: bool,
 }
 
+/// The addresses and ports a packet was sent between
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+struct Stream {
+    addresses: [u8; 8],
+    ports: [u8; 4],
+}
+
+/// Identifies the message a fragment is part of
+///
+/// The sequence isn't enough, since different messages can share one, as can
+/// messages from different servers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+struct MessageKey {
+    stream: Stream,
+    sequence: u32,
+    id: u32,
+    count: u16,
+}
+
+/// A message that's still missing fragments
+struct PendingMessage {
+    data: Vec<u8>,
+    received: Vec<bool>,
+}
+
+impl PendingMessage {
+    fn new(count: u16) -> Self {
+        Self {
+            data: vec![0; count as usize * FRAGMENT_CHUNK_SIZE],
+            received: vec![false; count as usize],
+        }
+    }
+
+    /// Adds a fragment's data, ignoring it if it doesn't fit in the message
+    fn add(&mut self, index: usize, data: &[u8]) {
+        let start = index * FRAGMENT_CHUNK_SIZE;
+        if let Some(received) = self.received.get_mut(index)
+            && let Some(chunk) = self.data.get_mut(start..start + data.len())
+        {
+            chunk.copy_from_slice(data);
+            *received = true;
+        }
+    }
+
+    fn is_complete(&self) -> bool {
+        self.received.iter().all(|&received| received)
+    }
+}
+
 /// Parses packets and assembles fragments into complete messages
 pub struct FragmentAssembler {
-    pending_fragments: HashMap<u32, Fragment>,
+    pending_messages: HashMap<MessageKey, PendingMessage>,
     next_message_id: u32,
 }
 
 impl FragmentAssembler {
     pub fn new() -> Self {
         Self {
-            pending_fragments: HashMap::new(),
+            pending_messages: HashMap::new(),
             next_message_id: 0,
         }
     }
@@ -71,6 +120,7 @@ impl FragmentAssembler {
         let ip_offset = if has_4byte_prefix { 4 } else { 14 };
 
         // Parse IP header to find UDP payload offset
+        let mut stream = Stream::default();
         let ac_payload = if payload.len() > ip_offset + 2 {
             // Extract IP IHL (Internet Header Length) from first byte's lower 4 bits
             let ihl_words = (payload[ip_offset] & 0x0f) as usize;
@@ -81,6 +131,12 @@ impl FragmentAssembler {
             let ac_start = udp_offset + 8;
 
             if payload.len() > ac_start {
+                stream
+                    .ports
+                    .copy_from_slice(&payload[udp_offset..udp_offset + 4]);
+                if let Some(addresses) = payload.get(ip_offset + 12..ip_offset + 20) {
+                    stream.addresses.copy_from_slice(addresses);
+                }
                 &payload[ac_start..]
             } else {
                 &[]
@@ -197,6 +253,7 @@ impl FragmentAssembler {
                 while reader.position() < packet_end && reader.remaining() > 0 {
                     match self.parse_fragment_internal(
                         &mut reader,
+                        stream,
                         Some(header.iteration),
                         Some(header_flags),
                     ) {
@@ -230,6 +287,7 @@ impl FragmentAssembler {
     fn parse_fragment_internal(
         &mut self,
         reader: &mut PacketReader,
+        stream: Stream,
         packet_iteration: Option<u16>,
         header_flags: Option<u32>,
     ) -> io::Result<Option<RawMessage>> {
@@ -238,7 +296,7 @@ impl FragmentAssembler {
         let count = reader.read_u16()?;
         let size = reader.read_u16()?;
         let index = reader.read_u16()?;
-        let group = reader.read_u16()?;
+        reader.read_u16()?; // Group
 
         // Calculate fragment data length (size includes 16-byte header)
         let frag_length = size.saturating_sub(16) as usize;
@@ -252,22 +310,26 @@ impl FragmentAssembler {
 
         let data = reader.read_bytes(frag_length)?;
 
-        // Update or create fragment entry
-        let fragment = self
-            .pending_fragments
-            .entry(sequence)
-            .or_insert_with(|| Fragment::new(sequence, count));
+        if index >= count {
+            return Ok(None);
+        }
+        let key = MessageKey {
+            stream,
+            sequence,
+            id,
+            count,
+        };
+        let message = self
+            .pending_messages
+            .entry(key)
+            .or_insert_with(|| PendingMessage::new(count));
+        message.add(index as usize, &data);
 
-        fragment.add_chunk(&data, index as usize, frag_length); // Pass chunk size
-        fragment.header.id = id;
-        fragment.header.index = index;
-        fragment.set_fragment_info(size, group);
-
-        // Check if this completes the fragment assembly
-        if fragment.is_complete() {
-            let assembled_data = fragment.get_data().to_vec();
-            fragment.cleanup();
-            self.pending_fragments.remove(&sequence);
+        // Check if this completes the message
+        if message.is_complete() {
+            // Like C#, return the full buffer - message parsers are self-delimiting
+            let assembled_data = std::mem::take(&mut message.data);
+            self.pending_messages.remove(&key);
 
             // Try to parse as a message
             let msg_id = self.next_message_id;
@@ -290,12 +352,79 @@ impl FragmentAssembler {
     /// Returns Some(RawMessage) if the fragment completes a message, None otherwise
     #[allow(dead_code)]
     fn parse_fragment(&mut self, reader: &mut PacketReader) -> io::Result<Option<RawMessage>> {
-        self.parse_fragment_internal(reader, None, None)
+        self.parse_fragment_internal(reader, Stream::default(), None, None)
     }
 }
 
 impl Default for FragmentAssembler {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A captured packet from `port` with one fragment of a two-fragment message
+    fn packet(port: u16, id: u32, index: u16, data: [u8; 4]) -> Vec<u8> {
+        let mut packet = vec![0; 62];
+        packet[14] = 0x45; // IPv4 with a 20-byte header
+        packet[34..36].copy_from_slice(&port.to_be_bytes());
+        packet[46..50].copy_from_slice(&PacketHeaderFlags::BLOB_FRAGMENTS.bits().to_le_bytes());
+        packet[58..60].copy_from_slice(&20u16.to_le_bytes()); // size
+        packet.extend(7u32.to_le_bytes()); // sequence
+        packet.extend(id.to_le_bytes());
+        for field in [2, 20, index, 10] {
+            packet.extend(u16::to_le_bytes(field)); // count, size, index, group
+        }
+        packet.extend(data);
+        packet
+    }
+
+    fn assemble(assembler: &mut FragmentAssembler, packet: &[u8]) -> Vec<(u32, [u8; 4])> {
+        let messages = assembler.parse_packet_payload(packet).unwrap();
+        messages
+            .iter()
+            .map(|message| {
+                let second = &message.data[FRAGMENT_CHUNK_SIZE..][..4];
+                (message.opcode, second.try_into().unwrap())
+            })
+            .collect()
+    }
+
+    #[test]
+    fn keeps_messages_with_the_same_sequence_apart() {
+        let mut assembler = FragmentAssembler::new();
+        let first = [(9000, 1, 0x11), (9000, 2, 0x22), (9002, 1, 0x33)];
+        for (port, id, opcode) in first {
+            assert_eq!(
+                assemble(&mut assembler, &packet(port, id, 0, [opcode, 0, 0, 0])),
+                []
+            );
+        }
+        for (port, id, opcode) in first {
+            assert_eq!(
+                assemble(&mut assembler, &packet(port, id, 1, [opcode; 4])),
+                [(opcode as u32, [opcode; 4])]
+            );
+        }
+    }
+
+    #[test]
+    fn keeps_assemblers_apart() {
+        let (mut a, mut b) = (FragmentAssembler::new(), FragmentAssembler::new());
+        assert_eq!(assemble(&mut a, &packet(9000, 1, 0, [0x11, 0, 0, 0])), []);
+        assert_eq!(assemble(&mut b, &packet(9000, 1, 1, [2; 4])), []);
+        assert_eq!(
+            assemble(&mut a, &packet(9000, 1, 1, [1; 4])),
+            [(0x11, [1; 4])]
+        );
+    }
+
+    #[test]
+    fn ignores_fragments_past_the_end() {
+        let mut assembler = FragmentAssembler::new();
+        assert_eq!(assemble(&mut assembler, &packet(9000, 1, 2, [0; 4])), []);
     }
 }
