@@ -8727,7 +8727,7 @@ impl crate::readers::ACDataType for AllegianceHierarchy {
             let pos = reader.stream_position().unwrap_or(0);
             tracing::span!(tracing::Level::TRACE, "field", name = "Records", position = pos).entered()
         };
-        let records = read_vec::<AllegianceRecord>(reader, record_count as usize - 1)?;
+        let records = read_vec::<AllegianceRecord>(reader, (record_count as usize).saturating_sub(1))?;
         #[cfg(feature = "tracing")]
         drop(_field_span_records);
 
