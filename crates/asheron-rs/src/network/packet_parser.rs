@@ -3,11 +3,13 @@ use std::io;
 
 use crate::readers::ACDataType;
 
-use super::fragment_impl::FRAGMENT_CHUNK_SIZE;
 use super::packet::PacketHeader;
 use super::packet_reader::PacketReader;
 use super::raw_message::RawMessage;
 use crate::enums::PacketHeaderFlags;
+
+/// Maximum size of a fragment chunk (in bytes)
+pub const FRAGMENT_CHUNK_SIZE: usize = 448;
 
 /// Information about a fragment extracted from a packet
 #[derive(Debug, Clone)]
