@@ -5,7 +5,7 @@ use crate::{
 };
 
 use super::expression_writers::convert_condition_expression;
-use crate::generation::context::ReaderContext;
+use crate::generation::{context::ReaderContext, helpers::xor_mask_field};
 
 /// Generate the appropriate write call for a given field
 ///
@@ -80,6 +80,7 @@ pub fn generate_write_call(ctx: &ReaderContext, field: &Field, all_fields: &[Fie
             // Cast mask field to u32 if it's an enum type
             let mask_field_expr =
                 generate_mask_field_expr(ctx, mask_field, &mask_field_safe, all_fields);
+            let mask_field_expr = xor_mask_field(field.mask_xor.as_deref(), mask_field_expr);
 
             // Generate: if (flags.bits() & mask) != 0 && let Some(ref value) = field { write(value) }
             format!(

@@ -14,7 +14,7 @@ pub use primitive_readers::{
 
 use crate::{
     field_gen::get_allow_unused_directive,
-    generation::context::ReaderContext,
+    generation::{context::ReaderContext, helpers::xor_mask_field},
     identifiers::{IdentifierType, safe_identifier},
     type_utils::get_rust_type,
     types::{Field, IfBranch},
@@ -35,7 +35,11 @@ pub enum ConditionKey {
     /// <if test="condition">
     IfTest(String),
     /// <maskmap> with specific field and mask value
-    Mask { field: String, value: String },
+    Mask {
+        field: String,
+        value: String,
+        xor: Option<String>,
+    },
 }
 
 impl ConditionKey {
@@ -47,6 +51,7 @@ impl ConditionKey {
             ConditionKey::Mask {
                 field: mask_field.clone(),
                 value: mask_value.clone(),
+                xor: field.mask_xor.clone(),
             }
         } else {
             ConditionKey::None
@@ -312,6 +317,7 @@ pub fn generate_field_group_reads(
         ConditionKey::Mask {
             field: mask_field,
             value: mask_value,
+            xor: mask_xor,
         } => {
             // Initialize all optional fields to None first
             for field in fields {
@@ -359,6 +365,7 @@ pub fn generate_field_group_reads(
             // Cast mask field to u32 if it's an enum type
             let mask_field_expr =
                 generate_mask_field_expr(ctx, mask_field, &mask_field_safe, all_fields);
+            let mask_field_expr = xor_mask_field(mask_xor.as_deref(), mask_field_expr);
 
             out.push_str(&format!(
                 "        if ({} & {}) != 0 {{\n",

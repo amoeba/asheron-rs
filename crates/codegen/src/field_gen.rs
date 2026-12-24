@@ -160,6 +160,8 @@ pub struct FieldContext {
     pub current_if_condition: Option<String>,
     /// The field name being used for maskmap (e.g., "Flags")
     pub current_maskmap_field: Option<String>,
+    /// The maskmap's xor value, if it has one (e.g., "0x78")
+    pub current_maskmap_xor: Option<String>,
     /// The current mask value (e.g., "0x8")
     pub current_mask_value: Option<String>,
     /// Track when we're inside a field tag (to collect subfields)
@@ -223,6 +225,11 @@ pub fn build_field_from_context(
         },
         mask_value: if ctx.in_maskmap {
             ctx.current_mask_value.clone()
+        } else {
+            None
+        },
+        mask_xor: if ctx.in_maskmap {
+            ctx.current_maskmap_xor.clone()
         } else {
             None
         },

@@ -20,6 +20,7 @@ pub fn process_align_tag(e: &quick_xml::events::BytesStart) -> Option<Field> {
             optional_condition: None,
             mask_field: None,
             mask_value: None,
+            mask_xor: None,
             if_branch: None,
             if_false_branch_type: None,
             subfields: Vec::new(),

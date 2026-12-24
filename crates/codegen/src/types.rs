@@ -61,6 +61,9 @@ pub struct Field {
     pub(crate) mask_field: Option<String>,
     /// For masked fields, the bitmask value (e.g., "0x8")
     pub(crate) mask_value: Option<String>,
+    /// For masked fields, the value to XOR the field to check with first (e.g., "0x78"). Its bits
+    /// mean a field is missing instead of present
+    pub(crate) mask_xor: Option<String>,
     /// For if/true/false blocks: which branch(es) this field belongs to
     pub(crate) if_branch: Option<IfBranch>,
     /// For fields in both branches with different types: the original type from the false branch
