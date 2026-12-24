@@ -4,11 +4,39 @@ use std::cmp::Eq;
 use std::collections::HashMap;
 use std::error::Error;
 use std::hash::Hash;
+use std::io::{self, Read};
 
 pub mod alignment;
 pub mod traits;
 pub use alignment::{align, align_dword, align_qword, align_word};
 pub use traits::{ACDataType, ACReader};
+
+/// The most items to allocate room for before reading any of them
+///
+/// Counts come from the data being read, so they can't be trusted. Collections
+/// with more items than this grow as the items are read.
+const MAX_INITIAL_CAPACITY: usize = 1024;
+
+/// Capacity to start a collection with, given the count its data claims
+fn initial_capacity(count: usize) -> usize {
+    count.min(MAX_INITIAL_CAPACITY)
+}
+
+/// Read exactly `len` bytes, without trusting `len` to be a sensible size
+///
+/// Memory is only allocated for data that's really there, so a length that's
+/// too big is an `UnexpectedEof` error instead of a panic or an abort.
+pub(crate) fn read_bytes<R: Read>(reader: R, len: usize) -> io::Result<Vec<u8>> {
+    let mut buf = Vec::new();
+    reader.take(len as u64).read_to_end(&mut buf)?;
+    if buf.len() < len {
+        return Err(io::Error::new(
+            io::ErrorKind::UnexpectedEof,
+            format!("expected {len} bytes, but only {} were left", buf.len()),
+        ));
+    }
+    Ok(buf)
+}
 
 /// Read an item of type T from the reader
 pub fn read_item<T: ACDataType>(reader: &mut dyn ACReader) -> Result<T, Box<dyn Error>> {
@@ -174,15 +202,16 @@ pub fn read_string(reader: &mut dyn ACReader) -> Result<String, Box<dyn Error>> 
     let len_i16 = read_i16(reader)?;
     let len = if len_i16 == -1 {
         // Special case: -1 means read a 32-bit length
-        read_i32(reader)? as usize
+        let len_i32 = read_i32(reader)?;
+        usize::try_from(len_i32)
+            .map_err(|_| format!("Invalid string length: {len_i32} (must be >= 0)"))?
     } else if len_i16 < -1 {
         return Err(format!("Invalid string length: {} (must be -1 or >= 0)", len_i16).into());
     } else {
         len_i16 as usize
     };
 
-    let mut buf = vec![0u8; len];
-    reader.read_exact(&mut buf)?;
+    let buf = read_bytes(&mut *reader, len)?;
 
     // Calculate bytes read (including length prefix)
     let bytes_read = if len_i16 == -1 {
@@ -225,8 +254,7 @@ pub fn read_wstring(reader: &mut dyn ACReader) -> Result<String, Box<dyn Error>>
 
     // Read UTF-16 bytes (2 bytes per character)
     let byte_count = length * 2;
-    let mut buf = vec![0u8; byte_count];
-    reader.read_exact(&mut buf)?;
+    let buf = read_bytes(&mut *reader, byte_count)?;
 
     // Decode as UTF-16LE
     let u16_vec: Vec<u16> = buf
@@ -268,8 +296,7 @@ pub fn read_string32l(reader: &mut dyn ACReader, pad: bool) -> Result<String, Bo
 
     // Read the actual string
     let string = if length > 0 {
-        let mut buf = vec![0u8; length as usize];
-        reader.read_exact(&mut buf)?;
+        let buf = read_bytes(&mut *reader, length as usize)?;
         bytes_read += length as usize;
         // Convert from Windows-1252 encoding to UTF-8
         let (cow, _encoding_used, _had_errors) = WINDOWS_1252.decode(&buf);
@@ -329,7 +356,7 @@ pub fn read_list_with<T>(
     mut read_element: impl FnMut(&mut dyn ACReader) -> Result<T, Box<dyn Error>>,
 ) -> Result<Vec<T>, Box<dyn Error>> {
     let count = read_u32(reader)? as usize;
-    let mut list = Vec::with_capacity(count);
+    let mut list = Vec::with_capacity(initial_capacity(count));
     for _ in 0..count {
         list.push(read_element(reader)?);
     }
@@ -340,7 +367,7 @@ pub fn read_list_with<T>(
 /// Format: u32 count followed by count items
 pub fn read_list<T: ACDataType>(reader: &mut dyn ACReader) -> Result<Vec<T>, Box<dyn Error>> {
     let count = read_u32(reader)? as usize;
-    let mut list = Vec::with_capacity(count);
+    let mut list = Vec::with_capacity(initial_capacity(count));
     for _ in 0..count {
         list.push(read_item::<T>(reader)?);
     }
@@ -354,7 +381,7 @@ pub fn read_vec_with<T>(
     count: usize,
     mut read_element: impl FnMut(&mut dyn ACReader) -> Result<T, Box<dyn Error>>,
 ) -> Result<Vec<T>, Box<dyn Error>> {
-    let mut vec = Vec::with_capacity(count);
+    let mut vec = Vec::with_capacity(initial_capacity(count));
     for _ in 0..count {
         vec.push(read_element(reader)?);
     }
@@ -366,7 +393,7 @@ pub fn read_vec<T: ACDataType>(
     reader: &mut dyn ACReader,
     count: usize,
 ) -> Result<Vec<T>, Box<dyn Error>> {
-    let mut vec = Vec::with_capacity(count);
+    let mut vec = Vec::with_capacity(initial_capacity(count));
     for _ in 0..count {
         vec.push(read_item::<T>(reader)?);
     }
@@ -382,7 +409,7 @@ pub fn read_packable_list_with<T>(
     let mut count_buf = [0u8; 4];
     reader.read_exact(&mut count_buf)?;
     let count = u32::from_le_bytes(count_buf) as usize;
-    let mut list = Vec::with_capacity(count);
+    let mut list = Vec::with_capacity(initial_capacity(count));
     for _ in 0..count {
         list.push(read_element(reader)?);
     }
@@ -398,7 +425,7 @@ pub fn read_packable_list<T: ACDataType>(
     reader: &mut dyn ACReader,
 ) -> Result<PackableList<T>, Box<dyn Error>> {
     let count = read_u32(reader)? as usize;
-    let mut list = Vec::with_capacity(count);
+    let mut list = Vec::with_capacity(initial_capacity(count));
     for _ in 0..count {
         list.push(read_item::<T>(reader)?);
     }
@@ -421,13 +448,15 @@ where
 {
     let mut count_buf = [0u8; 2];
     reader.read_exact(&mut count_buf)?;
-    let count = i16::from_le_bytes(count_buf) as usize;
+    let count = i16::from_le_bytes(count_buf);
+    let count = usize::try_from(count)
+        .map_err(|_| format!("Invalid PackableHashTable count: {count} (must be >= 0)"))?;
 
     let mut max_size_buf = [0u8; 2];
     reader.read_exact(&mut max_size_buf)?;
     let max_size = i16::from_le_bytes(max_size_buf) as u16;
 
-    let mut table = HashMap::with_capacity(count);
+    let mut table = HashMap::with_capacity(initial_capacity(count));
     for _ in 0..count {
         let key = read_key(reader)?;
         let value = read_value(reader)?;
@@ -448,13 +477,15 @@ pub fn read_packable_hash_table<K: ACDataType + Eq + Hash, V: ACDataType>(
 ) -> Result<PackableHashTable<K, V>, Box<dyn Error>> {
     let mut count_buf = [0u8; 2];
     reader.read_exact(&mut count_buf)?;
-    let count = i16::from_le_bytes(count_buf) as usize;
+    let count = i16::from_le_bytes(count_buf);
+    let count = usize::try_from(count)
+        .map_err(|_| format!("Invalid PackableHashTable count: {count} (must be >= 0)"))?;
 
     let mut max_size_buf = [0u8; 2];
     reader.read_exact(&mut max_size_buf)?;
     let max_size = i16::from_le_bytes(max_size_buf) as u16;
 
-    let mut table = HashMap::with_capacity(count);
+    let mut table = HashMap::with_capacity(initial_capacity(count));
     for _ in 0..count {
         let key = read_item::<K>(reader)?;
         let value = read_item::<V>(reader)?;
@@ -486,7 +517,7 @@ where
     // Upper byte may contain flags or metadata and can legitimately exceed 0x7F
     let _upper_byte = (packed_size >> 24) & 0xFF;
 
-    let mut table = HashMap::with_capacity(count);
+    let mut table = HashMap::with_capacity(initial_capacity(count));
     for _ in 0..count {
         let key = read_key(reader)?;
         let value = read_value(reader)?;
@@ -507,11 +538,95 @@ pub fn read_phash_table<K: ACDataType + Eq + Hash, V: ACDataType>(
     // Upper byte may contain flags or metadata and can legitimately exceed 0x7F
     let _upper_byte = (packed_size >> 24) & 0xFF;
 
-    let mut table = HashMap::with_capacity(count);
+    let mut table = HashMap::with_capacity(initial_capacity(count));
     for _ in 0..count {
         let key = read_item::<K>(reader)?;
         let value = read_item::<V>(reader)?;
         table.insert(key, value);
     }
     Ok(PHashTable { packed_size, table })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::writers::{write_string, write_string32l, write_wstring};
+    use std::io::Cursor;
+
+    fn read<T>(
+        data: &[u8],
+        read: impl FnOnce(&mut dyn ACReader) -> Result<T, Box<dyn Error>>,
+    ) -> Result<T, String> {
+        read(&mut Cursor::new(data)).map_err(|e| e.to_string())
+    }
+
+    #[test]
+    fn strings_longer_than_the_data_are_errors() {
+        // -1, then an i32 length
+        let mut long = vec![0xFF, 0xFF];
+        long.extend(i32::MAX.to_le_bytes());
+        long.extend(b"short");
+        assert!(read(&long, read_string).is_err());
+
+        assert!(read(&[0xFF, 0x7F, b'a'], read_string).is_err());
+        assert!(read(&[0xFF, 0xFF, b'a', 0], read_wstring).is_err());
+        assert!(read(&[0xFF; 32], |r| read_string32l(r, false)).is_err());
+    }
+
+    #[test]
+    fn negative_lengths_are_errors() {
+        let error = read(&[0xFF; 32], read_string).unwrap_err();
+        assert!(error.contains("Invalid string length: -1"), "{error}");
+
+        let error = read(&[0xFF; 32], read_packable_hash_table::<u32, u32>).unwrap_err();
+        assert!(error.contains("count: -1"), "{error}");
+        let error = read(&[0xFF; 32], |r| {
+            read_packable_hash_table_with(r, read_u32, read_u32)
+        })
+        .unwrap_err();
+        assert!(error.contains("count: -1"), "{error}");
+    }
+
+    #[test]
+    fn collections_longer_than_the_data_are_errors() {
+        let data = [0xFF; 32];
+        assert!(read(&data, read_list::<u64>).is_err());
+        assert!(read(&data, |r| read_list_with(r, read_u64)).is_err());
+        // Asking for this much capacity up front would panic
+        assert!(read(&data, |r| read_vec::<u64>(r, usize::MAX)).is_err());
+        assert!(read(&data, |r| read_vec_with(r, usize::MAX, read_u64)).is_err());
+        assert!(read(&data, read_packable_list::<u64>).is_err());
+        assert!(read(&data, |r| read_packable_list_with(r, read_u64)).is_err());
+        assert!(read(&data, read_phash_table::<u32, u32>).is_err());
+        assert!(read(&data, |r| read_phash_table_with(r, read_u32, read_u32)).is_err());
+    }
+
+    #[test]
+    fn long_strings_are_read_in_full() {
+        // Past i16::MAX, so read_string's i32 length is used
+        let value = "a".repeat(40_000);
+        let mut writer = Cursor::new(Vec::new());
+        write_string(&mut writer, &value).unwrap();
+        assert_eq!(read(writer.get_ref(), read_string).unwrap(), value);
+
+        let value = "a".repeat(1_000);
+        let mut writer = Cursor::new(Vec::new());
+        write_wstring(&mut writer, &value).unwrap();
+        assert_eq!(read(writer.get_ref(), read_wstring).unwrap(), value);
+
+        let mut writer = Cursor::new(Vec::new());
+        write_string32l(&mut writer, &value, true).unwrap();
+        let result = read(writer.get_ref(), |r| read_string32l(r, true));
+        assert_eq!(result.unwrap(), value);
+    }
+
+    #[test]
+    fn collections_over_the_initial_capacity_are_read_in_full() {
+        let items: Vec<u32> = (0..MAX_INITIAL_CAPACITY as u32 * 3).collect();
+        let mut data = (items.len() as u32).to_le_bytes().to_vec();
+        data.extend(items.iter().flat_map(|item| item.to_le_bytes()));
+
+        assert_eq!(read(&data, read_list::<u32>).unwrap(), items);
+        assert_eq!(read(&data, read_packable_list::<u32>).unwrap().list, items);
+    }
 }
