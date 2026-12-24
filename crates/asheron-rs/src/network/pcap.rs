@@ -7,6 +7,8 @@ use std::io::BufReader;
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::Path;
 
+use crate::readers::read_bytes;
+
 /// Represents a single packet from a pcap file
 #[derive(Debug, Clone)]
 pub struct Packet {
@@ -98,9 +100,8 @@ impl<R: Read> Iterator for PcapIterator<R> {
                 let incl_len = self.read_u32(&packet_header[8..12]);
 
                 // Read packet data
-                let mut data = vec![0u8; incl_len as usize];
-                match self.reader.read_exact(&mut data) {
-                    Ok(()) => Some(Ok(Packet {
+                match read_bytes(&mut self.reader, incl_len as usize) {
+                    Ok(data) => Some(Ok(Packet {
                         ts_sec,
                         ts_usec,
                         data,
@@ -173,6 +174,19 @@ mod tests {
         let mut joined = [file(false, &[(1, b"a")]), file(false, &[])].concat();
         joined.pop();
         assert_eq!(read(&joined), [(1, b"a".to_vec())]);
+    }
+
+    #[test]
+    fn packet_longer_than_the_file_is_an_error() {
+        let mut file = file(false, &[(1, b"a")]);
+        // The packet's captured length, after its two timestamp fields
+        file[32..36].copy_from_slice(&u32::MAX.to_le_bytes());
+        let error = PcapIterator::new(&file[..])
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::UnexpectedEof);
     }
 
     #[test]
