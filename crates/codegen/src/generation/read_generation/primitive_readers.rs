@@ -138,7 +138,8 @@ pub fn generate_read_base_logic(
         "f64" => "read_f64(reader)".to_string(),
         "bool" => "read_bool(reader)".to_string(),
         "String" => "read_string(reader)".to_string(),
-        "WString" => "read_string32l(reader, false).map(WString)".to_string(),
+        "String32L" => "read_string32l(reader, false).map(String32L)".to_string(),
+        "WString" => "read_wstring(reader).map(WString)".to_string(),
         _ => {
             // Check if it's an enum
             if let Some(parent_type) = ctx.enum_parent_map.get(field_type) {

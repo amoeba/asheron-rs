@@ -53,6 +53,9 @@ pub fn generate_writer_impl(
                     "f32" => "write_f32(writer, self.0)".to_string(),
                     "f64" => "write_f64(writer, self.0)".to_string(),
                     "bool" => "write_bool(writer, self.0)".to_string(),
+                    _ if safe_type_name.name == "String32L" => {
+                        "write_string32l(writer, &self.0, false)".to_string()
+                    }
                     // String or custom parent: call write_{lowercase_typename}()
                     _ => format!(
                         "write_{}(writer, &self.0)",

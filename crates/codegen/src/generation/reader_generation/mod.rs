@@ -99,6 +99,9 @@ pub fn generate_reader_impl(
                     "f32" => "read_f32(reader)".to_string(),
                     "f64" => "read_f64(reader)".to_string(),
                     "bool" => "read_bool(reader)".to_string(),
+                    _ if safe_type_name.name == "String32L" => {
+                        "read_string32l(reader, false)".to_string()
+                    }
                     // String or custom parent: call read_{lowercase_typename}()
                     _ => format!("read_{}(reader)", safe_type_name.name.to_lowercase()),
                 };
