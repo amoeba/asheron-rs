@@ -28,6 +28,21 @@ fn string32l_has_a_u32_length() {
 }
 
 #[test]
+fn string32l_packs_lengths_from_128_into_two_bytes() {
+    for (length, prefix) in [
+        (127, &b"\x80\0\0\0\x7f"[..]),
+        (128, b"\x82\0\0\0\x80\x80"),
+        (255, b"\x01\x01\0\0\x80\xff"),
+        (256, b"\x02\x01\0\0\x81\0"),
+    ] {
+        let bytes = [prefix, &vec![b'a'; length]].concat();
+        let value = String32L::read(&mut Cursor::new(&bytes)).unwrap();
+        assert_eq!(value, String32L("a".repeat(length)));
+        assert_eq!(write(&value), bytes);
+    }
+}
+
+#[test]
 fn wstring_is_utf16() {
     let bytes = b"\x03H\0i\0\x3a\x26"; // U+263A
     let value = WString::read(&mut Cursor::new(bytes)).unwrap();
@@ -48,6 +63,25 @@ fn login_password_is_a_string32l() {
     };
     assert_eq!(login.account, "root");
     assert_eq!(login.password, String32L("root".to_string()));
+}
+
+/// Retail logins have this layout, with a longer ticket
+#[test]
+fn login_ticket_is_a_string32l() {
+    let ticket = "t".repeat(200);
+    let mut bytes = b"\x04\x001802\0\0\
+        \xe6\0\0\0\x02\0\0\x40\0\0\0\0\x0a\x49\x27\x6b\
+        \x04\0root\0\0\0\0\0\0\
+        \xca\0\0\0\x80\xc8"
+        .to_vec();
+    bytes.extend(ticket.as_bytes());
+    let header = LoginRequestHeader::read(&mut Cursor::new(&bytes)).unwrap();
+    assert_eq!(write(&header), bytes);
+    let LoginRequestHeader::Type40000002(login) = header else {
+        panic!("expected a ticket login, got {header:?}");
+    };
+    assert_eq!(login.account, "root");
+    assert_eq!(login.gls_ticket, String32L(ticket));
 }
 
 #[test]

@@ -241,42 +241,27 @@ pub fn read_wstring(reader: &mut dyn ACReader) -> Result<String, Box<dyn Error>>
 
 /// Read a String32L (complex packed string format used in Login header packets)
 /// Format: u32 data length, followed by packed word string length, then string data
-/// The packed word adds 1 or 2 byte prefix that needs to be discarded
+/// The data length includes the packed word's 1 or 2 bytes
 pub fn read_string32l(reader: &mut dyn ACReader, pad: bool) -> Result<String, Box<dyn Error>> {
-    let mut bytes_read = 0usize;
-    let mut length = read_u32(reader)?;
-    bytes_read += 4;
-
-    if length == 0 {
+    let data_length = read_u32(reader)? as usize;
+    if data_length == 0 {
         return Ok(String::new());
     }
 
-    // Read and discard the first byte of the packed word
-    read_u8(reader)?;
-    bytes_read += 1;
-    length -= 1;
-
-    // If length > 255, read and discard the second byte
-    if length > 255 {
-        read_u8(reader)?;
-        bytes_read += 1;
-        if length == 0 {
-            return Err("String32L length became 0 after reading packed word prefix".into());
-        }
-        length -= 1;
+    let length = read_packed_word(reader)? as usize;
+    let packed_word_size = if length < 128 { 1 } else { 2 };
+    if data_length != packed_word_size + length {
+        return Err(format!(
+            "String32L has a data length of {data_length} but a string length of {length}"
+        )
+        .into());
     }
+    let bytes_read = 4 + data_length;
 
-    // Read the actual string
-    let string = if length > 0 {
-        let mut buf = vec![0u8; length as usize];
-        reader.read_exact(&mut buf)?;
-        bytes_read += length as usize;
-        // Convert from Windows-1252 encoding to UTF-8
-        let (cow, _encoding_used, _had_errors) = WINDOWS_1252.decode(&buf);
-        cow.into_owned()
-    } else {
-        String::new()
-    };
+    // Read the string, which is in Windows-1252
+    let mut buf = vec![0u8; length];
+    reader.read_exact(&mut buf)?;
+    let string = WINDOWS_1252.decode(&buf).0.into_owned();
 
     // Apply padding if requested
     if pad {

@@ -255,7 +255,7 @@ pub struct LoginRequestHeaderType40000002 {
     #[serde(rename = "AccountToLoginAs")]
     pub account_to_login_as: String,
     #[serde(rename = "GlsTicket")]
-    pub gls_ticket: String,
+    pub gls_ticket: String32L,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -3285,7 +3285,7 @@ impl LoginRequestHeaderType40000002 {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "LoginRequestHeaderType40000002").entered();
 
-        let gls_ticket = read_string(reader)?;
+        let gls_ticket = read_string32l(reader, false).map(String32L)?;
 
         Ok(Self {
             client_version,
@@ -3369,7 +3369,7 @@ impl LoginRequestHeaderType40000002 {
         write_u32(writer, self.sequence)?;
         write_string(writer, &self.account)?;
         write_string(writer, &self.account_to_login_as)?;
-        write_string(writer, &self.gls_ticket)?;
+        write_string32l(writer, &self.gls_ticket.0, false)?;
         Ok(())
     }
 }

@@ -225,42 +225,23 @@ pub fn write_string32l(
     value: &str,
     pad: bool,
 ) -> Result<(), Box<dyn Error>> {
-    let mut bytes_written = 0usize;
-
     // Encode to Windows-1252
     let (encoded, _encoding_used, _had_errors) = WINDOWS_1252.encode(value);
-    let string_len = encoded.len();
+    let length = i16::try_from(encoded.len())?;
 
-    if string_len == 0 {
+    if length == 0 {
         write_u32(writer, 0)?;
         return Ok(());
     }
 
-    // Calculate total data length including packed word prefix
-    let packed_word_size = if string_len > 255 { 2 } else { 1 };
-    let total_data_len = packed_word_size + string_len;
+    // The data length includes the packed word's 1 or 2 bytes
+    let packed_word_size = if length < 128 { 1 } else { 2 };
+    let data_length = packed_word_size + encoded.len();
+    let bytes_written = 4 + data_length;
 
-    // Write u32 data length
-    write_u32(writer, total_data_len as u32)?;
-    bytes_written += 4;
-
-    // Write packed word for string length
-    if string_len > 255 {
-        let first_byte = ((string_len >> 8) as u8) | 0x80;
-        let second_byte = (string_len & 0xFF) as u8;
-        write_u8(writer, first_byte)?;
-        write_u8(writer, second_byte)?;
-        bytes_written += 2;
-    } else {
-        write_u8(writer, string_len as u8)?;
-        bytes_written += 1;
-    }
-
-    // Write the actual string
-    if string_len > 0 {
-        writer.write_all(&encoded)?;
-        bytes_written += string_len;
-    }
+    write_u32(writer, data_length as u32)?;
+    write_packed_word(writer, length)?;
+    writer.write_all(&encoded)?;
 
     // Apply padding if requested
     if pad {
