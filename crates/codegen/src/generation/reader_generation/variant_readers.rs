@@ -5,7 +5,6 @@ use crate::{
     identifiers::{IdentifierType, safe_identifier},
     type_utils::get_rust_type,
     types::{Field, FieldSet, NestedSwitch},
-    util::format_hex_value,
 };
 
 use crate::generation::{context::ReaderContext, enum_generation, helpers};
@@ -186,25 +185,11 @@ fn generate_enum_reader_impl(
         // Generate match patterns
         let mut case_patterns = Vec::new();
         for case_value in &sorted_values {
-            // Convert case value to enum variant pattern if switch field is an enum
-            let case_pattern = if let Some(switch_type) = switch_field_type {
-                if ctx.enum_parent_map.contains_key(switch_type) {
-                    // It's an enum - look up the variant name
-                    if let Some(variant_name) =
-                        ctx.enum_value_map.get(&(switch_type.clone(), *case_value))
-                    {
-                        // Use the enum variant: EnumType::VariantName
-                        format!("{}::{}", switch_type, variant_name)
-                    } else {
-                        // Fallback to formatted hex value if variant not found
-                        format_hex_value(*case_value)
-                    }
-                } else {
-                    format_hex_value(*case_value)
-                }
-            } else {
-                format_hex_value(*case_value)
-            };
+            let case_pattern = helpers::generate_case_pattern(
+                ctx,
+                switch_field_type.map(String::as_str),
+                *case_value,
+            );
             case_patterns.push(case_pattern);
         }
 
@@ -221,19 +206,10 @@ fn generate_enum_reader_impl(
 
         // Build the common fields argument list for the variant struct reader
         // Exclude the switch field since it's already been read and matched
-        // Also exclude the nested switch field if this case has one
         let mut common_field_args = Vec::new();
         let switch_field = field_set.switch_field.as_ref().unwrap();
-        let nested_switch_field = if let Some(ref nested_switches) = field_set.nested_switches {
-            nested_switches
-                .get(&first_value)
-                .map(|ns| ns.switch_field.clone())
-        } else {
-            None
-        };
         for field in &field_set.common_fields {
-            let skip_field =
-                field.name == *switch_field || (nested_switch_field.as_ref() == Some(&field.name));
+            let skip_field = field.name == *switch_field;
             if !skip_field {
                 let field_name = safe_identifier(&field.name, IdentifierType::Field).name;
                 common_field_args.push(field_name);
@@ -336,9 +312,8 @@ fn generate_variant_struct_reader_impl(
     let mut params = vec!["reader: &mut dyn ACReader".to_string()];
     let switch_field = field_set.switch_field.as_ref().unwrap();
     for field in &field_set.common_fields {
-        // Skip both the outer switch field and the nested switch field
-        let skip_field =
-            field.name == *switch_field || (nested_switch_field_name.as_ref() == Some(&field.name));
+        // Skip the outer switch field
+        let skip_field = field.name == *switch_field;
         if !skip_field {
             let field_name = safe_identifier(&field.name, IdentifierType::Field).name;
             let field_type = &field.field_type;
@@ -361,22 +336,18 @@ fn generate_variant_struct_reader_impl(
 
     // Read variant-specific fields
     for field in case_fields {
-        // Skip the nested switch discriminator field
-        let skip_field = nested_switch_field_name.as_ref() == Some(&field.name);
-        if !skip_field {
-            let field_name = safe_identifier(&field.name, IdentifierType::Field).name;
-            let mut all_fields = field_set.common_fields.clone();
-            all_fields.extend(case_fields.iter().cloned());
-            let read_call = helpers::generate_read_call(ctx, field, &all_fields);
+        let field_name = safe_identifier(&field.name, IdentifierType::Field).name;
+        let mut all_fields = field_set.common_fields.clone();
+        all_fields.extend(case_fields.iter().cloned());
+        let read_call = helpers::generate_read_call(ctx, field, &all_fields);
 
-            // Alignment fields don't need to be stored, just executed
-            if field.name.starts_with("__alignment_marker_") {
-                out.push_str(&format!("        {}?;\n", read_call));
-            } else {
-                let allow_directive = get_allow_unused_directive(type_name, &field_name);
-                out.push_str(allow_directive);
-                out.push_str(&format!("        let {} = {}?;\n", field_name, read_call));
-            }
+        // Alignment fields don't need to be stored, just executed
+        if field.name.starts_with("__alignment_marker_") {
+            out.push_str(&format!("        {}?;\n", read_call));
+        } else {
+            let allow_directive = get_allow_unused_directive(type_name, &field_name);
+            out.push_str(allow_directive);
+            out.push_str(&format!("        let {} = {}?;\n", field_name, read_call));
         }
     }
 
@@ -408,8 +379,7 @@ fn generate_variant_struct_reader_impl(
         let nested_enum_field_name =
             safe_identifier(&nested_switch.switch_field, IdentifierType::Field).name;
         out.push_str(&format!(
-            "        let {} = {}::read(reader)?;\n",
-            nested_enum_field_name, nested_enum_name
+            "        let {nested_enum_field_name} = {nested_enum_name}::read(reader, {nested_enum_field_name})?;\n"
         ));
 
         // Read trailing fields
@@ -497,6 +467,7 @@ fn generate_variant_struct_reader_impl(
             type_name,
             &nested_enum_name,
             nested_switch,
+            helpers::find_nested_switch_field(field_set, case_fields, &nested_switch.switch_field),
         ));
         out.push('\n');
     }
@@ -505,31 +476,30 @@ fn generate_variant_struct_reader_impl(
 }
 
 /// Generate a reader for a nested switch enum
+///
+/// The value switched on is passed in, since it isn't always read right before
+/// the switch.
 fn generate_nested_switch_enum_reader(
     ctx: &ReaderContext,
     type_name: &str,
     enum_name: &str,
     nested_switch: &NestedSwitch,
+    switch_field: &Field,
 ) -> String {
     let mut out = String::new();
 
     out.push_str(&format!("impl {enum_name} {{\n"));
-    out.push_str(
-        "    pub fn read(reader: &mut dyn ACReader) -> Result<Self, Box<dyn std::error::Error>> {\n",
-    );
+    let switch_field_name = safe_identifier(&switch_field.name, IdentifierType::Field).name;
+    let switch_field_type = &switch_field.field_type;
+    out.push_str(&format!(
+        "    pub fn read(reader: &mut dyn ACReader, {switch_field_name}: {switch_field_type}) -> Result<Self, Box<dyn std::error::Error>> {{\n"
+    ));
 
     // Add struct-level tracing span
     out.push_str("        #[cfg(feature = \"tracing\")]\n");
     out.push_str(&format!("        let _span = tracing::span!(tracing::Level::DEBUG, \"read\", r#type = \"{}\").entered();\n\n", enum_name));
 
-    // Read the switch field
-    let switch_field_name =
-        safe_identifier(&nested_switch.switch_field, IdentifierType::Field).name;
-    out.push_str(&format!(
-        "        let {switch_field_name} = read_u8(reader)?;\n"
-    ));
-
-    out.push_str(&format!("\n        match {switch_field_name} {{\n"));
+    out.push_str(&format!("        match {switch_field_name} {{\n"));
 
     // Group nested case values by field signature
     let mut field_groups: BTreeMap<String, (i64, Vec<i64>)> = BTreeMap::new();
@@ -563,7 +533,11 @@ fn generate_nested_switch_enum_reader(
         // Generate match patterns for all values in group
         let mut case_patterns = Vec::new();
         for case_value in &sorted_values {
-            case_patterns.push(format!("0x{:02X}", case_value));
+            case_patterns.push(helpers::generate_case_pattern(
+                ctx,
+                Some(switch_field_type),
+                *case_value,
+            ));
         }
 
         out.push_str(&format!(
@@ -600,7 +574,9 @@ fn generate_nested_switch_enum_reader(
         out.push_str("            },\n");
     }
 
-    out.push_str("            _ => Err(\"Unknown nested switch value\".into()),\n");
+    out.push_str(&format!(
+        "            _ => Err(format!(\"Unknown {{}} value: {{:?}}\", \"{switch_field_name}\", {switch_field_name}).into()),\n"
+    ));
     out.push_str("        }\n");
     out.push_str("    }\n");
     out.push_str("}\n\n");

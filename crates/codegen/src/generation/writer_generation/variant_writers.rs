@@ -184,6 +184,13 @@ fn generate_variant_struct_writer_impl(
     out.push_str("        #[cfg(feature = \"tracing\")]\n");
     out.push_str(&format!("        let _span = tracing::span!(tracing::Level::DEBUG, \"write\", r#type = \"{}\").entered();\n\n", struct_name));
 
+    // The nested switch's value isn't stored, so it's written based on the variant
+    let nested_switch_value_write = nested_switch_field_name.as_ref().map(|switch_field| {
+        let nested_switch = &field_set.nested_switches.as_ref().unwrap()[&case_value];
+        let field = helpers::find_nested_switch_field(field_set, case_fields, switch_field);
+        generate_nested_switch_value_write(ctx, struct_name, nested_switch, field)
+    });
+
     // Write common fields first (but inject the discriminator value for the switch field)
     for field in &field_set.common_fields {
         let mut all_fields = field_set.common_fields.clone();
@@ -192,89 +199,16 @@ fn generate_variant_struct_writer_impl(
         // If this is the switch field, we need to write the discriminator value
         // instead of reading from self (since it's not stored in the variant struct)
         if field_set.switch_field.as_ref() == Some(&field.name) {
-            // Generate the write call for the discriminator based on its type
-            let field_type = &field.field_type;
-
-            // Check if it's an enum type by looking it up in the enum_parent_map
-            if ctx.enum_parent_map.contains_key(field_type) {
-                // Look up the enum variant name for this value
-                if let Some(variant_name) =
-                    ctx.enum_value_map.get(&(field_type.clone(), case_value))
-                {
-                    // Use the enum variant name for readability
-                    out.push_str(&format!(
-                        "        write_u32(writer, {}::{} as u32)?;\n",
-                        field_type, variant_name
-                    ));
-                } else {
-                    // Fallback to raw value if variant not found in enum definition
-                    out.push_str(&format!(
-                        "        write_u32(writer, {} as u32)?;\n",
-                        case_value
-                    ));
-                }
-            } else {
-                // It's a primitive type - write directly
-                out.push_str(&format!("        write_u32(writer, {})?;\n", case_value));
-            }
+            let write_call =
+                helpers::generate_switch_value_write(ctx, &field.field_type, case_value);
+            out.push_str(&format!("        {write_call};\n"));
             continue;
         }
 
-        // Check if this field is a nested switch discriminator
-        let is_nested_discriminator = if has_nested_switch {
-            nested_switch_field_name.as_ref() == Some(&field.name)
-        } else {
-            false
-        };
-
-        if is_nested_discriminator {
-            // This field is a nested switch discriminator - we need to extract its value
-            // from the nested enum variant and write it as u32
-            let nested_switch = field_set
-                .nested_switches
-                .as_ref()
-                .unwrap()
-                .get(&case_value)
-                .unwrap();
-
-            let nested_enum_field_name =
-                safe_identifier(&nested_switch.switch_field, IdentifierType::Field).name;
-
-            // Generate the nested enum type name
-            let nested_enum_name_raw =
-                format!("{}{}{}", struct_name, nested_switch.switch_field, "Variant");
-            let nested_enum_type_name =
-                safe_identifier(&nested_enum_name_raw, IdentifierType::Type).name;
-
-            out.push_str("        // Write nested switch discriminator\n");
-            out.push_str(&format!(
-                "        match &self.{} {{\n",
-                nested_enum_field_name
-            ));
-
-            // Group nested case values by field signature to handle aliased variants
-            let all_case_values: Vec<i64> = nested_switch.variant_fields.keys().copied().collect();
-            let sorted_groups = helpers::group_case_values_by_field_signature(
-                &all_case_values,
-                &nested_switch.variant_fields,
-                &None, // No nested-nested switches
-            );
-
-            // Generate match arms for each unique variant
-            for (_field_sig, (_primary_value, all_values)) in sorted_groups {
-                let mut sorted_values = all_values.clone();
-                sorted_values.sort();
-                let first_value = sorted_values[0];
-                let variant_name = super::super::helpers::generate_variant_name(first_value);
-
-                // Generate a match arm that writes the discriminator for the first value
-                // (all aliased values will use the same variant)
-                out.push_str(&format!(
-                    "            {}::{}(_) => write_u32(writer, {})?,\n",
-                    nested_enum_type_name, variant_name, first_value
-                ));
-            }
-            out.push_str("        }\n");
+        if let Some(write) = &nested_switch_value_write
+            && nested_switch_field_name.as_ref() == Some(&field.name)
+        {
+            out.push_str(write);
             continue;
         }
 
@@ -297,27 +231,30 @@ fn generate_variant_struct_writer_impl(
 
     // Write variant-specific fields
     for field in case_fields {
-        // Skip the nested switch discriminator field - it's written by the nested enum
-        let skip_field = nested_switch_field_name.as_ref() == Some(&field.name);
-        if !skip_field {
-            let mut all_fields = field_set.common_fields.clone();
-            all_fields.extend(case_fields.iter().cloned());
-            let write_call =
-                crate::generation::write_generation::primitive_writers::generate_write_call(
-                    ctx,
-                    field,
-                    &all_fields,
-                );
+        if let Some(write) = &nested_switch_value_write
+            && nested_switch_field_name.as_ref() == Some(&field.name)
+        {
+            out.push_str(write);
+            continue;
+        }
 
-            // write_call might be a multi-line block or single expression
-            // Check if it already contains a semicolon or ends with '?'
-            if write_call.contains('\n') || write_call.trim_end().ends_with('}') {
-                // Multi-line block - use as-is
-                out.push_str(&format!("        {}\n", write_call));
-            } else {
-                // Single-line expression - add semicolon
-                out.push_str(&format!("        {};\n", write_call));
-            }
+        let mut all_fields = field_set.common_fields.clone();
+        all_fields.extend(case_fields.iter().cloned());
+        let write_call =
+            crate::generation::write_generation::primitive_writers::generate_write_call(
+                ctx,
+                field,
+                &all_fields,
+            );
+
+        // write_call might be a multi-line block or single expression
+        // Check if it already contains a semicolon or ends with '?'
+        if write_call.contains('\n') || write_call.trim_end().ends_with('}') {
+            // Multi-line block - use as-is
+            out.push_str(&format!("        {}\n", write_call));
+        } else {
+            // Single-line expression - add semicolon
+            out.push_str(&format!("        {};\n", write_call));
         }
     }
 
@@ -349,7 +286,7 @@ fn generate_variant_struct_writer_impl(
             }
         }
 
-        // Write the nested switch variant fields (discriminator already written in common fields)
+        // Write the nested switch variant fields (its value has already been written)
         let nested_enum_field_name =
             safe_identifier(&nested_switch.switch_field, IdentifierType::Field).name;
 
@@ -468,6 +405,41 @@ fn generate_variant_struct_writer_impl(
     out
 }
 
+/// Generate a match that writes the value of a nested switch
+fn generate_nested_switch_value_write(
+    ctx: &ReaderContext,
+    struct_name: &str,
+    nested_switch: &NestedSwitch,
+    switch_field: &Field,
+) -> String {
+    let field_name = safe_identifier(&switch_field.name, IdentifierType::Field).name;
+    let enum_name = safe_identifier(
+        &format!("{struct_name}{}Variant", switch_field.name),
+        IdentifierType::Type,
+    )
+    .name;
+
+    let mut out = String::from("        // Write nested switch value\n");
+    out.push_str(&format!("        match &self.{field_name} {{\n"));
+
+    // Values with the same fields share a variant, which is written as the first
+    let case_values: Vec<i64> = nested_switch.variant_fields.keys().copied().collect();
+    for (_, (first_value, _)) in helpers::group_case_values_by_field_signature(
+        &case_values,
+        &nested_switch.variant_fields,
+        &None,
+    ) {
+        let variant_name = helpers::generate_variant_name(first_value);
+        let write_call =
+            helpers::generate_switch_value_write(ctx, &switch_field.field_type, first_value);
+        out.push_str(&format!(
+            "            {enum_name}::{variant_name}(_) => {write_call},\n"
+        ));
+    }
+    out.push_str("        }\n");
+    out
+}
+
 /// Generate a writer for a nested switch enum
 fn generate_nested_switch_enum_writer(
     ctx: &ReaderContext,
@@ -525,7 +497,7 @@ fn generate_nested_switch_enum_writer(
             "            Self::{variant_name}(variant_struct) => {{\n",
         ));
 
-        // NOTE: Discriminator is written by the parent struct in the common fields section
+        // NOTE: Discriminator is written by the parent struct, with the rest of its fields
         // Do NOT write it here to avoid duplication
 
         // Write case fields

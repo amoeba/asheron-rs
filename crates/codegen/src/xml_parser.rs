@@ -340,43 +340,7 @@ pub fn parse_xml_content(xml: &str, source: GenerateSource) -> ParseResult {
                         if let Some(field) = field_ctx.current_field.take() {
                             debug!("Finalizing field with {} subfields", field.subfields.len());
 
-                            // If we're in an <if> block, collect fields separately
-                            if field_ctx.in_if_true {
-                                field_ctx.if_true_fields.push(field);
-                                debug!("Added field to if_true_fields");
-                            } else if field_ctx.in_if_false {
-                                field_ctx.if_false_fields.push(field);
-                                debug!("Added field to if_false_fields");
-                            } else if field_ctx.switch_nesting_level > 1 {
-                                // In a nested switch - add to nested_field_set if available
-                                if field_ctx.collecting_nested_trailing_fields {
-                                    // Collecting fields after the nested switch ends
-                                    field_ctx.nested_switch_trailing_fields.push(field);
-                                    debug!("Added field to nested switch trailing fields");
-                                } else if let Some(ref mut nested) = field_ctx.nested_field_set {
-                                    if let Some(ref case_vals) = field_ctx.current_case_values {
-                                        // We're in a nested case
-                                        if let Some(variant_fields) = &mut nested.variant_fields {
-                                            for case_val in case_vals {
-                                                variant_fields
-                                                    .entry(*case_val)
-                                                    .or_insert_with(Vec::new)
-                                                    .push(field.clone());
-                                                debug!(
-                                                    "Added field to nested switch case {case_val}"
-                                                );
-                                            }
-                                        }
-                                    } else {
-                                        // Before the nested switch
-                                        nested.common_fields.push(field.clone());
-                                        field_ctx.nested_switch_common_fields.push(field);
-                                        debug!("Added field to nested switch common fields");
-                                    }
-                                }
-                            } else {
-                                route_field(field, &mut current_field_set, &mut field_ctx);
-                            }
+                            route_field(field, &mut current_field_set, &mut field_ctx);
                         }
                         field_ctx.in_field = false;
                     }

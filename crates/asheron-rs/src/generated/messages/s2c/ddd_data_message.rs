@@ -145,7 +145,7 @@ impl DDDDataMessageType0 {
         write_u32(writer, self.resource_type)?;
         self.resource_id.write(writer)?;
         write_u32(writer, self.iteration)?;
-        write_u32(writer, CompressionType::None as u32)?;
+        write_u8(writer, CompressionType::None as u8)?;
         write_u32(writer, self.version)?;
         write_u32(writer, self.data_size)?;
         write_vec::<u8>(writer, &self.data)?;
@@ -169,7 +169,7 @@ impl DDDDataMessageType1 {
         write_u32(writer, self.resource_type)?;
         self.resource_id.write(writer)?;
         write_u32(writer, self.iteration)?;
-        write_u32(writer, CompressionType::ZLib as u32)?;
+        write_u8(writer, CompressionType::ZLib as u8)?;
         write_u32(writer, self.version)?;
         write_u32(writer, self.data_size)?;
         write_u32(writer, self.file_size)?;

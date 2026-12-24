@@ -1,6 +1,10 @@
-use crate::type_utils::get_rust_type;
+use crate::{
+    type_utils::get_rust_type,
+    types::{Field, FieldSet},
+    util::format_hex_value,
+};
 
-use super::types::GeneratedFile;
+use super::{context::ReaderContext, types::GeneratedFile};
 
 // Re-export functions from read_generation submodules
 pub use super::read_generation::expression_readers::{
@@ -66,6 +70,56 @@ pub fn get_writer_function_name(rust_type: &str) -> Option<&'static str> {
         "f32" => Some("write_f32"),
         "f64" => Some("write_f64"),
         _ => None,
+    }
+}
+
+/// Find the field that the switch nested in a case is on
+///
+/// It's either one of the case's own fields, or one read before the outer switch.
+pub fn find_nested_switch_field<'a>(
+    field_set: &'a FieldSet,
+    case_fields: &'a [Field],
+    switch_field: &str,
+) -> &'a Field {
+    case_fields
+        .iter()
+        .chain(&field_set.common_fields)
+        .find(|field| field.name == switch_field)
+        .unwrap_or_else(|| panic!("No field for nested switch on {switch_field}"))
+}
+
+/// Generate the pattern that matches a case of a switch on a field of the given type
+pub fn generate_case_pattern(
+    ctx: &ReaderContext,
+    switch_type: Option<&str>,
+    case_value: i64,
+) -> String {
+    switch_type
+        .and_then(|switch_type| {
+            let key = (switch_type.to_string(), case_value);
+            let variant_name = ctx.enum_value_map.get(&key)?;
+            Some(format!("{switch_type}::{variant_name}"))
+        })
+        .unwrap_or_else(|| format_hex_value(case_value))
+}
+
+/// Generate a call that writes the value of a switch, using its field's own type
+pub fn generate_switch_value_write(
+    ctx: &ReaderContext,
+    switch_type: &str,
+    case_value: i64,
+) -> String {
+    let parent_type = ctx.enum_parent_map.get(switch_type);
+    let rust_type = get_rust_type(parent_type.map_or(switch_type, String::as_str));
+    let write_fn = get_writer_function_name(rust_type)
+        .unwrap_or_else(|| panic!("Unsupported switch type: {switch_type}"));
+
+    let key = (switch_type.to_string(), case_value);
+    match ctx.enum_value_map.get(&key) {
+        Some(variant_name) => {
+            format!("{write_fn}(writer, {switch_type}::{variant_name} as {rust_type})?")
+        }
+        None => format!("{write_fn}(writer, {case_value})?"),
     }
 }
 

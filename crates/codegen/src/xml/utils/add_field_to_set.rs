@@ -29,13 +29,16 @@ fn add_field_to_set(
     current_field_set: &mut Option<FieldSet>,
     ctx: &mut FieldContext,
 ) {
+    // The nested switch has ended, but the case it's in hasn't
+    if ctx.collecting_nested_trailing_fields {
+        ctx.nested_switch_trailing_fields.push(field);
+        debug!("Added field to nested switch trailing fields");
+        return;
+    }
+
     // If we're in a nested switch, route fields to the nested FieldSet instead
     if ctx.switch_nesting_level > 1 {
-        if ctx.collecting_nested_trailing_fields {
-            // Collecting fields after the nested switch ends
-            ctx.nested_switch_trailing_fields.push(field);
-            debug!("Added field to nested switch trailing fields (Empty event)");
-        } else if let Some(ref mut nested) = ctx.nested_field_set {
+        if let Some(ref mut nested) = ctx.nested_field_set {
             if let Some(ref case_vals) = ctx.current_case_values {
                 // We're in a nested case
                 if let Some(variant_fields) = &mut nested.variant_fields {
