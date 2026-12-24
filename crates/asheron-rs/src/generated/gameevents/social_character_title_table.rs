@@ -19,6 +19,8 @@ use tracing::{span, Level};
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename = "Social_CharacterTitleTable")]
 pub struct SocialCharacterTitleTable {
+    #[serde(rename = "Version")]
+    pub version: u32,
     #[serde(rename = "DisplayTitle")]
     pub display_title: u32,
     #[serde(rename = "Titles")]
@@ -30,6 +32,14 @@ impl crate::readers::ACDataType for SocialCharacterTitleTable {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "SocialCharacterTitleTable").entered();
 
+        #[cfg(feature = "tracing")]
+        let _field_span_version = {
+            let pos = reader.stream_position().unwrap_or(0);
+            tracing::span!(tracing::Level::TRACE, "field", name = "Version", position = pos).entered()
+        };
+        let version = read_u32(reader)?;
+        #[cfg(feature = "tracing")]
+        drop(_field_span_version);
         #[cfg(feature = "tracing")]
         let _field_span_display_title = {
             let pos = reader.stream_position().unwrap_or(0);
@@ -48,6 +58,7 @@ impl crate::readers::ACDataType for SocialCharacterTitleTable {
         drop(_field_span_titles);
 
         Ok(Self {
+            version,
             display_title,
             titles,
         })
@@ -59,6 +70,7 @@ impl crate::writers::ACWritable for SocialCharacterTitleTable {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "SocialCharacterTitleTable").entered();
 
+        write_u32(writer, self.version)?;
         write_u32(writer, self.display_title)?;
         write_packable_list::<u32>(writer, &self.titles)?;
         Ok(())
