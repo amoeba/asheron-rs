@@ -370,8 +370,21 @@ mod tests {
 
     /// A captured packet from `port` with one fragment of a two-fragment message
     fn packet(port: u16, id: u32, index: u16, data: [u8; 4]) -> Vec<u8> {
+        packet_between([1, 2], port, id, index, data)
+    }
+
+    /// Like [`packet`], between the hosts 10.0.0.`source` and 10.0.0.`destination`
+    fn packet_between(
+        [source, destination]: [u8; 2],
+        port: u16,
+        id: u32,
+        index: u16,
+        data: [u8; 4],
+    ) -> Vec<u8> {
         let mut packet = vec![0; 62];
         packet[14] = 0x45; // IPv4 with a 20-byte header
+        packet[26..30].copy_from_slice(&[10, 0, 0, source]);
+        packet[30..34].copy_from_slice(&[10, 0, 0, destination]);
         packet[34..36].copy_from_slice(&port.to_be_bytes());
         packet[46..50].copy_from_slice(&PacketHeaderFlags::BLOB_FRAGMENTS.bits().to_le_bytes());
         packet[58..60].copy_from_slice(&20u16.to_le_bytes()); // size
@@ -398,16 +411,28 @@ mod tests {
     #[test]
     fn keeps_messages_with_the_same_sequence_apart() {
         let mut assembler = FragmentAssembler::new();
-        let first = [(9000, 1, 0x11), (9000, 2, 0x22), (9002, 1, 0x33)];
-        for (port, id, opcode) in first {
+        let first = [
+            ([1, 2], 9000, 1, 0x11),
+            ([1, 2], 9000, 2, 0x22),
+            ([1, 2], 9002, 1, 0x33),
+            ([3, 2], 9000, 1, 0x44),
+            ([1, 3], 9000, 1, 0x55),
+        ];
+        for (hosts, port, id, opcode) in first {
             assert_eq!(
-                assemble(&mut assembler, &packet(port, id, 0, [opcode, 0, 0, 0])),
+                assemble(
+                    &mut assembler,
+                    &packet_between(hosts, port, id, 0, [opcode, 0, 0, 0])
+                ),
                 []
             );
         }
-        for (port, id, opcode) in first {
+        for (hosts, port, id, opcode) in first {
             assert_eq!(
-                assemble(&mut assembler, &packet(port, id, 1, [opcode; 4])),
+                assemble(
+                    &mut assembler,
+                    &packet_between(hosts, port, id, 1, [opcode; 4])
+                ),
                 [(opcode as u32, [opcode; 4])]
             );
         }
