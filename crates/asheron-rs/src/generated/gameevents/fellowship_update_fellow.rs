@@ -19,6 +19,8 @@ use tracing::{span, Level};
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename = "Fellowship_UpdateFellow")]
 pub struct FellowshipUpdateFellow {
+    #[serde(rename = "ObjectId")]
+    pub object_id: ObjectId,
     #[serde(rename = "Fellow")]
     pub fellow: Fellow,
     #[serde(rename = "UpdateType")]
@@ -30,6 +32,14 @@ impl crate::readers::ACDataType for FellowshipUpdateFellow {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "FellowshipUpdateFellow").entered();
 
+        #[cfg(feature = "tracing")]
+        let _field_span_object_id = {
+            let pos = reader.stream_position().unwrap_or(0);
+            tracing::span!(tracing::Level::TRACE, "field", name = "ObjectId", position = pos).entered()
+        };
+        let object_id = ObjectId::read(reader)?;
+        #[cfg(feature = "tracing")]
+        drop(_field_span_object_id);
         #[cfg(feature = "tracing")]
         let _field_span_fellow = {
             let pos = reader.stream_position().unwrap_or(0);
@@ -48,6 +58,7 @@ impl crate::readers::ACDataType for FellowshipUpdateFellow {
         drop(_field_span_update_type);
 
         Ok(Self {
+            object_id,
             fellow,
             update_type,
         })
@@ -59,6 +70,7 @@ impl crate::writers::ACWritable for FellowshipUpdateFellow {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "FellowshipUpdateFellow").entered();
 
+        self.object_id.write(writer)?;
         self.fellow.write(writer)?;
         write_u32(writer, self.update_type.clone() as u32)?;
         Ok(())

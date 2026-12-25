@@ -186,13 +186,17 @@ pub fn read_f64(reader: &mut dyn ACReader) -> Result<f64, Box<dyn Error>> {
     Ok(f64::from_le_bytes(buf))
 }
 
-/// Read a boolean (represented as u32, 0 = false, 1 = true)
+/// Read a boolean (represented as u32, 0 = false, anything else = true)
+///
+/// `write_bool` only writes 0 and 1, but emulators send other values for true. For a
+/// fellow's `ShareLoot`, ACE sends 2 in `Fellowship_UpdateFellow` and 0x10 in
+/// `Fellowship_FullUpdate`. Retail servers only sent 0 and 1 there: 4,257 captures from
+/// January 2017 have 119,149 of these messages, checking the first fellow in each.
+///
+/// This means that a boolean can't show that a message has the wrong layout. Check
+/// that all of the message was read instead.
 pub fn read_bool(reader: &mut dyn ACReader) -> Result<bool, Box<dyn Error>> {
-    let value = read_u32(reader)?;
-    if value > 1 {
-        return Err(format!("Invalid bool value: {} (expected 0 or 1)", value).into());
-    }
-    Ok(value == 1)
+    Ok(read_u32(reader)? != 0)
 }
 
 /// Read a string (16-bit length-prefixed, aligned to 4-byte boundary)
@@ -558,6 +562,15 @@ mod tests {
         read: impl FnOnce(&mut dyn ACReader) -> Result<T, Box<dyn Error>>,
     ) -> Result<T, String> {
         read(&mut Cursor::new(data)).map_err(|e| e.to_string())
+    }
+
+    #[test]
+    fn test_bool_is_true_for_any_nonzero_value() {
+        // Retail servers sent 0 and 1. ACE also sends 2 and 0x10
+        for (value, expected) in [(0u32, false), (1, true), (2, true), (0x10, true)] {
+            let bytes = value.to_le_bytes();
+            assert_eq!(read_bool(&mut Cursor::new(bytes)).unwrap(), expected);
+        }
     }
 
     #[test]
