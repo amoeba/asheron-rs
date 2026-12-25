@@ -16,7 +16,7 @@ use crate::{
             process_table_tag::process_table_tag, process_type_tag::process_type_tag,
             process_vector_tag::process_vector_tag,
         },
-        utils::{create_field_from_tag::create_field_from_tag, route_field},
+        utils::{add_empty_case, create_field_from_tag::create_field_from_tag, route_field},
     },
 };
 
@@ -261,6 +261,10 @@ pub fn parse_xml_content(xml: &str, source: GenerateSource) -> ParseResult {
                     );
                 } else if tag_name == "field" {
                     process_field_tag(&e, &mut current_field_set, &mut field_ctx);
+                } else if tag_name == "case" {
+                    if let Some(case_values) = process_case_tag(&e) {
+                        add_empty_case(&case_values, &mut current_field_set, &mut field_ctx);
+                    }
                 } else if tag_name == "subfield" {
                     // Process subfield and add to current field (for Event::Empty tags)
                     if let Some(subfield) = process_subfield_tag(&e)

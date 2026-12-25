@@ -12,7 +12,8 @@ pub use super::read_generation::expression_readers::{
 };
 pub use super::read_generation::primitive_readers::generate_read_call;
 pub use super::read_generation::{
-    ConditionKey, FieldGroup, generate_field_group_reads, group_consecutive_fields_by_condition,
+    ConditionKey, FieldGroup, generate_field_group_reads, generate_subfield_value,
+    group_consecutive_fields_by_condition,
 };
 
 /// Generate a module file (mod.rs) that declares and re-exports a list of modules

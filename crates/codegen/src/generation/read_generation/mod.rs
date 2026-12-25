@@ -17,7 +17,7 @@ use crate::{
     generation::{context::ReaderContext, helpers::xor_mask_field},
     identifiers::{IdentifierType, safe_identifier},
     type_utils::get_rust_type,
-    types::{Field, IfBranch},
+    types::{Field, IfBranch, Subfield},
 };
 
 /// A group of consecutive fields with the same condition
@@ -96,27 +96,39 @@ pub fn group_consecutive_fields_by_condition(fields: &[Field]) -> Vec<FieldGroup
     groups
 }
 
-/// Returns the Rust type produced by a subfield's value expression when that
-/// expression references exactly one field and therefore has that field's type.
-/// Returns `None` when the expression references zero or multiple fields, in
-/// which case the caller must keep the explicit cast.
-fn subfield_expression_source_type<'a>(
-    value_expression: &str,
-    all_fields: &'a [Field],
-) -> Option<&'a str> {
-    let mut matched: Option<&str> = None;
-    for token in value_expression
+/// Returns the field a subfield's value expression uses, or `None` if it uses
+/// zero or multiple fields
+fn subfield_source<'a>(value_expression: &str, all_fields: &'a [Field]) -> Option<&'a Field> {
+    let mut sources = value_expression
         .split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
-        .filter(|token| !token.is_empty())
-    {
-        if let Some(field) = all_fields.iter().find(|field| field.name == token) {
-            if matched.is_some() {
-                return None;
-            }
-            matched = Some(get_rust_type(&field.field_type));
+        .filter_map(|token| all_fields.iter().find(|field| field.name == token));
+    match (sources.next(), sources.next()) {
+        (source, None) => source,
+        _ => None,
+    }
+}
+
+/// Generate the expression for a subfield's value, in the subfield's own type
+pub fn generate_subfield_value(subfield: &Subfield, all_fields: &[Field]) -> String {
+    let expression = convert_condition_expression(&subfield.value_expression, all_fields);
+    let rust_type = get_rust_type(&subfield.field_type);
+
+    if let Some(source) = subfield_source(&subfield.value_expression, all_fields) {
+        let source_type = get_rust_type(&source.field_type);
+        if source_type == rust_type {
+            // A cast here would be a clippy::unnecessary_cast
+            return expression;
+        }
+        if matches!(
+            (source_type, rust_type),
+            ("u8", "i8") | ("u16", "i16") | ("u32", "i32") | ("u64", "i64")
+        ) {
+            // Convert it first, so that shifting right keeps the sign
+            let source_name = safe_identifier(&source.name, IdentifierType::Field).name;
+            return expression.replace(&source_name, &format!("({source_name} as {rust_type})"));
         }
     }
-    matched
+    format!("({expression}) as {rust_type}")
 }
 
 /// Generate reads for a group of fields with the same condition
@@ -160,27 +172,11 @@ pub fn generate_field_group_reads(
                 for subfield in &field.subfields {
                     let subfield_name = safe_identifier(&subfield.name, IdentifierType::Field).name;
                     let allow_directive = get_allow_unused_directive(type_name, &subfield_name);
-                    let subfield_expr = expression_readers::convert_condition_expression(
-                        &subfield.value_expression,
-                        all_fields,
-                    );
-                    let subfield_rust_type = get_rust_type(&subfield.field_type);
+                    let subfield_value = generate_subfield_value(subfield, all_fields);
                     out.push_str(allow_directive);
-                    if subfield_expression_source_type(&subfield.value_expression, all_fields)
-                        == Some(subfield_rust_type)
-                    {
-                        // The expression already evaluates to the target type; a cast
-                        // here would be a clippy::unnecessary_cast.
-                        out.push_str(&format!(
-                            "        let {} = {};\n",
-                            subfield_name, subfield_expr
-                        ));
-                    } else {
-                        out.push_str(&format!(
-                            "        let {} = ({}) as {};\n",
-                            subfield_name, subfield_expr, subfield_rust_type
-                        ));
-                    }
+                    out.push_str(&format!(
+                        "        let {subfield_name} = {subfield_value};\n"
+                    ));
                 }
             }
         }
