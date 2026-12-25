@@ -110,8 +110,10 @@ The generated code covers enums, common types, 363 message types (C2S and S2C), 
 Run the full test suite with:
 
 ```sh
-cargo test --workspace
+cargo test --all-features
 ```
+
+CI runs the same command on Linux, Windows and macOS. Publishing doesn't wait for macOS, where GitHub often has no runner. So before tagging a release, check that the macOS workflow passed on that commit, or run the tests on a Mac.
 
 Tests live in `crates/asheron-rs/src/` (unit tests) and `crates/asheron-rs/tests/` (integration tests covering message round-trips and PCAP parsing).
 
