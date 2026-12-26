@@ -9,6 +9,6 @@ fn main() {
     match args.get(1).map(|s| s.as_str()) {
         Some("generate") => generate::generate(),
         Some(cmd) => eprintln!("Unknown command: {}", cmd),
-        None => eprintln!("Usage: cargo xtask generate"),
+        None => eprintln!("Usage: cargo generate"),
     }
 }
