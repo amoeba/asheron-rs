@@ -16,11 +16,19 @@ pub fn is_primitive_type(rust_type: &str) -> bool {
     )
 }
 
+/// Check if a type is a string with a different wire format than `string`
+///
+/// - `String32L`: u32 length, packed string length, then Windows-1252 text
+/// - `WString`: packed length, then UTF-16 text
+pub fn is_string_newtype(type_name: &str) -> bool {
+    matches!(type_name, "String32L" | "WString")
+}
+
 /// Check if a type should be generated as a newtype struct (vs type alias)
 /// Returns true if it's a semantic type with a primitive parent (not a C-style alias)
 pub fn should_be_newtype_struct(type_name: &str, rust_parent_type: &str) -> bool {
-    // WString is always a newtype struct (has custom 32-bit length wire format)
-    if type_name == "WString" {
+    // These strings have their own wire formats, so they need their own types
+    if is_string_newtype(type_name) {
         return true;
     }
 
@@ -58,7 +66,7 @@ pub fn get_rust_type(xml_type: &str) -> &str {
         "double" => "f64",
         "bool" => "bool",
         "string" => "String",
-        // WString is kept as-is so it becomes a newtype struct
+        // String32L and WString are kept as-is so they become newtype structs
         // Keep other types as-is (custom types like ObjectId, Vector3, etc.)
         other => other,
     }
@@ -190,6 +198,7 @@ mod tests {
         // Custom types should remain unchanged
         assert_eq!(convert_xml_type_to_rust("ObjectId"), "ObjectId");
         assert_eq!(convert_xml_type_to_rust("Vector3"), "Vector3");
+        assert_eq!(convert_xml_type_to_rust("String32L"), "String32L");
         assert_eq!(convert_xml_type_to_rust("WString"), "WString");
     }
 

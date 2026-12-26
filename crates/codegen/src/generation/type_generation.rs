@@ -1,7 +1,7 @@
 use crate::{
     field_gen::build_derive_string,
     identifiers::{IdentifierType, safe_identifier},
-    type_utils::{get_rust_type, should_be_newtype_struct},
+    type_utils::{get_rust_type, is_string_newtype, should_be_newtype_struct},
     types::ProtocolType,
 };
 
@@ -61,8 +61,8 @@ pub fn generate_type(protocol_type: &ProtocolType) -> String {
         if rust_type != *original_type_name {
             if should_be_newtype_struct(type_name, rust_type) {
                 // Generate newtype struct for semantic types
-                // WString wraps String (not Copy), others wrap primitives (Copy)
-                if type_name == "WString" {
+                // Strings aren't Copy, but the primitives that others wrap are
+                if is_string_newtype(type_name) {
                     out.push_str("#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]\n");
                 } else {
                     out.push_str(

@@ -40,6 +40,13 @@ pub type double = f64;
 #[allow(non_camel_case_types)]
 pub type string = String;
 
+// A uint length of the data that follows, then the string length packed into 1 byte, or 2 if it is 128 or more, then 1 byte per character
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(transparent)]
+pub struct String32L(pub String);
+
+// The number of characters packed into 1 byte, or 2 if it is 128 or more, then 2 bytes (UTF-16) per character. Not padded
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(transparent)]
@@ -232,7 +239,7 @@ pub struct LoginRequestHeaderType2 {
     #[serde(rename = "AccountToLoginAs")]
     pub account_to_login_as: String,
     #[serde(rename = "Password")]
-    pub password: WString,
+    pub password: String32L,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -250,7 +257,7 @@ pub struct LoginRequestHeaderType40000002 {
     #[serde(rename = "AccountToLoginAs")]
     pub account_to_login_as: String,
     #[serde(rename = "GlsTicket")]
-    pub gls_ticket: String,
+    pub gls_ticket: String32L,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -2616,6 +2623,31 @@ pub struct ContractTrackerTable {
     pub contact_trackers: PackableHashTable<u32, ContractTracker>,
 }
 
+impl String32L {
+    pub fn read(reader: &mut dyn ACReader) -> Result<Self, Box<dyn std::error::Error>> {
+        Ok(Self(read_string32l(reader, false)?))
+    }
+}
+
+impl crate::readers::ACDataType for String32L {
+    fn read(reader: &mut dyn ACReader) -> Result<Self, Box<dyn std::error::Error>> {
+        String32L::read(reader)
+    }
+}
+
+impl String32L {
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        write_string32l(writer, &self.0, false)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for String32L {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        String32L::write(self, writer)
+    }
+}
+
 impl WString {
     pub fn read(reader: &mut dyn ACReader) -> Result<Self, Box<dyn std::error::Error>> {
         Ok(Self(read_wstring(reader)?))
@@ -3235,7 +3267,7 @@ impl LoginRequestHeaderType2 {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "LoginRequestHeaderType2").entered();
 
-        let password = read_string32l(reader, false).map(WString)?;
+        let password = read_string32l(reader, false).map(String32L)?;
 
         Ok(Self {
             client_version,
@@ -3255,7 +3287,7 @@ impl LoginRequestHeaderType40000002 {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "LoginRequestHeaderType40000002").entered();
 
-        let gls_ticket = read_string(reader)?;
+        let gls_ticket = read_string32l(reader, false).map(String32L)?;
 
         Ok(Self {
             client_version,
@@ -3339,7 +3371,7 @@ impl LoginRequestHeaderType40000002 {
         write_u32(writer, self.sequence)?;
         write_string(writer, &self.account)?;
         write_string(writer, &self.account_to_login_as)?;
-        write_string(writer, &self.gls_ticket)?;
+        write_string32l(writer, &self.gls_ticket.0, false)?;
         Ok(())
     }
 }
@@ -7480,7 +7512,7 @@ impl WindowPropertyType1000008DTitleSourceVariant {
                 }))
             },
             0x01 => {
-                let value_a = read_string32l(reader, false).map(WString)?;
+                let value_a = read_wstring(reader).map(WString)?;
                 Ok(Self::Type1(WindowPropertyType1000008DTitleSourceVariantType1 {
                     value_a,
                 }))
@@ -7667,7 +7699,7 @@ impl WindowPropertyType1000008D {
                 write_u32(writer, variant_struct.file_id)?;
             },
             WindowPropertyType1000008DTitleSourceVariant::Type1(variant_struct) => {
-                write_string32l(writer, &variant_struct.value_a.0, false)?;
+                write_wstring(writer, &variant_struct.value_a.0)?;
             },
         }
         Ok(())
@@ -7691,7 +7723,7 @@ impl WindowPropertyType1000008DTitleSourceVariant {
                 write_u32(writer, variant_struct.file_id)?;
             },
             Self::Type1(variant_struct) => {
-                write_string32l(writer, &variant_struct.value_a.0, false)?;
+                write_wstring(writer, &variant_struct.value_a.0)?;
             },
         }
         Ok(())
