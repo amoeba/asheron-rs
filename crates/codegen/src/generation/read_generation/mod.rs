@@ -7,7 +7,9 @@ pub use collection_readers::{
     generate_hashmap_read_with_length, generate_packable_hash_table_read,
     generate_packable_list_read, generate_phash_table_read, generate_vec_read_with_length,
 };
-pub use expression_readers::{convert_condition_expression, convert_length_expression};
+pub use expression_readers::{
+    convert_condition_expression, convert_expression, convert_length_expression,
+};
 pub use primitive_readers::{
     generate_conditional_read_call, generate_read_base_logic, generate_read_call,
 };
@@ -124,8 +126,17 @@ pub fn generate_subfield_value(subfield: &Subfield, all_fields: &[Field]) -> Str
             ("u8", "i8") | ("u16", "i16") | ("u32", "i32") | ("u64", "i64")
         ) {
             // Convert it first, so that shifting right keeps the sign
-            let source_name = safe_identifier(&source.name, IdentifierType::Field).name;
-            return expression.replace(&source_name, &format!("({source_name} as {rust_type})"));
+            return convert_expression(
+                &subfield.value_expression,
+                all_fields,
+                |name, rust_name| {
+                    if name == source.name {
+                        format!("({rust_name} as {rust_type})")
+                    } else {
+                        rust_name.to_string()
+                    }
+                },
+            );
         }
     }
     format!("({expression}) as {rust_type}")

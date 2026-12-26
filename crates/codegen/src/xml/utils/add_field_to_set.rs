@@ -23,8 +23,8 @@ pub fn route_field(field: Field, current_field_set: &mut Option<FieldSet>, ctx: 
     add_field_to_set(field, current_field_set, ctx);
 }
 
-/// Add a case that has no fields of its own to the current switch
-pub fn add_empty_case(
+/// Add a case to the current switch, before any fields, so it's kept if it has none
+pub fn add_case(
     case_values: &[i64],
     current_field_set: &mut Option<FieldSet>,
     ctx: &mut FieldContext,
@@ -38,7 +38,7 @@ pub fn add_empty_case(
         for value in case_values {
             variant_fields.entry(*value).or_default();
         }
-        debug!("Added empty cases {case_values:?}");
+        debug!("Added cases {case_values:?}");
     }
 }
 
