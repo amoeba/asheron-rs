@@ -259,9 +259,36 @@ pub fn write_packed_word(writer: &mut dyn ACWriter, value: i16) -> Result<(), Bo
 
 /// Write a PackedDWORD (variable-length u32)
 /// Format: 2 bytes if value < 0x8000, otherwise 4 bytes with high bit flag
+///
+/// Use [`write_packed_dword_of_known_type`] for the ID of an icon, model, palette or texture.
 pub fn write_packed_dword(writer: &mut dyn ACWriter, value: u32) -> Result<(), Box<dyn Error>> {
-    if value < 0x8000 {
-        write_i16(writer, value as i16)?;
+    write_packed_dword_up_to(writer, value, 0x7FFF)
+}
+
+/// Write a PackedDWORD that is an ID without its known type, such as 0x06000000 for icons
+/// Format: 2 bytes if value < 0x4000, otherwise 4 bytes with high bit flag
+///
+/// Both formats are read the same way, but retail servers used this limit for these IDs. The
+/// number is written as it is, so take off the type first. The client can't read one above
+/// 0x3FFFFFFF, so that is an error.
+pub fn write_packed_dword_of_known_type(
+    writer: &mut dyn ACWriter,
+    value: u32,
+) -> Result<(), Box<dyn Error>> {
+    if value > 0x3FFF_FFFF {
+        return Err(format!("{value:#010X} is too high for a packed ID of a known type").into());
+    }
+    write_packed_dword_up_to(writer, value, 0x3FFF)
+}
+
+/// Write a PackedDWORD in 2 bytes if it's at most `max_in_two_bytes`, otherwise in 4
+fn write_packed_dword_up_to(
+    writer: &mut dyn ACWriter,
+    value: u32,
+    max_in_two_bytes: u16,
+) -> Result<(), Box<dyn Error>> {
+    if value <= u32::from(max_in_two_bytes) {
+        write_u16(writer, value as u16)?;
     } else {
         // Set high bit and write 4 bytes
         let high_word = ((value >> 16) as u16) | 0x8000;

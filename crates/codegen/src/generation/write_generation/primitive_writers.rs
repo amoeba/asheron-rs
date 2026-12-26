@@ -201,9 +201,15 @@ pub fn generate_write_base_logic(
                 } else {
                     format!("self.{}.write(writer)?", field_name)
                 }
-            } else if field_type == "DataId" && field.param.is_some() {
-                // DataId with param attribute should be written as PackedDWORD (variable-length)
-                format!("write_packed_dword(writer, self.{}.0)?", field_name)
+            } else if matches!(field_type.as_str(), "DataId" | "PackedDWORD")
+                && field.param.is_some()
+            {
+                // The param is the known type of the ID, which isn't sent. These are packed
+                // with a lower limit than other packed numbers.
+                format!(
+                    "write_packed_dword_of_known_type(writer, self.{}.0)?",
+                    field_name
+                )
             } else if field_type.starts_with("Vec<") {
                 // Handle Vec - extract element type
                 let element_type = &field_type[4..field_type.len() - 1];
