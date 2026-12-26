@@ -15,7 +15,7 @@ use super::*;
 #[allow(unused_imports)]
 use tracing::{span, Level};
 
-// Request update to book data (seems to be sent after failed add page)
+// Add a page to a book
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename = "Writing_BookAddPage")]
 pub struct WritingBookAddPage {

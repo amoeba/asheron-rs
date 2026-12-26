@@ -2685,7 +2685,7 @@ pub struct PublicWeenieDesc {
     #[serde(rename = "Effects", skip_serializing_if = "Option::is_none")]
     pub effects: Option<IconHighlight>,
     #[serde(rename = "CombatUse", skip_serializing_if = "Option::is_none")]
-    pub combat_use: Option<WieldType>,
+    pub combat_use: Option<CombatUse>,
     #[serde(rename = "Structure", skip_serializing_if = "Option::is_none")]
     pub structure: Option<u16>,
     #[serde(rename = "MaxStructure", skip_serializing_if = "Option::is_none")]
@@ -2787,7 +2787,7 @@ pub struct OldPublicWeenieDesc {
     #[serde(rename = "AmmunitionType", skip_serializing_if = "Option::is_none")]
     pub ammunition_type: Option<AmmoType>,
     #[serde(rename = "CombatUse", skip_serializing_if = "Option::is_none")]
-    pub combat_use: Option<WieldType>,
+    pub combat_use: Option<CombatUse>,
     #[serde(rename = "Structure", skip_serializing_if = "Option::is_none")]
     pub structure: Option<u16>,
     #[serde(rename = "MaxStructure", skip_serializing_if = "Option::is_none")]
@@ -2839,8 +2839,8 @@ pub struct OldPublicWeenieDesc {
 pub struct Trade {
     #[serde(rename = "PartnerId")]
     pub partner_id: ObjectId,
-    #[serde(rename = "Sequence")]
-    pub sequence: u64,
+    #[serde(rename = "Stamp")]
+    pub stamp: f64,
     #[serde(rename = "Status")]
     pub status: u32,
     #[serde(rename = "InitiatorId")]
@@ -2849,6 +2849,10 @@ pub struct Trade {
     pub accepted: bool,
     #[serde(rename = "PartnerAccepted")]
     pub partner_accepted: bool,
+    #[serde(rename = "Items")]
+    pub items: PackableList<ContentProfile>,
+    #[serde(rename = "PartnerItems")]
+    pub partner_items: PackableList<ContentProfile>,
 }
 
 // A jump with sequences
@@ -14699,7 +14703,7 @@ impl crate::readers::ACDataType for PublicWeenieDesc {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "CombatUse", position = pos).entered()
             };
-            combat_use = Some(WieldType::try_from(read_u8(reader)?)?);
+            combat_use = Some(CombatUse::try_from(read_u8(reader)?)?);
             #[cfg(feature = "tracing")]
             drop(_field_span_combat_use);
         }
@@ -15430,7 +15434,7 @@ impl crate::readers::ACDataType for OldPublicWeenieDesc {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "CombatUse", position = pos).entered()
             };
-            combat_use = Some(WieldType::try_from(read_u8(reader)?)?);
+            combat_use = Some(CombatUse::try_from(read_u8(reader)?)?);
             #[cfg(feature = "tracing")]
             drop(_field_span_combat_use);
         }
@@ -15886,13 +15890,13 @@ impl crate::readers::ACDataType for Trade {
         #[cfg(feature = "tracing")]
         drop(_field_span_partner_id);
         #[cfg(feature = "tracing")]
-        let _field_span_sequence = {
+        let _field_span_stamp = {
             let pos = reader.stream_position().unwrap_or(0);
-            tracing::span!(tracing::Level::TRACE, "field", name = "Sequence", position = pos).entered()
+            tracing::span!(tracing::Level::TRACE, "field", name = "Stamp", position = pos).entered()
         };
-        let sequence = read_u64(reader)?;
+        let stamp = read_f64(reader)?;
         #[cfg(feature = "tracing")]
-        drop(_field_span_sequence);
+        drop(_field_span_stamp);
         #[cfg(feature = "tracing")]
         let _field_span_status = {
             let pos = reader.stream_position().unwrap_or(0);
@@ -15925,14 +15929,32 @@ impl crate::readers::ACDataType for Trade {
         let partner_accepted = read_bool(reader)?;
         #[cfg(feature = "tracing")]
         drop(_field_span_partner_accepted);
+        #[cfg(feature = "tracing")]
+        let _field_span_items = {
+            let pos = reader.stream_position().unwrap_or(0);
+            tracing::span!(tracing::Level::TRACE, "field", name = "Items", position = pos).entered()
+        };
+        let items = read_packable_list::<ContentProfile>(reader)?;
+        #[cfg(feature = "tracing")]
+        drop(_field_span_items);
+        #[cfg(feature = "tracing")]
+        let _field_span_partner_items = {
+            let pos = reader.stream_position().unwrap_or(0);
+            tracing::span!(tracing::Level::TRACE, "field", name = "PartnerItems", position = pos).entered()
+        };
+        let partner_items = read_packable_list::<ContentProfile>(reader)?;
+        #[cfg(feature = "tracing")]
+        drop(_field_span_partner_items);
 
         Ok(Self {
             partner_id,
-            sequence,
+            stamp,
             status,
             initiator_id,
             accepted,
             partner_accepted,
+            items,
+            partner_items,
         })
     }
 }
@@ -15943,11 +15965,13 @@ impl crate::writers::ACWritable for Trade {
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "Trade").entered();
 
         self.partner_id.write(writer)?;
-        write_u64(writer, self.sequence)?;
+        write_f64(writer, self.stamp)?;
         write_u32(writer, self.status)?;
         self.initiator_id.write(writer)?;
         write_bool(writer, self.accepted)?;
         write_bool(writer, self.partner_accepted)?;
+        write_packable_list::<ContentProfile>(writer, &self.items)?;
+        write_packable_list::<ContentProfile>(writer, &self.partner_items)?;
         Ok(())
     }
 }
