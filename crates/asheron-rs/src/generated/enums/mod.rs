@@ -616,6 +616,8 @@ pub enum GameEvent {
     FellowshipDismiss = 0xA4,
     #[serde(rename = "Writing_BookOpen")]
     WritingBookOpen = 0xB4,
+    #[serde(rename = "Writing_BookModifyPageResponse")]
+    WritingBookModifyPageResponse = 0xB5,
     #[serde(rename = "Writing_BookAddPageResponse")]
     WritingBookAddPageResponse = 0xB6,
     #[serde(rename = "Writing_BookDeletePageResponse")]
@@ -820,6 +822,7 @@ impl std::fmt::Display for GameEvent {
             GameEvent::FellowshipQuit => "Fellowship_Quit",
             GameEvent::FellowshipDismiss => "Fellowship_Dismiss",
             GameEvent::WritingBookOpen => "Writing_BookOpen",
+            GameEvent::WritingBookModifyPageResponse => "Writing_BookModifyPageResponse",
             GameEvent::WritingBookAddPageResponse => "Writing_BookAddPageResponse",
             GameEvent::WritingBookDeletePageResponse => "Writing_BookDeletePageResponse",
             GameEvent::WritingBookPageDataResponse => "Writing_BookPageDataResponse",
@@ -1024,12 +1027,12 @@ pub enum GameAction {
     FellowshipRecruit = 0xA5,
     #[serde(rename = "Fellowship_UpdateRequest")]
     FellowshipUpdateRequest = 0xA6,
-    #[serde(rename = "Writing_BookAddPage")]
-    WritingBookAddPage = 0xAA,
+    #[serde(rename = "Writing_BookData")]
+    WritingBookData = 0xAA,
     #[serde(rename = "Writing_BookModifyPage")]
     WritingBookModifyPage = 0xAB,
-    #[serde(rename = "Writing_BookData")]
-    WritingBookData = 0xAC,
+    #[serde(rename = "Writing_BookAddPage")]
+    WritingBookAddPage = 0xAC,
     #[serde(rename = "Writing_BookDeletePage")]
     WritingBookDeletePage = 0xAD,
     #[serde(rename = "Writing_BookPageData")]
@@ -1300,9 +1303,9 @@ impl std::fmt::Display for GameAction {
             GameAction::FellowshipDismiss => "Fellowship_Dismiss",
             GameAction::FellowshipRecruit => "Fellowship_Recruit",
             GameAction::FellowshipUpdateRequest => "Fellowship_UpdateRequest",
-            GameAction::WritingBookAddPage => "Writing_BookAddPage",
-            GameAction::WritingBookModifyPage => "Writing_BookModifyPage",
             GameAction::WritingBookData => "Writing_BookData",
+            GameAction::WritingBookModifyPage => "Writing_BookModifyPage",
+            GameAction::WritingBookAddPage => "Writing_BookAddPage",
             GameAction::WritingBookDeletePage => "Writing_BookDeletePage",
             GameAction::WritingBookPageData => "Writing_BookPageData",
             GameAction::WritingSetInscription => "Writing_SetInscription",
