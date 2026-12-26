@@ -1,6 +1,6 @@
 use std::io::Cursor;
 
-use asheron_rs::enums::Command;
+use asheron_rs::enums::{Command, StanceMode};
 use asheron_rs::readers::ACDataType;
 use asheron_rs::types::InterpretedMotionState;
 
@@ -23,5 +23,22 @@ fn poses_have_the_values_that_retail_clients_send() {
         let bytes = [&2u32.to_le_bytes()[..], &(value as u32).to_le_bytes()].concat();
         let state = InterpretedMotionState::read(&mut Cursor::new(&bytes)).unwrap();
         assert_eq!(state.forward_command, Some(command));
+    }
+}
+
+/// Stances that retail servers sent, in the same captures
+#[test]
+fn stances_have_the_values_that_retail_servers_send() {
+    let stances = [
+        (0x47, StanceMode::ThrownWeaponCombat),
+        (0x49, StanceMode::Magic),
+        (0x13B, StanceMode::AtlatlCombat),
+        (0x13C, StanceMode::ThrownShieldCombat),
+    ];
+    for (value, stance) in stances {
+        // Only a stance, and padding
+        let bytes = [&1u32.to_le_bytes()[..], &(value as u32).to_le_bytes()].concat();
+        let state = InterpretedMotionState::read(&mut Cursor::new(&bytes)).unwrap();
+        assert_eq!(state.current_style, Some(stance));
     }
 }
