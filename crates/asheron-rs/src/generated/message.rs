@@ -97,9 +97,9 @@ pub enum GameActionMessage {
     FellowshipDismiss(gameactions::FellowshipDismiss),
     FellowshipRecruit(gameactions::FellowshipRecruit),
     FellowshipUpdateRequest(gameactions::FellowshipUpdateRequest),
-    WritingBookAddPage(gameactions::WritingBookAddPage),
-    WritingBookModifyPage(gameactions::WritingBookModifyPage),
     WritingBookData(gameactions::WritingBookData),
+    WritingBookModifyPage(gameactions::WritingBookModifyPage),
+    WritingBookAddPage(gameactions::WritingBookAddPage),
     WritingBookDeletePage(gameactions::WritingBookDeletePage),
     WritingBookPageData(gameactions::WritingBookPageData),
     WritingSetInscription(gameactions::WritingSetInscription),
@@ -262,9 +262,9 @@ impl GameActionMessage {
             crate::enums::GameAction::FellowshipDismiss => Ok(GameActionMessage::FellowshipDismiss(gameactions::FellowshipDismiss::read(reader)?)),
             crate::enums::GameAction::FellowshipRecruit => Ok(GameActionMessage::FellowshipRecruit(gameactions::FellowshipRecruit::read(reader)?)),
             crate::enums::GameAction::FellowshipUpdateRequest => Ok(GameActionMessage::FellowshipUpdateRequest(gameactions::FellowshipUpdateRequest::read(reader)?)),
-            crate::enums::GameAction::WritingBookAddPage => Ok(GameActionMessage::WritingBookAddPage(gameactions::WritingBookAddPage::read(reader)?)),
-            crate::enums::GameAction::WritingBookModifyPage => Ok(GameActionMessage::WritingBookModifyPage(gameactions::WritingBookModifyPage::read(reader)?)),
             crate::enums::GameAction::WritingBookData => Ok(GameActionMessage::WritingBookData(gameactions::WritingBookData::read(reader)?)),
+            crate::enums::GameAction::WritingBookModifyPage => Ok(GameActionMessage::WritingBookModifyPage(gameactions::WritingBookModifyPage::read(reader)?)),
+            crate::enums::GameAction::WritingBookAddPage => Ok(GameActionMessage::WritingBookAddPage(gameactions::WritingBookAddPage::read(reader)?)),
             crate::enums::GameAction::WritingBookDeletePage => Ok(GameActionMessage::WritingBookDeletePage(gameactions::WritingBookDeletePage::read(reader)?)),
             crate::enums::GameAction::WritingBookPageData => Ok(GameActionMessage::WritingBookPageData(gameactions::WritingBookPageData::read(reader)?)),
             crate::enums::GameAction::WritingSetInscription => Ok(GameActionMessage::WritingSetInscription(gameactions::WritingSetInscription::read(reader)?)),
@@ -423,9 +423,9 @@ impl GameActionMessage {
             GameActionMessage::FellowshipDismiss(_) => Some(MessageQueue::Weenie),
             GameActionMessage::FellowshipRecruit(_) => Some(MessageQueue::Weenie),
             GameActionMessage::FellowshipUpdateRequest(_) => Some(MessageQueue::Weenie),
-            GameActionMessage::WritingBookAddPage(_) => Some(MessageQueue::Weenie),
-            GameActionMessage::WritingBookModifyPage(_) => Some(MessageQueue::Weenie),
             GameActionMessage::WritingBookData(_) => Some(MessageQueue::Weenie),
+            GameActionMessage::WritingBookModifyPage(_) => Some(MessageQueue::Weenie),
+            GameActionMessage::WritingBookAddPage(_) => Some(MessageQueue::Weenie),
             GameActionMessage::WritingBookDeletePage(_) => Some(MessageQueue::Weenie),
             GameActionMessage::WritingBookPageData(_) => Some(MessageQueue::Weenie),
             GameActionMessage::WritingSetInscription(_) => Some(MessageQueue::Weenie),
@@ -806,8 +806,8 @@ impl ACWritable for GameActionMessage {
                 write_item(writer, msg)?;
                 Ok(())
             }
-            GameActionMessage::WritingBookAddPage(msg) => {
-                write_u32(writer, crate::enums::GameAction::WritingBookAddPage as u32)?;
+            GameActionMessage::WritingBookData(msg) => {
+                write_u32(writer, crate::enums::GameAction::WritingBookData as u32)?;
                 write_item(writer, msg)?;
                 Ok(())
             }
@@ -816,8 +816,8 @@ impl ACWritable for GameActionMessage {
                 write_item(writer, msg)?;
                 Ok(())
             }
-            GameActionMessage::WritingBookData(msg) => {
-                write_u32(writer, crate::enums::GameAction::WritingBookData as u32)?;
+            GameActionMessage::WritingBookAddPage(msg) => {
+                write_u32(writer, crate::enums::GameAction::WritingBookAddPage as u32)?;
                 write_item(writer, msg)?;
                 Ok(())
             }

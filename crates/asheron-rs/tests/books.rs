@@ -1,7 +1,8 @@
-//! Tests for the answer to changing a page in a book. The values are made up; the
-//! layout is that of 246 messages in retail captures from January 2017.
+//! Tests for the messages about books. The values are made up; the layout of the
+//! answer to changing a page is that of 246 messages in retail captures from
+//! January 2017.
 
-use asheron_rs::enums::GameEvent;
+use asheron_rs::enums::{GameAction, GameEvent};
 use asheron_rs::gameevents::WritingBookModifyPageResponse;
 use asheron_rs::message::{GameEventMessage, S2CMessage};
 use asheron_rs::readers::ACDataType;
@@ -65,4 +66,11 @@ fn it_is_an_ordered_game_event() {
     let mut written = Vec::new();
     message.write(&mut Cursor::new(&mut written)).unwrap();
     assert_eq!(written, bytes);
+}
+
+/// Both only have the book, so nothing else would tell if they were mixed up.
+#[test]
+fn asking_for_a_book_and_adding_a_page_have_their_own_numbers() {
+    assert_eq!(GameAction::WritingBookData as u32, 0xAA);
+    assert_eq!(GameAction::WritingBookAddPage as u32, 0xAC);
 }
