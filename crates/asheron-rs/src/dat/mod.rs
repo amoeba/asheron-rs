@@ -10,7 +10,11 @@ pub mod icon;
 
 // Re-export commonly used types
 pub use enums::*;
-pub use file_types::{CharGen, DatFile, DatFileRead, SpellTable, Texture};
+pub use file_types::{
+    AnimationPartChange, CharGen, CharGenLooks, DatFile, DatFileRead, EyeStripCG, FaceStripCG,
+    GearCG, HairStyleCG, HeritageGroupLooks, ObjDesc, PaletteSet, SexCG, SpellTable, SubPalette,
+    Texture, TextureMapChange,
+};
 pub use reader::{
     DatBlock, DatDatabase, DatDatabaseHeader, DatDirectory, DatDirectoryEntry, DatDirectoryHeader,
 };
