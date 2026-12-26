@@ -140,11 +140,24 @@ pub struct CommunicationTurbineChatType5BlobDispatchTypeVariantType1 {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct CommunicationTurbineChatType5BlobDispatchTypeVariantType2 {
+    #[serde(rename = "ContextId")]
+    pub context_id: u32,
+    #[serde(rename = "ResponseId")]
+    pub response_id: u32,
+    #[serde(rename = "MethodId")]
+    pub method_id: u32,
+    #[serde(rename = "HResult")]
+    pub h_result: i32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "BlobDispatchType")]
 pub enum CommunicationTurbineChatType5BlobDispatchTypeVariant {
     #[serde(rename = "0x01")]
-    #[serde(alias = "0x02")]
     Type1(CommunicationTurbineChatType5BlobDispatchTypeVariantType1),
+    #[serde(rename = "0x02")]
+    Type2(CommunicationTurbineChatType5BlobDispatchTypeVariantType2),
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -289,12 +302,24 @@ impl CommunicationTurbineChatType5BlobDispatchTypeVariant {
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "CommunicationTurbineChatType5BlobDispatchTypeVariant").entered();
 
         match blob_dispatch_type {
-            0x01 | 0x02 => {
+            0x01 => {
                 let context_id = read_u32(reader)?;
                 let response_id = read_u32(reader)?;
                 let method_id = read_u32(reader)?;
                 let h_result = read_i32(reader)?;
                 Ok(Self::Type1(CommunicationTurbineChatType5BlobDispatchTypeVariantType1 {
+                    context_id,
+                    response_id,
+                    method_id,
+                    h_result,
+                }))
+            },
+            0x02 => {
+                let context_id = read_u32(reader)?;
+                let response_id = read_u32(reader)?;
+                let method_id = read_u32(reader)?;
+                let h_result = read_i32(reader)?;
+                Ok(Self::Type2(CommunicationTurbineChatType5BlobDispatchTypeVariantType2 {
                     context_id,
                     response_id,
                     method_id,
@@ -494,6 +519,7 @@ impl CommunicationTurbineChatType5 {
         // Write nested switch value
         match &self.blob_dispatch_type {
             CommunicationTurbineChatType5BlobDispatchTypeVariant::Type1(_) => write_u32(writer, 1)?,
+            CommunicationTurbineChatType5BlobDispatchTypeVariant::Type2(_) => write_u32(writer, 2)?,
         }
         write_i32(writer, self.target_type)?;
         write_i32(writer, self.target_id)?;
@@ -504,6 +530,12 @@ impl CommunicationTurbineChatType5 {
         // Write nested switch variant fields
         match &self.blob_dispatch_type {
             CommunicationTurbineChatType5BlobDispatchTypeVariant::Type1(variant_struct) => {
+                write_u32(writer, variant_struct.context_id)?;
+                write_u32(writer, variant_struct.response_id)?;
+                write_u32(writer, variant_struct.method_id)?;
+                write_i32(writer, variant_struct.h_result)?;
+            },
+            CommunicationTurbineChatType5BlobDispatchTypeVariant::Type2(variant_struct) => {
                 write_u32(writer, variant_struct.context_id)?;
                 write_u32(writer, variant_struct.response_id)?;
                 write_u32(writer, variant_struct.method_id)?;
@@ -527,6 +559,12 @@ impl CommunicationTurbineChatType5BlobDispatchTypeVariant {
 
         match self {
             Self::Type1(variant_struct) => {
+                write_u32(writer, variant_struct.context_id)?;
+                write_u32(writer, variant_struct.response_id)?;
+                write_u32(writer, variant_struct.method_id)?;
+                write_i32(writer, variant_struct.h_result)?;
+            },
+            Self::Type2(variant_struct) => {
                 write_u32(writer, variant_struct.context_id)?;
                 write_u32(writer, variant_struct.response_id)?;
                 write_u32(writer, variant_struct.method_id)?;

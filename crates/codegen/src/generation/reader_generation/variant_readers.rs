@@ -501,49 +501,10 @@ fn generate_nested_switch_enum_reader(
 
     out.push_str(&format!("        match {switch_field_name} {{\n"));
 
-    // Group nested case values by field signature
-    let mut field_groups: BTreeMap<String, (i64, Vec<i64>)> = BTreeMap::new();
     for (case_value, case_fields) in &nested_switch.variant_fields {
-        let field_sig = case_fields
-            .iter()
-            .map(|f| format!("{}:{}", f.name, f.field_type))
-            .collect::<Vec<_>>()
-            .join(";");
-
-        field_groups
-            .entry(field_sig)
-            .or_insert_with(|| (*case_value, Vec::new()))
-            .1
-            .push(*case_value);
-    }
-
-    let mut sorted_groups: Vec<_> = field_groups.into_iter().collect();
-    sorted_groups.sort_by_key(|a| a.1.0);
-
-    for (_field_sig, (_primary_value, all_values)) in sorted_groups {
-        let mut sorted_values = all_values.clone();
-        sorted_values.sort();
-
-        let first_value = sorted_values[0];
-        let case_fields = nested_switch
-            .variant_fields
-            .get(&first_value)
-            .expect("Field group must have fields");
-
-        // Generate match patterns for all values in group
-        let mut case_patterns = Vec::new();
-        for case_value in &sorted_values {
-            case_patterns.push(helpers::generate_case_pattern(
-                ctx,
-                Some(switch_field_type),
-                *case_value,
-            ));
-        }
-
-        out.push_str(&format!(
-            "            {} => {{\n",
-            case_patterns.join(" | ")
-        ));
+        let case_pattern =
+            helpers::generate_case_pattern(ctx, Some(switch_field_type), *case_value);
+        out.push_str(&format!("            {case_pattern} => {{\n"));
 
         // Read case fields
         for field in case_fields {
@@ -558,7 +519,7 @@ fn generate_nested_switch_enum_reader(
         }
 
         // Generate variant name
-        let variant_name = super::super::helpers::generate_variant_name(first_value);
+        let variant_name = super::super::helpers::generate_variant_name(*case_value);
 
         let struct_name = format!("{}{}", enum_name, variant_name);
 
