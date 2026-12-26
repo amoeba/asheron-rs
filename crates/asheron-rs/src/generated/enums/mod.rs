@@ -166,6 +166,7 @@ pub enum GameMessageGroup {
     SecureLogin = 0x8,
     UIQueue = 0x9,
     SmartBox = 0xA,
+    Observer = 0xB,
 }
 
 impl crate::readers::ACDataType for GameMessageGroup {
@@ -195,6 +196,7 @@ impl std::fmt::Display for GameMessageGroup {
             GameMessageGroup::SecureLogin => "SecureLogin",
             GameMessageGroup::UIQueue => "UIQueue",
             GameMessageGroup::SmartBox => "SmartBox",
+            GameMessageGroup::Observer => "Observer",
         };
         write!(f, "{}", s)
     }
@@ -8035,7 +8037,7 @@ impl crate::writers::ACWritable for UiEffects {
 #[repr(i32)]
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TryFromPrimitive)]
 pub enum PortalBitmask {
-    NotPassable = 0x0,
+    Undef = 0x0,
     Unrestricted = 0x1,
     NoPk = 0x2,
     NoPKLite = 0x4,
@@ -8065,7 +8067,7 @@ impl crate::writers::ACWritable for PortalBitmask {
 impl std::fmt::Display for PortalBitmask {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let s = match self {
-            PortalBitmask::NotPassable => "NotPassable",
+            PortalBitmask::Undef => "Undef",
             PortalBitmask::Unrestricted => "Unrestricted",
             PortalBitmask::NoPk => "NoPk",
             PortalBitmask::NoPKLite => "NoPKLite",
