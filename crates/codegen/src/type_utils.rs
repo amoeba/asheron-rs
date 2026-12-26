@@ -24,6 +24,16 @@ pub fn is_string_newtype(type_name: &str) -> bool {
     matches!(type_name, "String32L" | "WString")
 }
 
+/// What a type that takes up less space for low numbers has once it's read.
+/// `PackedDWORD` is 2 or 4 bytes, and `PackedWORD` is 1 or 2.
+pub fn packed_number(type_name: &str) -> Option<&'static str> {
+    match type_name {
+        "PackedDWORD" => Some("u32"),
+        "PackedWORD" => Some("i16"),
+        _ => None,
+    }
+}
+
 /// Check if a type should be generated as a newtype struct (vs type alias)
 /// Returns true if it's a semantic type with a primitive parent (not a C-style alias)
 pub fn should_be_newtype_struct(type_name: &str, rust_parent_type: &str) -> bool {

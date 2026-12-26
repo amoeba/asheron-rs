@@ -6060,10 +6060,12 @@ pub enum StanceMode {
     TwoHandedStaffCombat = 0x45,
     DualWieldCombat = 0x46,
     ThrownWeaponCombat = 0x47,
+    Graze = 0x48,
+    Magic = 0x49,
     BowNoAmmo = 0xE8,
     CrossBowNoAmmo = 0xE9,
-    AtlatlCombat = 0x138,
-    ThrownShieldCombat = 0x139,
+    AtlatlCombat = 0x13B,
+    ThrownShieldCombat = 0x13C,
 }
 
 impl crate::readers::ACDataType for StanceMode {
@@ -6096,6 +6098,8 @@ impl std::fmt::Display for StanceMode {
             StanceMode::TwoHandedStaffCombat => "TwoHandedStaffCombat",
             StanceMode::DualWieldCombat => "DualWieldCombat",
             StanceMode::ThrownWeaponCombat => "ThrownWeaponCombat",
+            StanceMode::Graze => "Graze",
+            StanceMode::Magic => "Magic",
             StanceMode::BowNoAmmo => "BowNoAmmo",
             StanceMode::CrossBowNoAmmo => "CrossBowNoAmmo",
             StanceMode::AtlatlCombat => "AtlatlCombat",
