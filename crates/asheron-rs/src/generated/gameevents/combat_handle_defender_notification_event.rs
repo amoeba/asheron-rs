@@ -24,7 +24,7 @@ pub struct CombatHandleDefenderNotificationEvent {
     #[serde(rename = "Type")]
     pub type_: DamageType,
     #[serde(rename = "DamagePercent")]
-    pub damage_percent: f32,
+    pub damage_percent: f64,
     #[serde(rename = "Damage")]
     pub damage: u32,
     #[serde(rename = "Location")]
@@ -61,7 +61,7 @@ impl crate::readers::ACDataType for CombatHandleDefenderNotificationEvent {
             let pos = reader.stream_position().unwrap_or(0);
             tracing::span!(tracing::Level::TRACE, "field", name = "DamagePercent", position = pos).entered()
         };
-        let damage_percent = read_f32(reader)?;
+        let damage_percent = read_f64(reader)?;
         #[cfg(feature = "tracing")]
         drop(_field_span_damage_percent);
         #[cfg(feature = "tracing")]
@@ -93,7 +93,7 @@ impl crate::readers::ACDataType for CombatHandleDefenderNotificationEvent {
             let pos = reader.stream_position().unwrap_or(0);
             tracing::span!(tracing::Level::TRACE, "field", name = "AttackConditions", position = pos).entered()
         };
-        let attack_conditions = Ok::<_, Box<dyn std::error::Error>>(AttackConditionsMask::from_bits_retain(read_u32(reader)?))?;
+        let attack_conditions = Ok::<_, Box<dyn std::error::Error>>(AttackConditionsMask::from_bits_retain(read_u64(reader)?))?;
         #[cfg(feature = "tracing")]
         drop(_field_span_attack_conditions);
 
@@ -116,11 +116,11 @@ impl crate::writers::ACWritable for CombatHandleDefenderNotificationEvent {
 
         write_string(writer, &self.attacker_name)?;
         write_u32(writer, self.type_.bits())?;
-        write_f32(writer, self.damage_percent)?;
+        write_f64(writer, self.damage_percent)?;
         write_u32(writer, self.damage)?;
         write_u32(writer, self.location.clone() as u32)?;
         write_bool(writer, self.critical)?;
-        write_u32(writer, self.attack_conditions.bits())?;
+        write_u64(writer, self.attack_conditions.bits())?;
         Ok(())
     }
 }

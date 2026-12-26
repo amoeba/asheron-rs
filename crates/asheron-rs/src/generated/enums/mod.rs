@@ -5278,7 +5278,7 @@ pub enum Command {
     DualWieldCombat = 0x46,
     ThrownWeaponCombat = 0x47,
     Graze = 0x48,
-    Magi = 0x49,
+    Magic = 0x49,
     Hop = 0x4A,
     Jumpup = 0x4B,
     Cheer = 0x4C,
@@ -5477,12 +5477,15 @@ pub enum Command {
     VividTargetIndicator = 0x10C,
     SelectSelf = 0x10D,
     SkillHealSelf = 0x10E,
-    NextMonster = 0x10F,
-    PreviousMonster = 0x110,
-    ClosestMonster = 0x111,
-    NextPlayer = 0x112,
-    PreviousPlayer = 0x113,
-    ClosestPlayer = 0x114,
+    SkillHealOther = 0x10F,
+    CombatEat = 0x110,
+    CombatDrink = 0x111,
+    NextMonster = 0x112,
+    PreviousMonster = 0x113,
+    ClosestMonster = 0x114,
+    NextPlayer = 0x115,
+    PreviousPlayer = 0x116,
+    ClosestPlayer = 0x117,
     SnowAngelState = 0x118,
     WarmHands = 0x119,
     CurtseyState = 0x11A,
@@ -5614,6 +5617,8 @@ pub enum Command {
     OffhandPunchSlowHigh = 0x198,
     OffhandPunchSlowMed = 0x199,
     OffhandPunchSlowLow = 0x19A,
+    #[serde(rename = "AI_TelegraphCast")]
+    AITelegraphCast = 0x19B,
 }
 
 impl crate::readers::ACDataType for Command {
@@ -5706,7 +5711,7 @@ impl std::fmt::Display for Command {
             Command::DualWieldCombat => "DualWieldCombat",
             Command::ThrownWeaponCombat => "ThrownWeaponCombat",
             Command::Graze => "Graze",
-            Command::Magi => "Magi",
+            Command::Magic => "Magic",
             Command::Hop => "Hop",
             Command::Jumpup => "Jumpup",
             Command::Cheer => "Cheer",
@@ -5904,6 +5909,9 @@ impl std::fmt::Display for Command {
             Command::VividTargetIndicator => "VividTargetIndicator",
             Command::SelectSelf => "SelectSelf",
             Command::SkillHealSelf => "SkillHealSelf",
+            Command::SkillHealOther => "SkillHealOther",
+            Command::CombatEat => "CombatEat",
+            Command::CombatDrink => "CombatDrink",
             Command::NextMonster => "NextMonster",
             Command::PreviousMonster => "PreviousMonster",
             Command::ClosestMonster => "ClosestMonster",
@@ -6041,6 +6049,7 @@ impl std::fmt::Display for Command {
             Command::OffhandPunchSlowHigh => "OffhandPunchSlowHigh",
             Command::OffhandPunchSlowMed => "OffhandPunchSlowMed",
             Command::OffhandPunchSlowLow => "OffhandPunchSlowLow",
+            Command::AITelegraphCast => "AI_TelegraphCast",
         };
         write!(f, "{}", s)
     }
@@ -6628,23 +6637,24 @@ impl crate::writers::ACWritable for WeaponHighlightMask {
 bitflags::bitflags! {
     /// Additional attack information
     #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-    pub struct AttackConditionsMask: u32 {
+    pub struct AttackConditionsMask: u64 {
         const CRITICAL_PROTECTION_AUGMENTATION = 0x1;
         const RECKLESSNESS = 0x2;
         const SNEAK_ATTACK = 0x4;
+        const OVERPOWER = 0x8;
     }
 }
 
 impl crate::readers::ACDataType for AttackConditionsMask {
     fn read(reader: &mut dyn ACReader) -> Result<Self, Box<dyn std::error::Error>> {
-        let value = crate::readers::read_u32(reader)?;
+        let value = crate::readers::read_u64(reader)?;
         Ok(AttackConditionsMask::from_bits_retain(value))
     }
 }
 
 impl crate::writers::ACWritable for AttackConditionsMask {
     fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
-        crate::writers::write_u32(writer, self.bits())?;
+        crate::writers::write_u64(writer, self.bits())?;
         Ok(())
     }
 }
