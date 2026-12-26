@@ -40,11 +40,13 @@ pub type double = f64;
 #[allow(non_camel_case_types)]
 pub type string = String;
 
+// A uint length of the data that follows, then the string length packed into 1 byte, or 2 if it is 128 or more, then 1 byte per character
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(transparent)]
 pub struct String32L(pub String);
 
+// The number of characters packed into 1 byte, or 2 if it is 128 or more, then 2 bytes (UTF-16) per character. Not padded
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(transparent)]
@@ -515,10 +517,10 @@ pub struct BodyPartSelectionData {
 pub struct SpellBookPage {
     #[serde(rename = "CastingLikelihood")]
     pub casting_likelihood: f32,
-    #[serde(rename = "CastingLikelihood2", skip_serializing_if = "Option::is_none")]
-    pub casting_likelihood2: Option<f32>,
     #[serde(rename = "Unknown", skip_serializing_if = "Option::is_none")]
     pub unknown: Option<i32>,
+    #[serde(rename = "CastingLikelihood2", skip_serializing_if = "Option::is_none")]
+    pub casting_likelihood2: Option<f32>,
 }
 
 // Contains information related to the spells in effect on the character
@@ -1461,10 +1463,10 @@ pub struct AllegianceData {
     pub loyalty: u16,
     #[serde(rename = "Leadership")]
     pub leadership: u16,
-    #[serde(rename = "AllegianceAge", skip_serializing_if = "Option::is_none")]
-    pub allegiance_age: Option<u32>,
     #[serde(rename = "TimeOnline", skip_serializing_if = "Option::is_none")]
     pub time_online: Option<u64>,
+    #[serde(rename = "AllegianceAge", skip_serializing_if = "Option::is_none")]
+    pub allegiance_age: Option<u32>,
     #[serde(rename = "Name")]
     pub name: String,
 }
@@ -4776,31 +4778,31 @@ impl crate::readers::ACDataType for SpellBookPage {
         let casting_likelihood = read_f32(reader)?;
         #[cfg(feature = "tracing")]
         drop(_field_span_casting_likelihood);
-        let mut casting_likelihood2 = None;
         let mut unknown = None;
+        let mut casting_likelihood2 = None;
         if casting_likelihood < 2.0 {
-            #[cfg(feature = "tracing")]
-            let _field_span_casting_likelihood2 = {
-                let pos = reader.stream_position().unwrap_or(0);
-                tracing::span!(tracing::Level::TRACE, "field", name = "CastingLikelihood2", position = pos).entered()
-            };
-            casting_likelihood2 = if casting_likelihood < 2.0 { read_f32(reader).map(Some) } else { Ok(None) }?;
-            #[cfg(feature = "tracing")]
-            drop(_field_span_casting_likelihood2);
             #[cfg(feature = "tracing")]
             let _field_span_unknown = {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "Unknown", position = pos).entered()
             };
-            unknown = if casting_likelihood < 2.0 { read_i32(reader).map(Some) } else { Ok(None) }?;
+            unknown = Some(read_i32(reader)?);
             #[cfg(feature = "tracing")]
             drop(_field_span_unknown);
+            #[cfg(feature = "tracing")]
+            let _field_span_casting_likelihood2 = {
+                let pos = reader.stream_position().unwrap_or(0);
+                tracing::span!(tracing::Level::TRACE, "field", name = "CastingLikelihood2", position = pos).entered()
+            };
+            casting_likelihood2 = Some(read_f32(reader)?);
+            #[cfg(feature = "tracing")]
+            drop(_field_span_casting_likelihood2);
         }
 
         Ok(Self {
             casting_likelihood,
-            casting_likelihood2,
             unknown,
+            casting_likelihood2,
         })
     }
 }
@@ -4812,12 +4814,12 @@ impl crate::writers::ACWritable for SpellBookPage {
 
         write_f32(writer, self.casting_likelihood)?;
         if self.casting_likelihood < 2.0
-            && let Some(ref value) = self.casting_likelihood2 {
-                write_f32(writer, *value)?;
-            }
-        if self.casting_likelihood < 2.0
             && let Some(ref value) = self.unknown {
                 write_i32(writer, *value)?;
+            }
+        if self.casting_likelihood < 2.0
+            && let Some(ref value) = self.casting_likelihood2 {
+                write_f32(writer, *value)?;
             }
         Ok(())
     }
@@ -5017,7 +5019,7 @@ impl crate::readers::ACDataType for Enchantment {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "EquipmentSet", position = pos).entered()
             };
-            equipment_set = if has_equipment_set > 0 { EquipmentSet::try_from(read_u32(reader)?).map(Some) } else { Ok(None) }?;
+            equipment_set = Some(EquipmentSet::try_from(read_u32(reader)?)?);
             #[cfg(feature = "tracing")]
             drop(_field_span_equipment_set);
         }
@@ -6894,7 +6896,7 @@ impl crate::readers::ACDataType for PageData {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "PageText", position = pos).entered()
             };
-            page_text = if text_included { read_string(reader).map(Some) } else { Ok(None) }?;
+            page_text = Some(read_string(reader)?);
             #[cfg(feature = "tracing")]
             drop(_field_span_page_text);
         }
@@ -8748,7 +8750,7 @@ impl crate::readers::ACDataType for AllegianceHierarchy {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "MonarchData", position = pos).entered()
             };
-            monarch_data = if record_count > 0 { AllegianceData::read(reader).map(Some) } else { Ok(None) }?;
+            monarch_data = Some(AllegianceData::read(reader)?);
             #[cfg(feature = "tracing")]
             drop(_field_span_monarch_data);
         }
@@ -8902,34 +8904,34 @@ impl crate::readers::ACDataType for AllegianceData {
         let leadership = read_u16(reader)?;
         #[cfg(feature = "tracing")]
         drop(_field_span_leadership);
-        let mut allegiance_age = None;
         let time_online;
+        let mut allegiance_age = None;
         if flags == 0x4 {
             #[cfg(feature = "tracing")]
             let _field_span_time_online = {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "TimeOnline", position = pos).entered()
             };
-            time_online = if flags == 0x4 { read_u64(reader).map(Some) } else { Ok(None) }?;
+            time_online = Some(read_u64(reader)?);
             #[cfg(feature = "tracing")]
             drop(_field_span_time_online);
         } else {
-            #[cfg(feature = "tracing")]
-            let _field_span_allegiance_age = {
-                let pos = reader.stream_position().unwrap_or(0);
-                tracing::span!(tracing::Level::TRACE, "field", name = "AllegianceAge", position = pos).entered()
-            };
-            allegiance_age = if flags == 0x4 { read_u32(reader).map(Some) } else { Ok(None) }?;
-            #[cfg(feature = "tracing")]
-            drop(_field_span_allegiance_age);
             #[cfg(feature = "tracing")]
             let _field_span_time_online = {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "TimeOnline", position = pos).entered()
             };
-            time_online = if flags == 0x4 { read_u64(reader).map(Some) } else { Ok(None) }?;
+            time_online = Some(u64::from(read_u32(reader)?));
             #[cfg(feature = "tracing")]
             drop(_field_span_time_online);
+            #[cfg(feature = "tracing")]
+            let _field_span_allegiance_age = {
+                let pos = reader.stream_position().unwrap_or(0);
+                tracing::span!(tracing::Level::TRACE, "field", name = "AllegianceAge", position = pos).entered()
+            };
+            allegiance_age = Some(read_u32(reader)?);
+            #[cfg(feature = "tracing")]
+            drop(_field_span_allegiance_age);
         }
         #[cfg(feature = "tracing")]
         let _field_span_name = {
@@ -8951,8 +8953,8 @@ impl crate::readers::ACDataType for AllegianceData {
             level,
             loyalty,
             leadership,
-            allegiance_age,
             time_online,
+            allegiance_age,
             name,
         })
     }
@@ -8976,14 +8978,18 @@ impl crate::writers::ACWritable for AllegianceData {
             }
         write_u16(writer, self.loyalty)?;
         write_u16(writer, self.leadership)?;
-        if self.flags == 0x4
-            && let Some(ref value) = self.allegiance_age {
-                write_u32(writer, *value)?;
-            }
-        if self.flags == 0x4
-            && let Some(ref value) = self.time_online {
+        if self.flags == 0x4 {
+            if let Some(ref value) = self.time_online {
                 write_u64(writer, *value)?;
             }
+        } else {
+            if let Some(ref value) = self.time_online {
+                write_u32(writer, u32::try_from(*value)?)?;
+            }
+            if let Some(ref value) = self.allegiance_age {
+                write_u32(writer, *value)?;
+            }
+        }
         write_string(writer, &self.name)?;
         Ok(())
     }
@@ -12070,7 +12076,7 @@ impl crate::readers::ACDataType for ObjDesc {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "Palette", position = pos).entered()
             };
-            palette = if palette_count > 0 { read_packed_dword(reader).map(DataId).map(Some) } else { Ok(None) }?;
+            palette = Some(read_packed_dword(reader).map(DataId)?);
             #[cfg(feature = "tracing")]
             drop(_field_span_palette);
         }
