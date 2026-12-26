@@ -4,6 +4,7 @@ use asheron_rs::messages::s2c::{CommunicationTurbineChat, MovementSetObjectMovem
 use asheron_rs::network::packet_parser::FragmentAssembler;
 use asheron_rs::network::pcap;
 use asheron_rs::readers::ACDataType;
+use asheron_rs::types::{Emote, EmoteSet};
 use asheron_rs::writers::ACWritable;
 use std::io::Cursor;
 
@@ -51,4 +52,32 @@ fn chat_reply_is_written_with_the_value_it_was_read_with() {
         assert_eq!(read, data);
         assert_eq!(written, read);
     }
+}
+
+/// Reads and writes a type with each value it can be switched on, followed by zeros,
+/// and returns how many values it could be read with
+fn round_trip_switch_values<T: ACDataType + ACWritable>() -> usize {
+    let mut count = 0;
+    for value in 0..=0xFFu32 {
+        let mut data = value.to_le_bytes().to_vec();
+        data.resize(256, 0);
+        if T::read(&mut Cursor::new(&data)).is_err() {
+            continue;
+        }
+        let (read, written) = round_trip::<T>(&data);
+        assert_eq!(written, read, "value {value:#X}");
+        count += 1;
+    }
+    count
+}
+
+/// Many of these values have the same fields as others
+#[test]
+fn emotes_are_written_with_the_value_they_were_read_with() {
+    assert_eq!(round_trip_switch_values::<Emote>(), 103);
+}
+
+#[test]
+fn emote_sets_are_written_with_the_value_they_were_read_with() {
+    assert_eq!(round_trip_switch_values::<EmoteSet>(), 21);
 }
