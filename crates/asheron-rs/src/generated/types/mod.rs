@@ -635,7 +635,27 @@ pub struct EmoteSetType5 {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteSetType6 {
+    #[serde(rename = "Probability")]
+    pub probability: f32,
+    #[serde(rename = "Emotes")]
+    pub emotes: PackableList<Emote>,
+    #[serde(rename = "ClassId")]
+    pub class_id: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EmoteSetTypeC {
+    #[serde(rename = "Probability")]
+    pub probability: f32,
+    #[serde(rename = "Emotes")]
+    pub emotes: PackableList<Emote>,
+    #[serde(rename = "Quest")]
+    pub quest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteSetTypeD {
     #[serde(rename = "Probability")]
     pub probability: f32,
     #[serde(rename = "Emotes")]
@@ -657,13 +677,169 @@ pub struct EmoteSetTypeF {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteSetType16 {
+    #[serde(rename = "Probability")]
+    pub probability: f32,
+    #[serde(rename = "Emotes")]
+    pub emotes: PackableList<Emote>,
+    #[serde(rename = "Quest")]
+    pub quest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteSetType17 {
+    #[serde(rename = "Probability")]
+    pub probability: f32,
+    #[serde(rename = "Emotes")]
+    pub emotes: PackableList<Emote>,
+    #[serde(rename = "Quest")]
+    pub quest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteSetType1B {
+    #[serde(rename = "Probability")]
+    pub probability: f32,
+    #[serde(rename = "Emotes")]
+    pub emotes: PackableList<Emote>,
+    #[serde(rename = "Quest")]
+    pub quest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteSetType1C {
+    #[serde(rename = "Probability")]
+    pub probability: f32,
+    #[serde(rename = "Emotes")]
+    pub emotes: PackableList<Emote>,
+    #[serde(rename = "Quest")]
+    pub quest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteSetType1D {
+    #[serde(rename = "Probability")]
+    pub probability: f32,
+    #[serde(rename = "Emotes")]
+    pub emotes: PackableList<Emote>,
+    #[serde(rename = "Quest")]
+    pub quest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteSetType1E {
+    #[serde(rename = "Probability")]
+    pub probability: f32,
+    #[serde(rename = "Emotes")]
+    pub emotes: PackableList<Emote>,
+    #[serde(rename = "Quest")]
+    pub quest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteSetType1F {
+    #[serde(rename = "Probability")]
+    pub probability: f32,
+    #[serde(rename = "Emotes")]
+    pub emotes: PackableList<Emote>,
+    #[serde(rename = "Quest")]
+    pub quest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteSetType20 {
+    #[serde(rename = "Probability")]
+    pub probability: f32,
+    #[serde(rename = "Emotes")]
+    pub emotes: PackableList<Emote>,
+    #[serde(rename = "Quest")]
+    pub quest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteSetType21 {
+    #[serde(rename = "Probability")]
+    pub probability: f32,
+    #[serde(rename = "Emotes")]
+    pub emotes: PackableList<Emote>,
+    #[serde(rename = "Quest")]
+    pub quest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteSetType22 {
+    #[serde(rename = "Probability")]
+    pub probability: f32,
+    #[serde(rename = "Emotes")]
+    pub emotes: PackableList<Emote>,
+    #[serde(rename = "Quest")]
+    pub quest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteSetType23 {
+    #[serde(rename = "Probability")]
+    pub probability: f32,
+    #[serde(rename = "Emotes")]
+    pub emotes: PackableList<Emote>,
+    #[serde(rename = "Quest")]
+    pub quest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteSetType24 {
+    #[serde(rename = "Probability")]
+    pub probability: f32,
+    #[serde(rename = "Emotes")]
+    pub emotes: PackableList<Emote>,
+    #[serde(rename = "Quest")]
+    pub quest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteSetType25 {
+    #[serde(rename = "Probability")]
+    pub probability: f32,
+    #[serde(rename = "Emotes")]
+    pub emotes: PackableList<Emote>,
+    #[serde(rename = "Quest")]
+    pub quest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteSetType26 {
+    #[serde(rename = "Probability")]
+    pub probability: f32,
+    #[serde(rename = "Emotes")]
+    pub emotes: PackableList<Emote>,
+    #[serde(rename = "Quest")]
+    pub quest: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "Category")]
 pub enum EmoteSet {
     Type1(EmoteSetType1),
     Type2(EmoteSetType2),
     Type5(EmoteSetType5),
+    Type6(EmoteSetType6),
     TypeC(EmoteSetTypeC),
+    TypeD(EmoteSetTypeD),
     TypeF(EmoteSetTypeF),
+    Type16(EmoteSetType16),
+    Type17(EmoteSetType17),
+    Type1B(EmoteSetType1B),
+    Type1C(EmoteSetType1C),
+    Type1D(EmoteSetType1D),
+    Type1E(EmoteSetType1E),
+    Type1F(EmoteSetType1F),
+    Type20(EmoteSetType20),
+    Type21(EmoteSetType21),
+    Type22(EmoteSetType22),
+    Type23(EmoteSetType23),
+    Type24(EmoteSetType24),
+    Type25(EmoteSetType25),
+    Type26(EmoteSetType26),
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -719,6 +895,16 @@ pub struct EmoteType5 {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType6 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Frame")]
+    pub frame: Frame,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EmoteType7 {
     #[serde(rename = "Delay")]
     pub delay: f32,
@@ -726,6 +912,16 @@ pub struct EmoteType7 {
     pub extent: f32,
     #[serde(rename = "PhysicsScript")]
     pub physics_script: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType8 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -739,6 +935,36 @@ pub struct EmoteType9 {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteTypeA {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteTypeB {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Frame")]
+    pub frame: Frame,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteTypeD {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EmoteTypeE {
     #[serde(rename = "Delay")]
     pub delay: f32,
@@ -749,7 +975,139 @@ pub struct EmoteTypeE {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType10 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType11 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType12 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType13 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "SpellId")]
+    pub spell_id: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType14 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType15 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType16 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType17 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType18 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType19 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType1A {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType1B {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "SpellId")]
+    pub spell_id: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EmoteType1C {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+    #[serde(rename = "Stat")]
+    pub stat: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType1D {
     #[serde(rename = "Delay")]
     pub delay: f32,
     #[serde(rename = "Extent")]
@@ -775,7 +1133,29 @@ pub struct EmoteType1E {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType1F {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EmoteType20 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType21 {
     #[serde(rename = "Delay")]
     pub delay: f32,
     #[serde(rename = "Extent")]
@@ -855,6 +1235,146 @@ pub struct EmoteType26 {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType27 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Min")]
+    pub min: u32,
+    #[serde(rename = "Max")]
+    pub max: u32,
+    #[serde(rename = "Stat")]
+    pub stat: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType28 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Min")]
+    pub min: u32,
+    #[serde(rename = "Max")]
+    pub max: u32,
+    #[serde(rename = "Stat")]
+    pub stat: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType29 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Min")]
+    pub min: u32,
+    #[serde(rename = "Max")]
+    pub max: u32,
+    #[serde(rename = "Stat")]
+    pub stat: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType2A {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Min")]
+    pub min: u32,
+    #[serde(rename = "Max")]
+    pub max: u32,
+    #[serde(rename = "Stat")]
+    pub stat: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType2B {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Min")]
+    pub min: u32,
+    #[serde(rename = "Max")]
+    pub max: u32,
+    #[serde(rename = "Stat")]
+    pub stat: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType2C {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Min")]
+    pub min: u32,
+    #[serde(rename = "Max")]
+    pub max: u32,
+    #[serde(rename = "Stat")]
+    pub stat: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType2D {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Stat")]
+    pub stat: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType2E {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Stat")]
+    pub stat: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType2F {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType30 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EmoteType31 {
     #[serde(rename = "Delay")]
     pub delay: f32,
@@ -887,7 +1407,51 @@ pub struct EmoteType32 {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType33 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType34 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Motion")]
+    pub motion: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EmoteType35 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Stat")]
+    pub stat: u32,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType36 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Stat")]
+    pub stat: u32,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType37 {
     #[serde(rename = "Delay")]
     pub delay: f32,
     #[serde(rename = "Extent")]
@@ -913,6 +1477,62 @@ pub struct EmoteType38 {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType3A {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType3B {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Min")]
+    pub min: u32,
+    #[serde(rename = "Max")]
+    pub max: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType3C {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType3D {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType3E {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Amount64")]
+    pub amount64: u64,
+    #[serde(rename = "HeroXP64")]
+    pub hero_xp64: u64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EmoteType3F {
     #[serde(rename = "Delay")]
     pub delay: f32,
@@ -920,6 +1540,118 @@ pub struct EmoteType3F {
     pub extent: f32,
     #[serde(rename = "Position")]
     pub position: Position,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType40 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType41 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType43 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType44 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType45 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Stat")]
+    pub stat: u32,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType46 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType47 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Min")]
+    pub min: u32,
+    #[serde(rename = "Max")]
+    pub max: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType49 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "SpellId")]
+    pub spell_id: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType4A {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "CProfile")]
+    pub c_profile: CreationProfile,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType4B {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "TestString")]
+    pub test_string: String,
+    #[serde(rename = "Stat")]
+    pub stat: u32,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -934,6 +1666,254 @@ pub struct EmoteType4C {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType4F {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType50 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType51 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType52 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Min")]
+    pub min: u32,
+    #[serde(rename = "Max")]
+    pub max: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType53 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType54 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType55 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType56 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType57 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Frame")]
+    pub frame: Frame,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType58 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType59 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType5A {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType63 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Position")]
+    pub position: Position,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType64 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Position")]
+    pub position: Position,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType66 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType67 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType68 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType69 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType6A {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType6B {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType6C {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType6D {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EmoteType6E {
     #[serde(rename = "Delay")]
     pub delay: f32,
@@ -944,7 +1924,27 @@ pub struct EmoteType6E {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType6F {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EmoteType70 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Amount64")]
+    pub amount64: u64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType71 {
     #[serde(rename = "Delay")]
     pub delay: f32,
     #[serde(rename = "Extent")]
@@ -970,6 +1970,16 @@ pub struct EmoteType72 {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType73 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Stat")]
+    pub stat: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct EmoteType76 {
     #[serde(rename = "Delay")]
     pub delay: f32,
@@ -982,6 +1992,36 @@ pub struct EmoteType76 {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType77 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType78 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Amount")]
+    pub amount: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct EmoteType79 {
+    #[serde(rename = "Delay")]
+    pub delay: f32,
+    #[serde(rename = "Extent")]
+    pub extent: f32,
+    #[serde(rename = "Message")]
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "Type")]
 pub enum Emote {
     Type1(EmoteType1),
@@ -989,27 +2029,104 @@ pub enum Emote {
     Type3(EmoteType3),
     Type4(EmoteType4),
     Type5(EmoteType5),
+    Type6(EmoteType6),
     Type7(EmoteType7),
+    Type8(EmoteType8),
     Type9(EmoteType9),
+    TypeA(EmoteTypeA),
+    TypeB(EmoteTypeB),
+    TypeD(EmoteTypeD),
     TypeE(EmoteTypeE),
+    Type10(EmoteType10),
+    Type11(EmoteType11),
+    Type12(EmoteType12),
+    Type13(EmoteType13),
+    Type14(EmoteType14),
+    Type15(EmoteType15),
+    Type16(EmoteType16),
+    Type17(EmoteType17),
+    Type18(EmoteType18),
+    Type19(EmoteType19),
+    Type1A(EmoteType1A),
+    Type1B(EmoteType1B),
     Type1C(EmoteType1C),
+    Type1D(EmoteType1D),
     Type1E(EmoteType1E),
+    Type1F(EmoteType1F),
     Type20(EmoteType20),
+    Type21(EmoteType21),
     Type22(EmoteType22),
     Type23(EmoteType23),
     Type24(EmoteType24),
     Type25(EmoteType25),
     Type26(EmoteType26),
+    Type27(EmoteType27),
+    Type28(EmoteType28),
+    Type29(EmoteType29),
+    Type2A(EmoteType2A),
+    Type2B(EmoteType2B),
+    Type2C(EmoteType2C),
+    Type2D(EmoteType2D),
+    Type2E(EmoteType2E),
+    Type2F(EmoteType2F),
+    Type30(EmoteType30),
     Type31(EmoteType31),
     Type32(EmoteType32),
+    Type33(EmoteType33),
+    Type34(EmoteType34),
     Type35(EmoteType35),
+    Type36(EmoteType36),
+    Type37(EmoteType37),
     Type38(EmoteType38),
+    Type3A(EmoteType3A),
+    Type3B(EmoteType3B),
+    Type3C(EmoteType3C),
+    Type3D(EmoteType3D),
+    Type3E(EmoteType3E),
     Type3F(EmoteType3F),
+    Type40(EmoteType40),
+    Type41(EmoteType41),
+    Type43(EmoteType43),
+    Type44(EmoteType44),
+    Type45(EmoteType45),
+    Type46(EmoteType46),
+    Type47(EmoteType47),
+    Type49(EmoteType49),
+    Type4A(EmoteType4A),
+    Type4B(EmoteType4B),
     Type4C(EmoteType4C),
+    Type4F(EmoteType4F),
+    Type50(EmoteType50),
+    Type51(EmoteType51),
+    Type52(EmoteType52),
+    Type53(EmoteType53),
+    Type54(EmoteType54),
+    Type55(EmoteType55),
+    Type56(EmoteType56),
+    Type57(EmoteType57),
+    Type58(EmoteType58),
+    Type59(EmoteType59),
+    Type5A(EmoteType5A),
+    Type63(EmoteType63),
+    Type64(EmoteType64),
+    Type66(EmoteType66),
+    Type67(EmoteType67),
+    Type68(EmoteType68),
+    Type69(EmoteType69),
+    Type6A(EmoteType6A),
+    Type6B(EmoteType6B),
+    Type6C(EmoteType6C),
+    Type6D(EmoteType6D),
     Type6E(EmoteType6E),
+    Type6F(EmoteType6F),
     Type70(EmoteType70),
+    Type71(EmoteType71),
     Type72(EmoteType72),
+    Type73(EmoteType73),
     Type76(EmoteType76),
+    Type77(EmoteType77),
+    Type78(EmoteType78),
+    Type79(EmoteType79),
 }
 
 // Set information about an item for creation
@@ -5270,11 +6387,43 @@ impl EmoteSetType5 {
     }
 }
 
+impl EmoteSetType6 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetType6").entered();
+
+        let class_id = read_u32(reader)?;
+
+        Ok(Self {
+            probability,
+            emotes,
+            class_id,
+        })
+    }
+}
+
 impl EmoteSetTypeC {
     #[allow(clippy::too_many_arguments)]
     pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetTypeC").entered();
+
+        let quest = read_string(reader)?;
+
+        Ok(Self {
+            probability,
+            emotes,
+            quest,
+        })
+    }
+}
+
+impl EmoteSetTypeD {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetTypeD").entered();
 
         let quest = read_string(reader)?;
 
@@ -5304,6 +6453,230 @@ impl EmoteSetTypeF {
     }
 }
 
+impl EmoteSetType16 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetType16").entered();
+
+        let quest = read_string(reader)?;
+
+        Ok(Self {
+            probability,
+            emotes,
+            quest,
+        })
+    }
+}
+
+impl EmoteSetType17 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetType17").entered();
+
+        let quest = read_string(reader)?;
+
+        Ok(Self {
+            probability,
+            emotes,
+            quest,
+        })
+    }
+}
+
+impl EmoteSetType1B {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetType1B").entered();
+
+        let quest = read_string(reader)?;
+
+        Ok(Self {
+            probability,
+            emotes,
+            quest,
+        })
+    }
+}
+
+impl EmoteSetType1C {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetType1C").entered();
+
+        let quest = read_string(reader)?;
+
+        Ok(Self {
+            probability,
+            emotes,
+            quest,
+        })
+    }
+}
+
+impl EmoteSetType1D {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetType1D").entered();
+
+        let quest = read_string(reader)?;
+
+        Ok(Self {
+            probability,
+            emotes,
+            quest,
+        })
+    }
+}
+
+impl EmoteSetType1E {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetType1E").entered();
+
+        let quest = read_string(reader)?;
+
+        Ok(Self {
+            probability,
+            emotes,
+            quest,
+        })
+    }
+}
+
+impl EmoteSetType1F {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetType1F").entered();
+
+        let quest = read_string(reader)?;
+
+        Ok(Self {
+            probability,
+            emotes,
+            quest,
+        })
+    }
+}
+
+impl EmoteSetType20 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetType20").entered();
+
+        let quest = read_string(reader)?;
+
+        Ok(Self {
+            probability,
+            emotes,
+            quest,
+        })
+    }
+}
+
+impl EmoteSetType21 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetType21").entered();
+
+        let quest = read_string(reader)?;
+
+        Ok(Self {
+            probability,
+            emotes,
+            quest,
+        })
+    }
+}
+
+impl EmoteSetType22 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetType22").entered();
+
+        let quest = read_string(reader)?;
+
+        Ok(Self {
+            probability,
+            emotes,
+            quest,
+        })
+    }
+}
+
+impl EmoteSetType23 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetType23").entered();
+
+        let quest = read_string(reader)?;
+
+        Ok(Self {
+            probability,
+            emotes,
+            quest,
+        })
+    }
+}
+
+impl EmoteSetType24 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetType24").entered();
+
+        let quest = read_string(reader)?;
+
+        Ok(Self {
+            probability,
+            emotes,
+            quest,
+        })
+    }
+}
+
+impl EmoteSetType25 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetType25").entered();
+
+        let quest = read_string(reader)?;
+
+        Ok(Self {
+            probability,
+            emotes,
+            quest,
+        })
+    }
+}
+
+impl EmoteSetType26 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, probability: float, emotes: PackableList<Emote>) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteSetType26").entered();
+
+        let quest = read_string(reader)?;
+
+        Ok(Self {
+            probability,
+            emotes,
+            quest,
+        })
+    }
+}
+
 impl EmoteSet {
     pub fn read(reader: &mut dyn ACReader) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
@@ -5314,7 +6687,7 @@ impl EmoteSet {
         let emotes = read_packable_list::<Emote>(reader)?;
 
         match category {
-            EmoteCategory::RefuseEmoteCategory | EmoteCategory::GiveEmoteCategory => {
+            EmoteCategory::RefuseEmoteCategory => {
                 let variant_struct = EmoteSetType1::read(reader, probability, emotes)?;
                 Ok(Self::Type1(variant_struct))
             },
@@ -5326,13 +6699,77 @@ impl EmoteSet {
                 let variant_struct = EmoteSetType5::read(reader, probability, emotes)?;
                 Ok(Self::Type5(variant_struct))
             },
-            EmoteCategory::QuestSuccessEmoteCategory | EmoteCategory::QuestFailureEmoteCategory | EmoteCategory::TestSuccessEmoteCategory | EmoteCategory::TestFailureEmoteCategory | EmoteCategory::EventSuccessEmoteCategory | EmoteCategory::EventFailureEmoteCategory | EmoteCategory::TestNoQualityEmoteCategory | EmoteCategory::QuestNoFellowEmoteCategory | EmoteCategory::TestNoFellowEmoteCategory | EmoteCategory::GotoSetEmoteCategory | EmoteCategory::NumFellowsSuccessEmoteCategory | EmoteCategory::NumFellowsFailureEmoteCategory | EmoteCategory::NumCharacterTitlesSuccessEmoteCategory | EmoteCategory::NumCharacterTitlesFailureEmoteCategory | EmoteCategory::ReceiveLocalSignalEmoteCategory | EmoteCategory::ReceiveTalkDirectEmoteCategory => {
+            EmoteCategory::GiveEmoteCategory => {
+                let variant_struct = EmoteSetType6::read(reader, probability, emotes)?;
+                Ok(Self::Type6(variant_struct))
+            },
+            EmoteCategory::QuestSuccessEmoteCategory => {
                 let variant_struct = EmoteSetTypeC::read(reader, probability, emotes)?;
                 Ok(Self::TypeC(variant_struct))
+            },
+            EmoteCategory::QuestFailureEmoteCategory => {
+                let variant_struct = EmoteSetTypeD::read(reader, probability, emotes)?;
+                Ok(Self::TypeD(variant_struct))
             },
             EmoteCategory::WoundedTauntEmoteCategory => {
                 let variant_struct = EmoteSetTypeF::read(reader, probability, emotes)?;
                 Ok(Self::TypeF(variant_struct))
+            },
+            EmoteCategory::TestSuccessEmoteCategory => {
+                let variant_struct = EmoteSetType16::read(reader, probability, emotes)?;
+                Ok(Self::Type16(variant_struct))
+            },
+            EmoteCategory::TestFailureEmoteCategory => {
+                let variant_struct = EmoteSetType17::read(reader, probability, emotes)?;
+                Ok(Self::Type17(variant_struct))
+            },
+            EmoteCategory::EventSuccessEmoteCategory => {
+                let variant_struct = EmoteSetType1B::read(reader, probability, emotes)?;
+                Ok(Self::Type1B(variant_struct))
+            },
+            EmoteCategory::EventFailureEmoteCategory => {
+                let variant_struct = EmoteSetType1C::read(reader, probability, emotes)?;
+                Ok(Self::Type1C(variant_struct))
+            },
+            EmoteCategory::TestNoQualityEmoteCategory => {
+                let variant_struct = EmoteSetType1D::read(reader, probability, emotes)?;
+                Ok(Self::Type1D(variant_struct))
+            },
+            EmoteCategory::QuestNoFellowEmoteCategory => {
+                let variant_struct = EmoteSetType1E::read(reader, probability, emotes)?;
+                Ok(Self::Type1E(variant_struct))
+            },
+            EmoteCategory::TestNoFellowEmoteCategory => {
+                let variant_struct = EmoteSetType1F::read(reader, probability, emotes)?;
+                Ok(Self::Type1F(variant_struct))
+            },
+            EmoteCategory::GotoSetEmoteCategory => {
+                let variant_struct = EmoteSetType20::read(reader, probability, emotes)?;
+                Ok(Self::Type20(variant_struct))
+            },
+            EmoteCategory::NumFellowsSuccessEmoteCategory => {
+                let variant_struct = EmoteSetType21::read(reader, probability, emotes)?;
+                Ok(Self::Type21(variant_struct))
+            },
+            EmoteCategory::NumFellowsFailureEmoteCategory => {
+                let variant_struct = EmoteSetType22::read(reader, probability, emotes)?;
+                Ok(Self::Type22(variant_struct))
+            },
+            EmoteCategory::NumCharacterTitlesSuccessEmoteCategory => {
+                let variant_struct = EmoteSetType23::read(reader, probability, emotes)?;
+                Ok(Self::Type23(variant_struct))
+            },
+            EmoteCategory::NumCharacterTitlesFailureEmoteCategory => {
+                let variant_struct = EmoteSetType24::read(reader, probability, emotes)?;
+                Ok(Self::Type24(variant_struct))
+            },
+            EmoteCategory::ReceiveLocalSignalEmoteCategory => {
+                let variant_struct = EmoteSetType25::read(reader, probability, emotes)?;
+                Ok(Self::Type25(variant_struct))
+            },
+            EmoteCategory::ReceiveTalkDirectEmoteCategory => {
+                let variant_struct = EmoteSetType26::read(reader, probability, emotes)?;
+                Ok(Self::Type26(variant_struct))
             },
             _ => Err(format!("Unknown {} value: {:?}", "category", category).into()),
         }
@@ -5406,6 +6843,26 @@ impl crate::writers::ACWritable for EmoteSetType5 {
     }
 }
 
+impl EmoteSetType6 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteSetType6").entered();
+
+        write_u32(writer, EmoteCategory::GiveEmoteCategory as u32)?;
+        write_f32(writer, self.probability)?;
+        write_packable_list::<Emote>(writer, &self.emotes)?;
+        write_u32(writer, self.class_id)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteSetType6 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteSetType6::write(self, writer)
+    }
+}
+
 impl EmoteSetTypeC {
     #[allow(clippy::too_many_arguments)]
     pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
@@ -5423,6 +6880,26 @@ impl EmoteSetTypeC {
 impl crate::writers::ACWritable for EmoteSetTypeC {
     fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
         EmoteSetTypeC::write(self, writer)
+    }
+}
+
+impl EmoteSetTypeD {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteSetTypeD").entered();
+
+        write_u32(writer, EmoteCategory::QuestFailureEmoteCategory as u32)?;
+        write_f32(writer, self.probability)?;
+        write_packable_list::<Emote>(writer, &self.emotes)?;
+        write_string(writer, &self.quest)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteSetTypeD {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteSetTypeD::write(self, writer)
     }
 }
 
@@ -5447,6 +6924,286 @@ impl crate::writers::ACWritable for EmoteSetTypeF {
     }
 }
 
+impl EmoteSetType16 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteSetType16").entered();
+
+        write_u32(writer, EmoteCategory::TestSuccessEmoteCategory as u32)?;
+        write_f32(writer, self.probability)?;
+        write_packable_list::<Emote>(writer, &self.emotes)?;
+        write_string(writer, &self.quest)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteSetType16 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteSetType16::write(self, writer)
+    }
+}
+
+impl EmoteSetType17 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteSetType17").entered();
+
+        write_u32(writer, EmoteCategory::TestFailureEmoteCategory as u32)?;
+        write_f32(writer, self.probability)?;
+        write_packable_list::<Emote>(writer, &self.emotes)?;
+        write_string(writer, &self.quest)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteSetType17 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteSetType17::write(self, writer)
+    }
+}
+
+impl EmoteSetType1B {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteSetType1B").entered();
+
+        write_u32(writer, EmoteCategory::EventSuccessEmoteCategory as u32)?;
+        write_f32(writer, self.probability)?;
+        write_packable_list::<Emote>(writer, &self.emotes)?;
+        write_string(writer, &self.quest)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteSetType1B {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteSetType1B::write(self, writer)
+    }
+}
+
+impl EmoteSetType1C {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteSetType1C").entered();
+
+        write_u32(writer, EmoteCategory::EventFailureEmoteCategory as u32)?;
+        write_f32(writer, self.probability)?;
+        write_packable_list::<Emote>(writer, &self.emotes)?;
+        write_string(writer, &self.quest)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteSetType1C {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteSetType1C::write(self, writer)
+    }
+}
+
+impl EmoteSetType1D {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteSetType1D").entered();
+
+        write_u32(writer, EmoteCategory::TestNoQualityEmoteCategory as u32)?;
+        write_f32(writer, self.probability)?;
+        write_packable_list::<Emote>(writer, &self.emotes)?;
+        write_string(writer, &self.quest)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteSetType1D {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteSetType1D::write(self, writer)
+    }
+}
+
+impl EmoteSetType1E {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteSetType1E").entered();
+
+        write_u32(writer, EmoteCategory::QuestNoFellowEmoteCategory as u32)?;
+        write_f32(writer, self.probability)?;
+        write_packable_list::<Emote>(writer, &self.emotes)?;
+        write_string(writer, &self.quest)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteSetType1E {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteSetType1E::write(self, writer)
+    }
+}
+
+impl EmoteSetType1F {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteSetType1F").entered();
+
+        write_u32(writer, EmoteCategory::TestNoFellowEmoteCategory as u32)?;
+        write_f32(writer, self.probability)?;
+        write_packable_list::<Emote>(writer, &self.emotes)?;
+        write_string(writer, &self.quest)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteSetType1F {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteSetType1F::write(self, writer)
+    }
+}
+
+impl EmoteSetType20 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteSetType20").entered();
+
+        write_u32(writer, EmoteCategory::GotoSetEmoteCategory as u32)?;
+        write_f32(writer, self.probability)?;
+        write_packable_list::<Emote>(writer, &self.emotes)?;
+        write_string(writer, &self.quest)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteSetType20 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteSetType20::write(self, writer)
+    }
+}
+
+impl EmoteSetType21 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteSetType21").entered();
+
+        write_u32(writer, EmoteCategory::NumFellowsSuccessEmoteCategory as u32)?;
+        write_f32(writer, self.probability)?;
+        write_packable_list::<Emote>(writer, &self.emotes)?;
+        write_string(writer, &self.quest)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteSetType21 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteSetType21::write(self, writer)
+    }
+}
+
+impl EmoteSetType22 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteSetType22").entered();
+
+        write_u32(writer, EmoteCategory::NumFellowsFailureEmoteCategory as u32)?;
+        write_f32(writer, self.probability)?;
+        write_packable_list::<Emote>(writer, &self.emotes)?;
+        write_string(writer, &self.quest)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteSetType22 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteSetType22::write(self, writer)
+    }
+}
+
+impl EmoteSetType23 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteSetType23").entered();
+
+        write_u32(writer, EmoteCategory::NumCharacterTitlesSuccessEmoteCategory as u32)?;
+        write_f32(writer, self.probability)?;
+        write_packable_list::<Emote>(writer, &self.emotes)?;
+        write_string(writer, &self.quest)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteSetType23 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteSetType23::write(self, writer)
+    }
+}
+
+impl EmoteSetType24 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteSetType24").entered();
+
+        write_u32(writer, EmoteCategory::NumCharacterTitlesFailureEmoteCategory as u32)?;
+        write_f32(writer, self.probability)?;
+        write_packable_list::<Emote>(writer, &self.emotes)?;
+        write_string(writer, &self.quest)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteSetType24 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteSetType24::write(self, writer)
+    }
+}
+
+impl EmoteSetType25 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteSetType25").entered();
+
+        write_u32(writer, EmoteCategory::ReceiveLocalSignalEmoteCategory as u32)?;
+        write_f32(writer, self.probability)?;
+        write_packable_list::<Emote>(writer, &self.emotes)?;
+        write_string(writer, &self.quest)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteSetType25 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteSetType25::write(self, writer)
+    }
+}
+
+impl EmoteSetType26 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteSetType26").entered();
+
+        write_u32(writer, EmoteCategory::ReceiveTalkDirectEmoteCategory as u32)?;
+        write_f32(writer, self.probability)?;
+        write_packable_list::<Emote>(writer, &self.emotes)?;
+        write_string(writer, &self.quest)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteSetType26 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteSetType26::write(self, writer)
+    }
+}
+
 impl EmoteSet {
     pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
@@ -5463,11 +7220,59 @@ impl EmoteSet {
             Self::Type5(variant_struct) => {
                 EmoteSetType5::write(variant_struct, writer)?;
             },
+            Self::Type6(variant_struct) => {
+                EmoteSetType6::write(variant_struct, writer)?;
+            },
             Self::TypeC(variant_struct) => {
                 EmoteSetTypeC::write(variant_struct, writer)?;
             },
+            Self::TypeD(variant_struct) => {
+                EmoteSetTypeD::write(variant_struct, writer)?;
+            },
             Self::TypeF(variant_struct) => {
                 EmoteSetTypeF::write(variant_struct, writer)?;
+            },
+            Self::Type16(variant_struct) => {
+                EmoteSetType16::write(variant_struct, writer)?;
+            },
+            Self::Type17(variant_struct) => {
+                EmoteSetType17::write(variant_struct, writer)?;
+            },
+            Self::Type1B(variant_struct) => {
+                EmoteSetType1B::write(variant_struct, writer)?;
+            },
+            Self::Type1C(variant_struct) => {
+                EmoteSetType1C::write(variant_struct, writer)?;
+            },
+            Self::Type1D(variant_struct) => {
+                EmoteSetType1D::write(variant_struct, writer)?;
+            },
+            Self::Type1E(variant_struct) => {
+                EmoteSetType1E::write(variant_struct, writer)?;
+            },
+            Self::Type1F(variant_struct) => {
+                EmoteSetType1F::write(variant_struct, writer)?;
+            },
+            Self::Type20(variant_struct) => {
+                EmoteSetType20::write(variant_struct, writer)?;
+            },
+            Self::Type21(variant_struct) => {
+                EmoteSetType21::write(variant_struct, writer)?;
+            },
+            Self::Type22(variant_struct) => {
+                EmoteSetType22::write(variant_struct, writer)?;
+            },
+            Self::Type23(variant_struct) => {
+                EmoteSetType23::write(variant_struct, writer)?;
+            },
+            Self::Type24(variant_struct) => {
+                EmoteSetType24::write(variant_struct, writer)?;
+            },
+            Self::Type25(variant_struct) => {
+                EmoteSetType25::write(variant_struct, writer)?;
+            },
+            Self::Type26(variant_struct) => {
+                EmoteSetType26::write(variant_struct, writer)?;
             },
         }
         Ok(())
@@ -5562,6 +7367,22 @@ impl EmoteType5 {
     }
 }
 
+impl EmoteType6 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType6").entered();
+
+        let frame = Frame::read(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            frame,
+        })
+    }
+}
+
 impl EmoteType7 {
     #[allow(clippy::too_many_arguments)]
     pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
@@ -5574,6 +7395,22 @@ impl EmoteType7 {
             delay,
             extent,
             physics_script,
+        })
+    }
+}
+
+impl EmoteType8 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType8").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
         })
     }
 }
@@ -5594,6 +7431,54 @@ impl EmoteType9 {
     }
 }
 
+impl EmoteTypeA {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteTypeA").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteTypeB {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteTypeB").entered();
+
+        let frame = Frame::read(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            frame,
+        })
+    }
+}
+
+impl EmoteTypeD {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteTypeD").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
 impl EmoteTypeE {
     #[allow(clippy::too_many_arguments)]
     pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
@@ -5610,11 +7495,221 @@ impl EmoteTypeE {
     }
 }
 
+impl EmoteType10 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType10").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType11 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType11").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType12 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType12").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType13 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType13").entered();
+
+        let spell_id = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            spell_id,
+        })
+    }
+}
+
+impl EmoteType14 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType14").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType15 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType15").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType16 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType16").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType17 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType17").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType18 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType18").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType19 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType19").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType1A {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType1A").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType1B {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType1B").entered();
+
+        let spell_id = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            spell_id,
+        })
+    }
+}
+
 impl EmoteType1C {
     #[allow(clippy::too_many_arguments)]
     pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType1C").entered();
+
+        let amount = read_u32(reader)?;
+        let stat = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            amount,
+            stat,
+        })
+    }
+}
+
+impl EmoteType1D {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType1D").entered();
 
         let amount = read_u32(reader)?;
         let stat = read_u32(reader)?;
@@ -5648,11 +7743,45 @@ impl EmoteType1E {
     }
 }
 
+impl EmoteType1F {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType1F").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
 impl EmoteType20 {
     #[allow(clippy::too_many_arguments)]
     pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType20").entered();
+
+        let message = read_string(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            amount,
+        })
+    }
+}
+
+impl EmoteType21 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType21").entered();
 
         let message = read_string(reader)?;
         let amount = read_u32(reader)?;
@@ -5764,6 +7893,206 @@ impl EmoteType26 {
     }
 }
 
+impl EmoteType27 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType27").entered();
+
+        let message = read_string(reader)?;
+        let min = read_u32(reader)?;
+        let max = read_u32(reader)?;
+        let stat = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            min,
+            max,
+            stat,
+        })
+    }
+}
+
+impl EmoteType28 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType28").entered();
+
+        let message = read_string(reader)?;
+        let min = read_u32(reader)?;
+        let max = read_u32(reader)?;
+        let stat = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            min,
+            max,
+            stat,
+        })
+    }
+}
+
+impl EmoteType29 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType29").entered();
+
+        let message = read_string(reader)?;
+        let min = read_u32(reader)?;
+        let max = read_u32(reader)?;
+        let stat = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            min,
+            max,
+            stat,
+        })
+    }
+}
+
+impl EmoteType2A {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType2A").entered();
+
+        let message = read_string(reader)?;
+        let min = read_u32(reader)?;
+        let max = read_u32(reader)?;
+        let stat = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            min,
+            max,
+            stat,
+        })
+    }
+}
+
+impl EmoteType2B {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType2B").entered();
+
+        let message = read_string(reader)?;
+        let min = read_u32(reader)?;
+        let max = read_u32(reader)?;
+        let stat = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            min,
+            max,
+            stat,
+        })
+    }
+}
+
+impl EmoteType2C {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType2C").entered();
+
+        let message = read_string(reader)?;
+        let min = read_u32(reader)?;
+        let max = read_u32(reader)?;
+        let stat = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            min,
+            max,
+            stat,
+        })
+    }
+}
+
+impl EmoteType2D {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType2D").entered();
+
+        let message = read_string(reader)?;
+        let stat = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            stat,
+        })
+    }
+}
+
+impl EmoteType2E {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType2E").entered();
+
+        let message = read_string(reader)?;
+        let stat = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            stat,
+        })
+    }
+}
+
+impl EmoteType2F {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType2F").entered();
+
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            amount,
+        })
+    }
+}
+
+impl EmoteType30 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType30").entered();
+
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            amount,
+        })
+    }
+}
+
 impl EmoteType31 {
     #[allow(clippy::too_many_arguments)]
     pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
@@ -5808,11 +8137,79 @@ impl EmoteType32 {
     }
 }
 
+impl EmoteType33 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType33").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType34 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType34").entered();
+
+        let motion = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            motion,
+        })
+    }
+}
+
 impl EmoteType35 {
     #[allow(clippy::too_many_arguments)]
     pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType35").entered();
+
+        let stat = read_u32(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            stat,
+            amount,
+        })
+    }
+}
+
+impl EmoteType36 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType36").entered();
+
+        let stat = read_u32(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            stat,
+            amount,
+        })
+    }
+}
+
+impl EmoteType37 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType37").entered();
 
         let stat = read_u32(reader)?;
         let amount = read_u32(reader)?;
@@ -5846,6 +8243,92 @@ impl EmoteType38 {
     }
 }
 
+impl EmoteType3A {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType3A").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType3B {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType3B").entered();
+
+        let message = read_string(reader)?;
+        let min = read_u32(reader)?;
+        let max = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            min,
+            max,
+        })
+    }
+}
+
+impl EmoteType3C {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType3C").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType3D {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType3D").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType3E {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType3E").entered();
+
+        let amount64 = read_u64(reader)?;
+        let hero_xp64 = read_u64(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            amount64,
+            hero_xp64,
+        })
+    }
+}
+
 impl EmoteType3F {
     #[allow(clippy::too_many_arguments)]
     pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
@@ -5858,6 +8341,178 @@ impl EmoteType3F {
             delay,
             extent,
             position,
+        })
+    }
+}
+
+impl EmoteType40 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType40").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType41 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType41").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType43 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType43").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType44 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType44").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType45 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType45").entered();
+
+        let stat = read_u32(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            stat,
+            amount,
+        })
+    }
+}
+
+impl EmoteType46 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType46").entered();
+
+        let message = read_string(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            amount,
+        })
+    }
+}
+
+impl EmoteType47 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType47").entered();
+
+        let message = read_string(reader)?;
+        let min = read_u32(reader)?;
+        let max = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            min,
+            max,
+        })
+    }
+}
+
+impl EmoteType49 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType49").entered();
+
+        let spell_id = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            spell_id,
+        })
+    }
+}
+
+impl EmoteType4A {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType4A").entered();
+
+        let c_profile = CreationProfile::read(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            c_profile,
+        })
+    }
+}
+
+impl EmoteType4B {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType4B").entered();
+
+        let message = read_string(reader)?;
+        let test_string = read_string(reader)?;
+        let stat = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            test_string,
+            stat,
         })
     }
 }
@@ -5880,6 +8535,386 @@ impl EmoteType4C {
     }
 }
 
+impl EmoteType4F {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType4F").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType50 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType50").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType51 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType51").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType52 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType52").entered();
+
+        let message = read_string(reader)?;
+        let min = read_u32(reader)?;
+        let max = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            min,
+            max,
+        })
+    }
+}
+
+impl EmoteType53 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType53").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType54 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType54").entered();
+
+        let message = read_string(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            amount,
+        })
+    }
+}
+
+impl EmoteType55 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType55").entered();
+
+        let message = read_string(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            amount,
+        })
+    }
+}
+
+impl EmoteType56 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType56").entered();
+
+        let message = read_string(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            amount,
+        })
+    }
+}
+
+impl EmoteType57 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType57").entered();
+
+        let frame = Frame::read(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            frame,
+        })
+    }
+}
+
+impl EmoteType58 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType58").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
+impl EmoteType59 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType59").entered();
+
+        let message = read_string(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            amount,
+        })
+    }
+}
+
+impl EmoteType5A {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType5A").entered();
+
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            amount,
+        })
+    }
+}
+
+impl EmoteType63 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType63").entered();
+
+        let position = Position::read(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            position,
+        })
+    }
+}
+
+impl EmoteType64 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType64").entered();
+
+        let position = Position::read(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            position,
+        })
+    }
+}
+
+impl EmoteType66 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType66").entered();
+
+        let message = read_string(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            amount,
+        })
+    }
+}
+
+impl EmoteType67 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType67").entered();
+
+        let message = read_string(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            amount,
+        })
+    }
+}
+
+impl EmoteType68 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType68").entered();
+
+        let message = read_string(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            amount,
+        })
+    }
+}
+
+impl EmoteType69 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType69").entered();
+
+        let message = read_string(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            amount,
+        })
+    }
+}
+
+impl EmoteType6A {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType6A").entered();
+
+        let message = read_string(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            amount,
+        })
+    }
+}
+
+impl EmoteType6B {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType6B").entered();
+
+        let message = read_string(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            amount,
+        })
+    }
+}
+
+impl EmoteType6C {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType6C").entered();
+
+        let message = read_string(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            amount,
+        })
+    }
+}
+
+impl EmoteType6D {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType6D").entered();
+
+        let message = read_string(reader)?;
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+            amount,
+        })
+    }
+}
+
 impl EmoteType6E {
     #[allow(clippy::too_many_arguments)]
     pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
@@ -5896,11 +8931,43 @@ impl EmoteType6E {
     }
 }
 
+impl EmoteType6F {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType6F").entered();
+
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            amount,
+        })
+    }
+}
+
 impl EmoteType70 {
     #[allow(clippy::too_many_arguments)]
     pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType70").entered();
+
+        let amount64 = read_u64(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            amount64,
+        })
+    }
+}
+
+impl EmoteType71 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType71").entered();
 
         let amount64 = read_u64(reader)?;
 
@@ -5934,6 +9001,22 @@ impl EmoteType72 {
     }
 }
 
+impl EmoteType73 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType73").entered();
+
+        let stat = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            stat,
+        })
+    }
+}
+
 impl EmoteType76 {
     #[allow(clippy::too_many_arguments)]
     pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
@@ -5952,6 +9035,54 @@ impl EmoteType76 {
     }
 }
 
+impl EmoteType77 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType77").entered();
+
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            amount,
+        })
+    }
+}
+
+impl EmoteType78 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType78").entered();
+
+        let amount = read_u32(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            amount,
+        })
+    }
+}
+
+impl EmoteType79 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(reader: &mut dyn ACReader, delay: float, extent: float) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "EmoteType79").entered();
+
+        let message = read_string(reader)?;
+
+        Ok(Self {
+            delay,
+            extent,
+            message,
+        })
+    }
+}
+
 impl Emote {
     pub fn read(reader: &mut dyn ACReader) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
@@ -5962,59 +9093,139 @@ impl Emote {
         let extent = read_f32(reader)?;
 
         match type_ {
-            EmoteType::ActEmoteType | EmoteType::SayEmoteType | EmoteType::TellEmoteType | EmoteType::TextDirectEmoteType | EmoteType::WorldBroadcastEmoteType | EmoteType::LocalBroadcastEmoteType | EmoteType::DirectBroadcastEmoteType | EmoteType::UpdateQuestEmoteType | EmoteType::InqQuestEmoteType | EmoteType::StampQuestEmoteType | EmoteType::StartEventEmoteType | EmoteType::StopEventEmoteType | EmoteType::BLogEmoteType | EmoteType::AdminSpamEmoteType | EmoteType::EraseQuestEmoteType | EmoteType::InqEventEmoteType | EmoteType::InqFellowQuestEmoteType | EmoteType::UpdateFellowQuestEmoteType | EmoteType::StampFellowQuestEmoteType | EmoteType::TellFellowEmoteType | EmoteType::FellowBroadcastEmoteType | EmoteType::GotoEmoteType | EmoteType::PopUpEmoteType | EmoteType::UpdateMyQuestEmoteType | EmoteType::InqMyQuestEmoteType | EmoteType::StampMyQuestEmoteType | EmoteType::EraseMyQuestEmoteType | EmoteType::LocalSignalEmoteType | EmoteType::InqContractsFullEmoteType => {
+            EmoteType::ActEmoteType => {
                 let variant_struct = EmoteType1::read(reader, delay, extent)?;
                 Ok(Self::Type1(variant_struct))
             },
-            EmoteType::AwardXPEmoteType | EmoteType::AwardNoShareXPEmoteType => {
+            EmoteType::AwardXPEmoteType => {
                 let variant_struct = EmoteType2::read(reader, delay, extent)?;
                 Ok(Self::Type2(variant_struct))
             },
-            EmoteType::GiveEmoteType | EmoteType::TakeItemsEmoteType => {
+            EmoteType::GiveEmoteType => {
                 let variant_struct = EmoteType3::read(reader, delay, extent)?;
                 Ok(Self::Type3(variant_struct))
             },
-            EmoteType::MoveHomeEmoteType | EmoteType::MoveEmoteType | EmoteType::TurnEmoteType | EmoteType::MoveToPosEmoteType => {
+            EmoteType::MoveHomeEmoteType => {
                 let variant_struct = EmoteType4::read(reader, delay, extent)?;
                 Ok(Self::Type4(variant_struct))
             },
-            EmoteType::MotionEmoteType | EmoteType::ForceMotionEmoteType => {
+            EmoteType::MotionEmoteType => {
                 let variant_struct = EmoteType5::read(reader, delay, extent)?;
                 Ok(Self::Type5(variant_struct))
+            },
+            EmoteType::MoveEmoteType => {
+                let variant_struct = EmoteType6::read(reader, delay, extent)?;
+                Ok(Self::Type6(variant_struct))
             },
             EmoteType::PhysScriptEmoteType => {
                 let variant_struct = EmoteType7::read(reader, delay, extent)?;
                 Ok(Self::Type7(variant_struct))
             },
+            EmoteType::SayEmoteType => {
+                let variant_struct = EmoteType8::read(reader, delay, extent)?;
+                Ok(Self::Type8(variant_struct))
+            },
             EmoteType::SoundEmoteType => {
                 let variant_struct = EmoteType9::read(reader, delay, extent)?;
                 Ok(Self::Type9(variant_struct))
             },
-            EmoteType::CastSpellEmoteType | EmoteType::CastSpellInstantEmoteType | EmoteType::TeachSpellEmoteType | EmoteType::PetCastSpellOnOwnerEmoteType => {
+            EmoteType::TellEmoteType => {
+                let variant_struct = EmoteTypeA::read(reader, delay, extent)?;
+                Ok(Self::TypeA(variant_struct))
+            },
+            EmoteType::TurnEmoteType => {
+                let variant_struct = EmoteTypeB::read(reader, delay, extent)?;
+                Ok(Self::TypeB(variant_struct))
+            },
+            EmoteType::TextDirectEmoteType => {
+                let variant_struct = EmoteTypeD::read(reader, delay, extent)?;
+                Ok(Self::TypeD(variant_struct))
+            },
+            EmoteType::CastSpellEmoteType => {
                 let variant_struct = EmoteTypeE::read(reader, delay, extent)?;
                 Ok(Self::TypeE(variant_struct))
             },
-            EmoteType::AwardSkillXPEmoteType | EmoteType::AwardSkillPointsEmoteType => {
+            EmoteType::WorldBroadcastEmoteType => {
+                let variant_struct = EmoteType10::read(reader, delay, extent)?;
+                Ok(Self::Type10(variant_struct))
+            },
+            EmoteType::LocalBroadcastEmoteType => {
+                let variant_struct = EmoteType11::read(reader, delay, extent)?;
+                Ok(Self::Type11(variant_struct))
+            },
+            EmoteType::DirectBroadcastEmoteType => {
+                let variant_struct = EmoteType12::read(reader, delay, extent)?;
+                Ok(Self::Type12(variant_struct))
+            },
+            EmoteType::CastSpellInstantEmoteType => {
+                let variant_struct = EmoteType13::read(reader, delay, extent)?;
+                Ok(Self::Type13(variant_struct))
+            },
+            EmoteType::UpdateQuestEmoteType => {
+                let variant_struct = EmoteType14::read(reader, delay, extent)?;
+                Ok(Self::Type14(variant_struct))
+            },
+            EmoteType::InqQuestEmoteType => {
+                let variant_struct = EmoteType15::read(reader, delay, extent)?;
+                Ok(Self::Type15(variant_struct))
+            },
+            EmoteType::StampQuestEmoteType => {
+                let variant_struct = EmoteType16::read(reader, delay, extent)?;
+                Ok(Self::Type16(variant_struct))
+            },
+            EmoteType::StartEventEmoteType => {
+                let variant_struct = EmoteType17::read(reader, delay, extent)?;
+                Ok(Self::Type17(variant_struct))
+            },
+            EmoteType::StopEventEmoteType => {
+                let variant_struct = EmoteType18::read(reader, delay, extent)?;
+                Ok(Self::Type18(variant_struct))
+            },
+            EmoteType::BLogEmoteType => {
+                let variant_struct = EmoteType19::read(reader, delay, extent)?;
+                Ok(Self::Type19(variant_struct))
+            },
+            EmoteType::AdminSpamEmoteType => {
+                let variant_struct = EmoteType1A::read(reader, delay, extent)?;
+                Ok(Self::Type1A(variant_struct))
+            },
+            EmoteType::TeachSpellEmoteType => {
+                let variant_struct = EmoteType1B::read(reader, delay, extent)?;
+                Ok(Self::Type1B(variant_struct))
+            },
+            EmoteType::AwardSkillXPEmoteType => {
                 let variant_struct = EmoteType1C::read(reader, delay, extent)?;
                 Ok(Self::Type1C(variant_struct))
             },
-            EmoteType::InqQuestSolvesEmoteType | EmoteType::InqFellowNumEmoteType | EmoteType::InqNumCharacterTitlesEmoteType | EmoteType::InqMyQuestSolvesEmoteType => {
+            EmoteType::AwardSkillPointsEmoteType => {
+                let variant_struct = EmoteType1D::read(reader, delay, extent)?;
+                Ok(Self::Type1D(variant_struct))
+            },
+            EmoteType::InqQuestSolvesEmoteType => {
                 let variant_struct = EmoteType1E::read(reader, delay, extent)?;
                 Ok(Self::Type1E(variant_struct))
             },
-            EmoteType::DecrementQuestEmoteType | EmoteType::IncrementQuestEmoteType | EmoteType::SetQuestCompletionsEmoteType | EmoteType::DecrementMyQuestEmoteType | EmoteType::IncrementMyQuestEmoteType | EmoteType::SetMyQuestCompletionsEmoteType | EmoteType::InqPackSpaceEmoteType | EmoteType::InqQuestBitsOnEmoteType | EmoteType::InqQuestBitsOffEmoteType | EmoteType::InqMyQuestBitsOnEmoteType | EmoteType::InqMyQuestBitsOffEmoteType | EmoteType::SetQuestBitsOnEmoteType | EmoteType::SetQuestBitsOffEmoteType | EmoteType::SetMyQuestBitsOnEmoteType | EmoteType::SetMyQuestBitsOffEmoteType => {
+            EmoteType::EraseQuestEmoteType => {
+                let variant_struct = EmoteType1F::read(reader, delay, extent)?;
+                Ok(Self::Type1F(variant_struct))
+            },
+            EmoteType::DecrementQuestEmoteType => {
                 let variant_struct = EmoteType20::read(reader, delay, extent)?;
                 Ok(Self::Type20(variant_struct))
             },
-            EmoteType::AddCharacterTitleEmoteType | EmoteType::AwardTrainingCreditsEmoteType | EmoteType::InflictVitaePenaltyEmoteType | EmoteType::RemoveVitaePenaltyEmoteType | EmoteType::SetAltRacialSkillsEmoteType | EmoteType::AddContractEmoteType | EmoteType::RemoveContractEmoteType => {
+            EmoteType::IncrementQuestEmoteType => {
+                let variant_struct = EmoteType21::read(reader, delay, extent)?;
+                Ok(Self::Type21(variant_struct))
+            },
+            EmoteType::AddCharacterTitleEmoteType => {
                 let variant_struct = EmoteType22::read(reader, delay, extent)?;
                 Ok(Self::Type22(variant_struct))
             },
-            EmoteType::InqBoolStatEmoteType | EmoteType::InqSkillTrainedEmoteType | EmoteType::InqSkillSpecializedEmoteType => {
+            EmoteType::InqBoolStatEmoteType => {
                 let variant_struct = EmoteType23::read(reader, delay, extent)?;
                 Ok(Self::Type23(variant_struct))
             },
-            EmoteType::InqIntStatEmoteType | EmoteType::InqAttributeStatEmoteType | EmoteType::InqRawAttributeStatEmoteType | EmoteType::InqSecondaryAttributeStatEmoteType | EmoteType::InqRawSecondaryAttributeStatEmoteType | EmoteType::InqSkillStatEmoteType | EmoteType::InqRawSkillStatEmoteType => {
+            EmoteType::InqIntStatEmoteType => {
                 let variant_struct = EmoteType24::read(reader, delay, extent)?;
                 Ok(Self::Type24(variant_struct))
             },
@@ -6022,9 +9233,49 @@ impl Emote {
                 let variant_struct = EmoteType25::read(reader, delay, extent)?;
                 Ok(Self::Type25(variant_struct))
             },
-            EmoteType::InqStringStatEmoteType | EmoteType::InqYesNoEmoteType => {
+            EmoteType::InqStringStatEmoteType => {
                 let variant_struct = EmoteType26::read(reader, delay, extent)?;
                 Ok(Self::Type26(variant_struct))
+            },
+            EmoteType::InqAttributeStatEmoteType => {
+                let variant_struct = EmoteType27::read(reader, delay, extent)?;
+                Ok(Self::Type27(variant_struct))
+            },
+            EmoteType::InqRawAttributeStatEmoteType => {
+                let variant_struct = EmoteType28::read(reader, delay, extent)?;
+                Ok(Self::Type28(variant_struct))
+            },
+            EmoteType::InqSecondaryAttributeStatEmoteType => {
+                let variant_struct = EmoteType29::read(reader, delay, extent)?;
+                Ok(Self::Type29(variant_struct))
+            },
+            EmoteType::InqRawSecondaryAttributeStatEmoteType => {
+                let variant_struct = EmoteType2A::read(reader, delay, extent)?;
+                Ok(Self::Type2A(variant_struct))
+            },
+            EmoteType::InqSkillStatEmoteType => {
+                let variant_struct = EmoteType2B::read(reader, delay, extent)?;
+                Ok(Self::Type2B(variant_struct))
+            },
+            EmoteType::InqRawSkillStatEmoteType => {
+                let variant_struct = EmoteType2C::read(reader, delay, extent)?;
+                Ok(Self::Type2C(variant_struct))
+            },
+            EmoteType::InqSkillTrainedEmoteType => {
+                let variant_struct = EmoteType2D::read(reader, delay, extent)?;
+                Ok(Self::Type2D(variant_struct))
+            },
+            EmoteType::InqSkillSpecializedEmoteType => {
+                let variant_struct = EmoteType2E::read(reader, delay, extent)?;
+                Ok(Self::Type2E(variant_struct))
+            },
+            EmoteType::AwardTrainingCreditsEmoteType => {
+                let variant_struct = EmoteType2F::read(reader, delay, extent)?;
+                Ok(Self::Type2F(variant_struct))
+            },
+            EmoteType::InflictVitaePenaltyEmoteType => {
+                let variant_struct = EmoteType30::read(reader, delay, extent)?;
+                Ok(Self::Type30(variant_struct))
             },
             EmoteType::AwardLevelProportionalXPEmoteType => {
                 let variant_struct = EmoteType31::read(reader, delay, extent)?;
@@ -6034,37 +9285,225 @@ impl Emote {
                 let variant_struct = EmoteType32::read(reader, delay, extent)?;
                 Ok(Self::Type32(variant_struct))
             },
-            EmoteType::SetIntStatEmoteType | EmoteType::IncrementIntStatEmoteType | EmoteType::DecrementIntStatEmoteType | EmoteType::SetBoolStatEmoteType => {
+            EmoteType::InqEventEmoteType => {
+                let variant_struct = EmoteType33::read(reader, delay, extent)?;
+                Ok(Self::Type33(variant_struct))
+            },
+            EmoteType::ForceMotionEmoteType => {
+                let variant_struct = EmoteType34::read(reader, delay, extent)?;
+                Ok(Self::Type34(variant_struct))
+            },
+            EmoteType::SetIntStatEmoteType => {
                 let variant_struct = EmoteType35::read(reader, delay, extent)?;
                 Ok(Self::Type35(variant_struct))
+            },
+            EmoteType::IncrementIntStatEmoteType => {
+                let variant_struct = EmoteType36::read(reader, delay, extent)?;
+                Ok(Self::Type36(variant_struct))
+            },
+            EmoteType::DecrementIntStatEmoteType => {
+                let variant_struct = EmoteType37::read(reader, delay, extent)?;
+                Ok(Self::Type37(variant_struct))
             },
             EmoteType::CreateTreasureEmoteType => {
                 let variant_struct = EmoteType38::read(reader, delay, extent)?;
                 Ok(Self::Type38(variant_struct))
             },
-            EmoteType::SetSanctuaryPositionEmoteType | EmoteType::TeleportTargetEmoteType | EmoteType::TeleportSelfEmoteType => {
+            EmoteType::InqFellowQuestEmoteType => {
+                let variant_struct = EmoteType3A::read(reader, delay, extent)?;
+                Ok(Self::Type3A(variant_struct))
+            },
+            EmoteType::InqFellowNumEmoteType => {
+                let variant_struct = EmoteType3B::read(reader, delay, extent)?;
+                Ok(Self::Type3B(variant_struct))
+            },
+            EmoteType::UpdateFellowQuestEmoteType => {
+                let variant_struct = EmoteType3C::read(reader, delay, extent)?;
+                Ok(Self::Type3C(variant_struct))
+            },
+            EmoteType::StampFellowQuestEmoteType => {
+                let variant_struct = EmoteType3D::read(reader, delay, extent)?;
+                Ok(Self::Type3D(variant_struct))
+            },
+            EmoteType::AwardNoShareXPEmoteType => {
+                let variant_struct = EmoteType3E::read(reader, delay, extent)?;
+                Ok(Self::Type3E(variant_struct))
+            },
+            EmoteType::SetSanctuaryPositionEmoteType => {
                 let variant_struct = EmoteType3F::read(reader, delay, extent)?;
                 Ok(Self::Type3F(variant_struct))
+            },
+            EmoteType::TellFellowEmoteType => {
+                let variant_struct = EmoteType40::read(reader, delay, extent)?;
+                Ok(Self::Type40(variant_struct))
+            },
+            EmoteType::FellowBroadcastEmoteType => {
+                let variant_struct = EmoteType41::read(reader, delay, extent)?;
+                Ok(Self::Type41(variant_struct))
+            },
+            EmoteType::GotoEmoteType => {
+                let variant_struct = EmoteType43::read(reader, delay, extent)?;
+                Ok(Self::Type43(variant_struct))
+            },
+            EmoteType::PopUpEmoteType => {
+                let variant_struct = EmoteType44::read(reader, delay, extent)?;
+                Ok(Self::Type44(variant_struct))
+            },
+            EmoteType::SetBoolStatEmoteType => {
+                let variant_struct = EmoteType45::read(reader, delay, extent)?;
+                Ok(Self::Type45(variant_struct))
+            },
+            EmoteType::SetQuestCompletionsEmoteType => {
+                let variant_struct = EmoteType46::read(reader, delay, extent)?;
+                Ok(Self::Type46(variant_struct))
+            },
+            EmoteType::InqNumCharacterTitlesEmoteType => {
+                let variant_struct = EmoteType47::read(reader, delay, extent)?;
+                Ok(Self::Type47(variant_struct))
+            },
+            EmoteType::PetCastSpellOnOwnerEmoteType => {
+                let variant_struct = EmoteType49::read(reader, delay, extent)?;
+                Ok(Self::Type49(variant_struct))
+            },
+            EmoteType::TakeItemsEmoteType => {
+                let variant_struct = EmoteType4A::read(reader, delay, extent)?;
+                Ok(Self::Type4A(variant_struct))
+            },
+            EmoteType::InqYesNoEmoteType => {
+                let variant_struct = EmoteType4B::read(reader, delay, extent)?;
+                Ok(Self::Type4B(variant_struct))
             },
             EmoteType::InqOwnsItemsEmoteType => {
                 let variant_struct = EmoteType4C::read(reader, delay, extent)?;
                 Ok(Self::Type4C(variant_struct))
             },
-            EmoteType::UntrainSkillEmoteType | EmoteType::SetInt64StatEmoteType => {
+            EmoteType::UpdateMyQuestEmoteType => {
+                let variant_struct = EmoteType4F::read(reader, delay, extent)?;
+                Ok(Self::Type4F(variant_struct))
+            },
+            EmoteType::InqMyQuestEmoteType => {
+                let variant_struct = EmoteType50::read(reader, delay, extent)?;
+                Ok(Self::Type50(variant_struct))
+            },
+            EmoteType::StampMyQuestEmoteType => {
+                let variant_struct = EmoteType51::read(reader, delay, extent)?;
+                Ok(Self::Type51(variant_struct))
+            },
+            EmoteType::InqMyQuestSolvesEmoteType => {
+                let variant_struct = EmoteType52::read(reader, delay, extent)?;
+                Ok(Self::Type52(variant_struct))
+            },
+            EmoteType::EraseMyQuestEmoteType => {
+                let variant_struct = EmoteType53::read(reader, delay, extent)?;
+                Ok(Self::Type53(variant_struct))
+            },
+            EmoteType::DecrementMyQuestEmoteType => {
+                let variant_struct = EmoteType54::read(reader, delay, extent)?;
+                Ok(Self::Type54(variant_struct))
+            },
+            EmoteType::IncrementMyQuestEmoteType => {
+                let variant_struct = EmoteType55::read(reader, delay, extent)?;
+                Ok(Self::Type55(variant_struct))
+            },
+            EmoteType::SetMyQuestCompletionsEmoteType => {
+                let variant_struct = EmoteType56::read(reader, delay, extent)?;
+                Ok(Self::Type56(variant_struct))
+            },
+            EmoteType::MoveToPosEmoteType => {
+                let variant_struct = EmoteType57::read(reader, delay, extent)?;
+                Ok(Self::Type57(variant_struct))
+            },
+            EmoteType::LocalSignalEmoteType => {
+                let variant_struct = EmoteType58::read(reader, delay, extent)?;
+                Ok(Self::Type58(variant_struct))
+            },
+            EmoteType::InqPackSpaceEmoteType => {
+                let variant_struct = EmoteType59::read(reader, delay, extent)?;
+                Ok(Self::Type59(variant_struct))
+            },
+            EmoteType::RemoveVitaePenaltyEmoteType => {
+                let variant_struct = EmoteType5A::read(reader, delay, extent)?;
+                Ok(Self::Type5A(variant_struct))
+            },
+            EmoteType::TeleportTargetEmoteType => {
+                let variant_struct = EmoteType63::read(reader, delay, extent)?;
+                Ok(Self::Type63(variant_struct))
+            },
+            EmoteType::TeleportSelfEmoteType => {
+                let variant_struct = EmoteType64::read(reader, delay, extent)?;
+                Ok(Self::Type64(variant_struct))
+            },
+            EmoteType::InqQuestBitsOnEmoteType => {
+                let variant_struct = EmoteType66::read(reader, delay, extent)?;
+                Ok(Self::Type66(variant_struct))
+            },
+            EmoteType::InqQuestBitsOffEmoteType => {
+                let variant_struct = EmoteType67::read(reader, delay, extent)?;
+                Ok(Self::Type67(variant_struct))
+            },
+            EmoteType::InqMyQuestBitsOnEmoteType => {
+                let variant_struct = EmoteType68::read(reader, delay, extent)?;
+                Ok(Self::Type68(variant_struct))
+            },
+            EmoteType::InqMyQuestBitsOffEmoteType => {
+                let variant_struct = EmoteType69::read(reader, delay, extent)?;
+                Ok(Self::Type69(variant_struct))
+            },
+            EmoteType::SetQuestBitsOnEmoteType => {
+                let variant_struct = EmoteType6A::read(reader, delay, extent)?;
+                Ok(Self::Type6A(variant_struct))
+            },
+            EmoteType::SetQuestBitsOffEmoteType => {
+                let variant_struct = EmoteType6B::read(reader, delay, extent)?;
+                Ok(Self::Type6B(variant_struct))
+            },
+            EmoteType::SetMyQuestBitsOnEmoteType => {
+                let variant_struct = EmoteType6C::read(reader, delay, extent)?;
+                Ok(Self::Type6C(variant_struct))
+            },
+            EmoteType::SetMyQuestBitsOffEmoteType => {
+                let variant_struct = EmoteType6D::read(reader, delay, extent)?;
+                Ok(Self::Type6D(variant_struct))
+            },
+            EmoteType::UntrainSkillEmoteType => {
                 let variant_struct = EmoteType6E::read(reader, delay, extent)?;
                 Ok(Self::Type6E(variant_struct))
             },
-            EmoteType::SpendLuminanceEmoteType | EmoteType::AwardLuminanceEmoteType => {
+            EmoteType::SetAltRacialSkillsEmoteType => {
+                let variant_struct = EmoteType6F::read(reader, delay, extent)?;
+                Ok(Self::Type6F(variant_struct))
+            },
+            EmoteType::SpendLuminanceEmoteType => {
                 let variant_struct = EmoteType70::read(reader, delay, extent)?;
                 Ok(Self::Type70(variant_struct))
+            },
+            EmoteType::AwardLuminanceEmoteType => {
+                let variant_struct = EmoteType71::read(reader, delay, extent)?;
+                Ok(Self::Type71(variant_struct))
             },
             EmoteType::InqInt64StatEmoteType => {
                 let variant_struct = EmoteType72::read(reader, delay, extent)?;
                 Ok(Self::Type72(variant_struct))
             },
+            EmoteType::SetInt64StatEmoteType => {
+                let variant_struct = EmoteType73::read(reader, delay, extent)?;
+                Ok(Self::Type73(variant_struct))
+            },
             EmoteType::SetFloatStatEmoteType => {
                 let variant_struct = EmoteType76::read(reader, delay, extent)?;
                 Ok(Self::Type76(variant_struct))
+            },
+            EmoteType::AddContractEmoteType => {
+                let variant_struct = EmoteType77::read(reader, delay, extent)?;
+                Ok(Self::Type77(variant_struct))
+            },
+            EmoteType::RemoveContractEmoteType => {
+                let variant_struct = EmoteType78::read(reader, delay, extent)?;
+                Ok(Self::Type78(variant_struct))
+            },
+            EmoteType::InqContractsFullEmoteType => {
+                let variant_struct = EmoteType79::read(reader, delay, extent)?;
+                Ok(Self::Type79(variant_struct))
             },
             _ => Err(format!("Unknown {} value: {:?}", "type_", type_).into()),
         }
@@ -6178,6 +9617,26 @@ impl crate::writers::ACWritable for EmoteType5 {
     }
 }
 
+impl EmoteType6 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType6").entered();
+
+        write_u32(writer, EmoteType::MoveEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        self.frame.write(writer)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType6 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType6::write(self, writer)
+    }
+}
+
 impl EmoteType7 {
     #[allow(clippy::too_many_arguments)]
     pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
@@ -6195,6 +9654,26 @@ impl EmoteType7 {
 impl crate::writers::ACWritable for EmoteType7 {
     fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
         EmoteType7::write(self, writer)
+    }
+}
+
+impl EmoteType8 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType8").entered();
+
+        write_u32(writer, EmoteType::SayEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType8 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType8::write(self, writer)
     }
 }
 
@@ -6218,6 +9697,66 @@ impl crate::writers::ACWritable for EmoteType9 {
     }
 }
 
+impl EmoteTypeA {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteTypeA").entered();
+
+        write_u32(writer, EmoteType::TellEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteTypeA {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteTypeA::write(self, writer)
+    }
+}
+
+impl EmoteTypeB {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteTypeB").entered();
+
+        write_u32(writer, EmoteType::TurnEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        self.frame.write(writer)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteTypeB {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteTypeB::write(self, writer)
+    }
+}
+
+impl EmoteTypeD {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteTypeD").entered();
+
+        write_u32(writer, EmoteType::TextDirectEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteTypeD {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteTypeD::write(self, writer)
+    }
+}
+
 impl EmoteTypeE {
     #[allow(clippy::too_many_arguments)]
     pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
@@ -6235,6 +9774,246 @@ impl EmoteTypeE {
 impl crate::writers::ACWritable for EmoteTypeE {
     fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
         EmoteTypeE::write(self, writer)
+    }
+}
+
+impl EmoteType10 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType10").entered();
+
+        write_u32(writer, EmoteType::WorldBroadcastEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType10 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType10::write(self, writer)
+    }
+}
+
+impl EmoteType11 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType11").entered();
+
+        write_u32(writer, EmoteType::LocalBroadcastEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType11 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType11::write(self, writer)
+    }
+}
+
+impl EmoteType12 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType12").entered();
+
+        write_u32(writer, EmoteType::DirectBroadcastEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType12 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType12::write(self, writer)
+    }
+}
+
+impl EmoteType13 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType13").entered();
+
+        write_u32(writer, EmoteType::CastSpellInstantEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u32(writer, self.spell_id)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType13 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType13::write(self, writer)
+    }
+}
+
+impl EmoteType14 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType14").entered();
+
+        write_u32(writer, EmoteType::UpdateQuestEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType14 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType14::write(self, writer)
+    }
+}
+
+impl EmoteType15 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType15").entered();
+
+        write_u32(writer, EmoteType::InqQuestEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType15 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType15::write(self, writer)
+    }
+}
+
+impl EmoteType16 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType16").entered();
+
+        write_u32(writer, EmoteType::StampQuestEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType16 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType16::write(self, writer)
+    }
+}
+
+impl EmoteType17 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType17").entered();
+
+        write_u32(writer, EmoteType::StartEventEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType17 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType17::write(self, writer)
+    }
+}
+
+impl EmoteType18 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType18").entered();
+
+        write_u32(writer, EmoteType::StopEventEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType18 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType18::write(self, writer)
+    }
+}
+
+impl EmoteType19 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType19").entered();
+
+        write_u32(writer, EmoteType::BLogEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType19 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType19::write(self, writer)
+    }
+}
+
+impl EmoteType1A {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType1A").entered();
+
+        write_u32(writer, EmoteType::AdminSpamEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType1A {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType1A::write(self, writer)
+    }
+}
+
+impl EmoteType1B {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType1B").entered();
+
+        write_u32(writer, EmoteType::TeachSpellEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u32(writer, self.spell_id)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType1B {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType1B::write(self, writer)
     }
 }
 
@@ -6256,6 +10035,27 @@ impl EmoteType1C {
 impl crate::writers::ACWritable for EmoteType1C {
     fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
         EmoteType1C::write(self, writer)
+    }
+}
+
+impl EmoteType1D {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType1D").entered();
+
+        write_u32(writer, EmoteType::AwardSkillPointsEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u32(writer, self.amount)?;
+        write_u32(writer, self.stat)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType1D {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType1D::write(self, writer)
     }
 }
 
@@ -6281,6 +10081,26 @@ impl crate::writers::ACWritable for EmoteType1E {
     }
 }
 
+impl EmoteType1F {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType1F").entered();
+
+        write_u32(writer, EmoteType::EraseQuestEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType1F {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType1F::write(self, writer)
+    }
+}
+
 impl EmoteType20 {
     #[allow(clippy::too_many_arguments)]
     pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
@@ -6299,6 +10119,27 @@ impl EmoteType20 {
 impl crate::writers::ACWritable for EmoteType20 {
     fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
         EmoteType20::write(self, writer)
+    }
+}
+
+impl EmoteType21 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType21").entered();
+
+        write_u32(writer, EmoteType::IncrementQuestEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType21 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType21::write(self, writer)
     }
 }
 
@@ -6411,6 +10252,226 @@ impl crate::writers::ACWritable for EmoteType26 {
     }
 }
 
+impl EmoteType27 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType27").entered();
+
+        write_u32(writer, EmoteType::InqAttributeStatEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.min)?;
+        write_u32(writer, self.max)?;
+        write_u32(writer, self.stat)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType27 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType27::write(self, writer)
+    }
+}
+
+impl EmoteType28 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType28").entered();
+
+        write_u32(writer, EmoteType::InqRawAttributeStatEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.min)?;
+        write_u32(writer, self.max)?;
+        write_u32(writer, self.stat)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType28 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType28::write(self, writer)
+    }
+}
+
+impl EmoteType29 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType29").entered();
+
+        write_u32(writer, EmoteType::InqSecondaryAttributeStatEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.min)?;
+        write_u32(writer, self.max)?;
+        write_u32(writer, self.stat)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType29 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType29::write(self, writer)
+    }
+}
+
+impl EmoteType2A {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType2A").entered();
+
+        write_u32(writer, EmoteType::InqRawSecondaryAttributeStatEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.min)?;
+        write_u32(writer, self.max)?;
+        write_u32(writer, self.stat)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType2A {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType2A::write(self, writer)
+    }
+}
+
+impl EmoteType2B {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType2B").entered();
+
+        write_u32(writer, EmoteType::InqSkillStatEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.min)?;
+        write_u32(writer, self.max)?;
+        write_u32(writer, self.stat)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType2B {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType2B::write(self, writer)
+    }
+}
+
+impl EmoteType2C {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType2C").entered();
+
+        write_u32(writer, EmoteType::InqRawSkillStatEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.min)?;
+        write_u32(writer, self.max)?;
+        write_u32(writer, self.stat)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType2C {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType2C::write(self, writer)
+    }
+}
+
+impl EmoteType2D {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType2D").entered();
+
+        write_u32(writer, EmoteType::InqSkillTrainedEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.stat)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType2D {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType2D::write(self, writer)
+    }
+}
+
+impl EmoteType2E {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType2E").entered();
+
+        write_u32(writer, EmoteType::InqSkillSpecializedEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.stat)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType2E {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType2E::write(self, writer)
+    }
+}
+
+impl EmoteType2F {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType2F").entered();
+
+        write_u32(writer, EmoteType::AwardTrainingCreditsEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType2F {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType2F::write(self, writer)
+    }
+}
+
+impl EmoteType30 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType30").entered();
+
+        write_u32(writer, EmoteType::InflictVitaePenaltyEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType30 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType30::write(self, writer)
+    }
+}
+
 impl EmoteType31 {
     #[allow(clippy::too_many_arguments)]
     pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
@@ -6457,6 +10518,46 @@ impl crate::writers::ACWritable for EmoteType32 {
     }
 }
 
+impl EmoteType33 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType33").entered();
+
+        write_u32(writer, EmoteType::InqEventEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType33 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType33::write(self, writer)
+    }
+}
+
+impl EmoteType34 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType34").entered();
+
+        write_u32(writer, EmoteType::ForceMotionEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u32(writer, self.motion)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType34 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType34::write(self, writer)
+    }
+}
+
 impl EmoteType35 {
     #[allow(clippy::too_many_arguments)]
     pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
@@ -6475,6 +10576,48 @@ impl EmoteType35 {
 impl crate::writers::ACWritable for EmoteType35 {
     fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
         EmoteType35::write(self, writer)
+    }
+}
+
+impl EmoteType36 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType36").entered();
+
+        write_u32(writer, EmoteType::IncrementIntStatEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u32(writer, self.stat)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType36 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType36::write(self, writer)
+    }
+}
+
+impl EmoteType37 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType37").entered();
+
+        write_u32(writer, EmoteType::DecrementIntStatEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u32(writer, self.stat)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType37 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType37::write(self, writer)
     }
 }
 
@@ -6500,6 +10643,109 @@ impl crate::writers::ACWritable for EmoteType38 {
     }
 }
 
+impl EmoteType3A {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType3A").entered();
+
+        write_u32(writer, EmoteType::InqFellowQuestEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType3A {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType3A::write(self, writer)
+    }
+}
+
+impl EmoteType3B {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType3B").entered();
+
+        write_u32(writer, EmoteType::InqFellowNumEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.min)?;
+        write_u32(writer, self.max)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType3B {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType3B::write(self, writer)
+    }
+}
+
+impl EmoteType3C {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType3C").entered();
+
+        write_u32(writer, EmoteType::UpdateFellowQuestEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType3C {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType3C::write(self, writer)
+    }
+}
+
+impl EmoteType3D {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType3D").entered();
+
+        write_u32(writer, EmoteType::StampFellowQuestEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType3D {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType3D::write(self, writer)
+    }
+}
+
+impl EmoteType3E {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType3E").entered();
+
+        write_u32(writer, EmoteType::AwardNoShareXPEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u64(writer, self.amount64)?;
+        write_u64(writer, self.hero_xp64)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType3E {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType3E::write(self, writer)
+    }
+}
+
 impl EmoteType3F {
     #[allow(clippy::too_many_arguments)]
     pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
@@ -6517,6 +10763,212 @@ impl EmoteType3F {
 impl crate::writers::ACWritable for EmoteType3F {
     fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
         EmoteType3F::write(self, writer)
+    }
+}
+
+impl EmoteType40 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType40").entered();
+
+        write_u32(writer, EmoteType::TellFellowEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType40 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType40::write(self, writer)
+    }
+}
+
+impl EmoteType41 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType41").entered();
+
+        write_u32(writer, EmoteType::FellowBroadcastEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType41 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType41::write(self, writer)
+    }
+}
+
+impl EmoteType43 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType43").entered();
+
+        write_u32(writer, EmoteType::GotoEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType43 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType43::write(self, writer)
+    }
+}
+
+impl EmoteType44 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType44").entered();
+
+        write_u32(writer, EmoteType::PopUpEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType44 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType44::write(self, writer)
+    }
+}
+
+impl EmoteType45 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType45").entered();
+
+        write_u32(writer, EmoteType::SetBoolStatEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u32(writer, self.stat)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType45 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType45::write(self, writer)
+    }
+}
+
+impl EmoteType46 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType46").entered();
+
+        write_u32(writer, EmoteType::SetQuestCompletionsEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType46 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType46::write(self, writer)
+    }
+}
+
+impl EmoteType47 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType47").entered();
+
+        write_u32(writer, EmoteType::InqNumCharacterTitlesEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.min)?;
+        write_u32(writer, self.max)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType47 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType47::write(self, writer)
+    }
+}
+
+impl EmoteType49 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType49").entered();
+
+        write_u32(writer, EmoteType::PetCastSpellOnOwnerEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u32(writer, self.spell_id)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType49 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType49::write(self, writer)
+    }
+}
+
+impl EmoteType4A {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType4A").entered();
+
+        write_u32(writer, EmoteType::TakeItemsEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        self.c_profile.write(writer)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType4A {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType4A::write(self, writer)
+    }
+}
+
+impl EmoteType4B {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType4B").entered();
+
+        write_u32(writer, EmoteType::InqYesNoEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_string(writer, &self.test_string)?;
+        write_u32(writer, self.stat)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType4B {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType4B::write(self, writer)
     }
 }
 
@@ -6541,6 +10993,460 @@ impl crate::writers::ACWritable for EmoteType4C {
     }
 }
 
+impl EmoteType4F {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType4F").entered();
+
+        write_u32(writer, EmoteType::UpdateMyQuestEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType4F {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType4F::write(self, writer)
+    }
+}
+
+impl EmoteType50 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType50").entered();
+
+        write_u32(writer, EmoteType::InqMyQuestEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType50 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType50::write(self, writer)
+    }
+}
+
+impl EmoteType51 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType51").entered();
+
+        write_u32(writer, EmoteType::StampMyQuestEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType51 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType51::write(self, writer)
+    }
+}
+
+impl EmoteType52 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType52").entered();
+
+        write_u32(writer, EmoteType::InqMyQuestSolvesEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.min)?;
+        write_u32(writer, self.max)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType52 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType52::write(self, writer)
+    }
+}
+
+impl EmoteType53 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType53").entered();
+
+        write_u32(writer, EmoteType::EraseMyQuestEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType53 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType53::write(self, writer)
+    }
+}
+
+impl EmoteType54 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType54").entered();
+
+        write_u32(writer, EmoteType::DecrementMyQuestEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType54 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType54::write(self, writer)
+    }
+}
+
+impl EmoteType55 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType55").entered();
+
+        write_u32(writer, EmoteType::IncrementMyQuestEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType55 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType55::write(self, writer)
+    }
+}
+
+impl EmoteType56 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType56").entered();
+
+        write_u32(writer, EmoteType::SetMyQuestCompletionsEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType56 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType56::write(self, writer)
+    }
+}
+
+impl EmoteType57 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType57").entered();
+
+        write_u32(writer, EmoteType::MoveToPosEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        self.frame.write(writer)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType57 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType57::write(self, writer)
+    }
+}
+
+impl EmoteType58 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType58").entered();
+
+        write_u32(writer, EmoteType::LocalSignalEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType58 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType58::write(self, writer)
+    }
+}
+
+impl EmoteType59 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType59").entered();
+
+        write_u32(writer, EmoteType::InqPackSpaceEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType59 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType59::write(self, writer)
+    }
+}
+
+impl EmoteType5A {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType5A").entered();
+
+        write_u32(writer, EmoteType::RemoveVitaePenaltyEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType5A {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType5A::write(self, writer)
+    }
+}
+
+impl EmoteType63 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType63").entered();
+
+        write_u32(writer, EmoteType::TeleportTargetEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        self.position.write(writer)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType63 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType63::write(self, writer)
+    }
+}
+
+impl EmoteType64 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType64").entered();
+
+        write_u32(writer, EmoteType::TeleportSelfEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        self.position.write(writer)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType64 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType64::write(self, writer)
+    }
+}
+
+impl EmoteType66 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType66").entered();
+
+        write_u32(writer, EmoteType::InqQuestBitsOnEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType66 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType66::write(self, writer)
+    }
+}
+
+impl EmoteType67 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType67").entered();
+
+        write_u32(writer, EmoteType::InqQuestBitsOffEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType67 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType67::write(self, writer)
+    }
+}
+
+impl EmoteType68 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType68").entered();
+
+        write_u32(writer, EmoteType::InqMyQuestBitsOnEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType68 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType68::write(self, writer)
+    }
+}
+
+impl EmoteType69 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType69").entered();
+
+        write_u32(writer, EmoteType::InqMyQuestBitsOffEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType69 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType69::write(self, writer)
+    }
+}
+
+impl EmoteType6A {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType6A").entered();
+
+        write_u32(writer, EmoteType::SetQuestBitsOnEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType6A {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType6A::write(self, writer)
+    }
+}
+
+impl EmoteType6B {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType6B").entered();
+
+        write_u32(writer, EmoteType::SetQuestBitsOffEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType6B {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType6B::write(self, writer)
+    }
+}
+
+impl EmoteType6C {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType6C").entered();
+
+        write_u32(writer, EmoteType::SetMyQuestBitsOnEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType6C {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType6C::write(self, writer)
+    }
+}
+
+impl EmoteType6D {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType6D").entered();
+
+        write_u32(writer, EmoteType::SetMyQuestBitsOffEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType6D {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType6D::write(self, writer)
+    }
+}
+
 impl EmoteType6E {
     #[allow(clippy::too_many_arguments)]
     pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
@@ -6561,6 +11467,26 @@ impl crate::writers::ACWritable for EmoteType6E {
     }
 }
 
+impl EmoteType6F {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType6F").entered();
+
+        write_u32(writer, EmoteType::SetAltRacialSkillsEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType6F {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType6F::write(self, writer)
+    }
+}
+
 impl EmoteType70 {
     #[allow(clippy::too_many_arguments)]
     pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
@@ -6578,6 +11504,26 @@ impl EmoteType70 {
 impl crate::writers::ACWritable for EmoteType70 {
     fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
         EmoteType70::write(self, writer)
+    }
+}
+
+impl EmoteType71 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType71").entered();
+
+        write_u32(writer, EmoteType::AwardLuminanceEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u64(writer, self.amount64)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType71 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType71::write(self, writer)
     }
 }
 
@@ -6604,6 +11550,26 @@ impl crate::writers::ACWritable for EmoteType72 {
     }
 }
 
+impl EmoteType73 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType73").entered();
+
+        write_u32(writer, EmoteType::SetInt64StatEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u32(writer, self.stat)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType73 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType73::write(self, writer)
+    }
+}
+
 impl EmoteType76 {
     #[allow(clippy::too_many_arguments)]
     pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
@@ -6622,6 +11588,66 @@ impl EmoteType76 {
 impl crate::writers::ACWritable for EmoteType76 {
     fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
         EmoteType76::write(self, writer)
+    }
+}
+
+impl EmoteType77 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType77").entered();
+
+        write_u32(writer, EmoteType::AddContractEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType77 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType77::write(self, writer)
+    }
+}
+
+impl EmoteType78 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType78").entered();
+
+        write_u32(writer, EmoteType::RemoveContractEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_u32(writer, self.amount)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType78 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType78::write(self, writer)
+    }
+}
+
+impl EmoteType79 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "EmoteType79").entered();
+
+        write_u32(writer, EmoteType::InqContractsFullEmoteType as u32)?;
+        write_f32(writer, self.delay)?;
+        write_f32(writer, self.extent)?;
+        write_string(writer, &self.message)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for EmoteType79 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        EmoteType79::write(self, writer)
     }
 }
 
@@ -6647,23 +11673,83 @@ impl Emote {
             Self::Type5(variant_struct) => {
                 EmoteType5::write(variant_struct, writer)?;
             },
+            Self::Type6(variant_struct) => {
+                EmoteType6::write(variant_struct, writer)?;
+            },
             Self::Type7(variant_struct) => {
                 EmoteType7::write(variant_struct, writer)?;
+            },
+            Self::Type8(variant_struct) => {
+                EmoteType8::write(variant_struct, writer)?;
             },
             Self::Type9(variant_struct) => {
                 EmoteType9::write(variant_struct, writer)?;
             },
+            Self::TypeA(variant_struct) => {
+                EmoteTypeA::write(variant_struct, writer)?;
+            },
+            Self::TypeB(variant_struct) => {
+                EmoteTypeB::write(variant_struct, writer)?;
+            },
+            Self::TypeD(variant_struct) => {
+                EmoteTypeD::write(variant_struct, writer)?;
+            },
             Self::TypeE(variant_struct) => {
                 EmoteTypeE::write(variant_struct, writer)?;
+            },
+            Self::Type10(variant_struct) => {
+                EmoteType10::write(variant_struct, writer)?;
+            },
+            Self::Type11(variant_struct) => {
+                EmoteType11::write(variant_struct, writer)?;
+            },
+            Self::Type12(variant_struct) => {
+                EmoteType12::write(variant_struct, writer)?;
+            },
+            Self::Type13(variant_struct) => {
+                EmoteType13::write(variant_struct, writer)?;
+            },
+            Self::Type14(variant_struct) => {
+                EmoteType14::write(variant_struct, writer)?;
+            },
+            Self::Type15(variant_struct) => {
+                EmoteType15::write(variant_struct, writer)?;
+            },
+            Self::Type16(variant_struct) => {
+                EmoteType16::write(variant_struct, writer)?;
+            },
+            Self::Type17(variant_struct) => {
+                EmoteType17::write(variant_struct, writer)?;
+            },
+            Self::Type18(variant_struct) => {
+                EmoteType18::write(variant_struct, writer)?;
+            },
+            Self::Type19(variant_struct) => {
+                EmoteType19::write(variant_struct, writer)?;
+            },
+            Self::Type1A(variant_struct) => {
+                EmoteType1A::write(variant_struct, writer)?;
+            },
+            Self::Type1B(variant_struct) => {
+                EmoteType1B::write(variant_struct, writer)?;
             },
             Self::Type1C(variant_struct) => {
                 EmoteType1C::write(variant_struct, writer)?;
             },
+            Self::Type1D(variant_struct) => {
+                EmoteType1D::write(variant_struct, writer)?;
+            },
             Self::Type1E(variant_struct) => {
                 EmoteType1E::write(variant_struct, writer)?;
             },
+            Self::Type1F(variant_struct) => {
+                EmoteType1F::write(variant_struct, writer)?;
+            },
             Self::Type20(variant_struct) => {
                 EmoteType20::write(variant_struct, writer)?;
+            },
+            Self::Type21(variant_struct) => {
+                EmoteType21::write(variant_struct, writer)?;
             },
             Self::Type22(variant_struct) => {
                 EmoteType22::write(variant_struct, writer)?;
@@ -6680,35 +11766,206 @@ impl Emote {
             Self::Type26(variant_struct) => {
                 EmoteType26::write(variant_struct, writer)?;
             },
+            Self::Type27(variant_struct) => {
+                EmoteType27::write(variant_struct, writer)?;
+            },
+            Self::Type28(variant_struct) => {
+                EmoteType28::write(variant_struct, writer)?;
+            },
+            Self::Type29(variant_struct) => {
+                EmoteType29::write(variant_struct, writer)?;
+            },
+            Self::Type2A(variant_struct) => {
+                EmoteType2A::write(variant_struct, writer)?;
+            },
+            Self::Type2B(variant_struct) => {
+                EmoteType2B::write(variant_struct, writer)?;
+            },
+            Self::Type2C(variant_struct) => {
+                EmoteType2C::write(variant_struct, writer)?;
+            },
+            Self::Type2D(variant_struct) => {
+                EmoteType2D::write(variant_struct, writer)?;
+            },
+            Self::Type2E(variant_struct) => {
+                EmoteType2E::write(variant_struct, writer)?;
+            },
+            Self::Type2F(variant_struct) => {
+                EmoteType2F::write(variant_struct, writer)?;
+            },
+            Self::Type30(variant_struct) => {
+                EmoteType30::write(variant_struct, writer)?;
+            },
             Self::Type31(variant_struct) => {
                 EmoteType31::write(variant_struct, writer)?;
             },
             Self::Type32(variant_struct) => {
                 EmoteType32::write(variant_struct, writer)?;
             },
+            Self::Type33(variant_struct) => {
+                EmoteType33::write(variant_struct, writer)?;
+            },
+            Self::Type34(variant_struct) => {
+                EmoteType34::write(variant_struct, writer)?;
+            },
             Self::Type35(variant_struct) => {
                 EmoteType35::write(variant_struct, writer)?;
+            },
+            Self::Type36(variant_struct) => {
+                EmoteType36::write(variant_struct, writer)?;
+            },
+            Self::Type37(variant_struct) => {
+                EmoteType37::write(variant_struct, writer)?;
             },
             Self::Type38(variant_struct) => {
                 EmoteType38::write(variant_struct, writer)?;
             },
+            Self::Type3A(variant_struct) => {
+                EmoteType3A::write(variant_struct, writer)?;
+            },
+            Self::Type3B(variant_struct) => {
+                EmoteType3B::write(variant_struct, writer)?;
+            },
+            Self::Type3C(variant_struct) => {
+                EmoteType3C::write(variant_struct, writer)?;
+            },
+            Self::Type3D(variant_struct) => {
+                EmoteType3D::write(variant_struct, writer)?;
+            },
+            Self::Type3E(variant_struct) => {
+                EmoteType3E::write(variant_struct, writer)?;
+            },
             Self::Type3F(variant_struct) => {
                 EmoteType3F::write(variant_struct, writer)?;
+            },
+            Self::Type40(variant_struct) => {
+                EmoteType40::write(variant_struct, writer)?;
+            },
+            Self::Type41(variant_struct) => {
+                EmoteType41::write(variant_struct, writer)?;
+            },
+            Self::Type43(variant_struct) => {
+                EmoteType43::write(variant_struct, writer)?;
+            },
+            Self::Type44(variant_struct) => {
+                EmoteType44::write(variant_struct, writer)?;
+            },
+            Self::Type45(variant_struct) => {
+                EmoteType45::write(variant_struct, writer)?;
+            },
+            Self::Type46(variant_struct) => {
+                EmoteType46::write(variant_struct, writer)?;
+            },
+            Self::Type47(variant_struct) => {
+                EmoteType47::write(variant_struct, writer)?;
+            },
+            Self::Type49(variant_struct) => {
+                EmoteType49::write(variant_struct, writer)?;
+            },
+            Self::Type4A(variant_struct) => {
+                EmoteType4A::write(variant_struct, writer)?;
+            },
+            Self::Type4B(variant_struct) => {
+                EmoteType4B::write(variant_struct, writer)?;
             },
             Self::Type4C(variant_struct) => {
                 EmoteType4C::write(variant_struct, writer)?;
             },
+            Self::Type4F(variant_struct) => {
+                EmoteType4F::write(variant_struct, writer)?;
+            },
+            Self::Type50(variant_struct) => {
+                EmoteType50::write(variant_struct, writer)?;
+            },
+            Self::Type51(variant_struct) => {
+                EmoteType51::write(variant_struct, writer)?;
+            },
+            Self::Type52(variant_struct) => {
+                EmoteType52::write(variant_struct, writer)?;
+            },
+            Self::Type53(variant_struct) => {
+                EmoteType53::write(variant_struct, writer)?;
+            },
+            Self::Type54(variant_struct) => {
+                EmoteType54::write(variant_struct, writer)?;
+            },
+            Self::Type55(variant_struct) => {
+                EmoteType55::write(variant_struct, writer)?;
+            },
+            Self::Type56(variant_struct) => {
+                EmoteType56::write(variant_struct, writer)?;
+            },
+            Self::Type57(variant_struct) => {
+                EmoteType57::write(variant_struct, writer)?;
+            },
+            Self::Type58(variant_struct) => {
+                EmoteType58::write(variant_struct, writer)?;
+            },
+            Self::Type59(variant_struct) => {
+                EmoteType59::write(variant_struct, writer)?;
+            },
+            Self::Type5A(variant_struct) => {
+                EmoteType5A::write(variant_struct, writer)?;
+            },
+            Self::Type63(variant_struct) => {
+                EmoteType63::write(variant_struct, writer)?;
+            },
+            Self::Type64(variant_struct) => {
+                EmoteType64::write(variant_struct, writer)?;
+            },
+            Self::Type66(variant_struct) => {
+                EmoteType66::write(variant_struct, writer)?;
+            },
+            Self::Type67(variant_struct) => {
+                EmoteType67::write(variant_struct, writer)?;
+            },
+            Self::Type68(variant_struct) => {
+                EmoteType68::write(variant_struct, writer)?;
+            },
+            Self::Type69(variant_struct) => {
+                EmoteType69::write(variant_struct, writer)?;
+            },
+            Self::Type6A(variant_struct) => {
+                EmoteType6A::write(variant_struct, writer)?;
+            },
+            Self::Type6B(variant_struct) => {
+                EmoteType6B::write(variant_struct, writer)?;
+            },
+            Self::Type6C(variant_struct) => {
+                EmoteType6C::write(variant_struct, writer)?;
+            },
+            Self::Type6D(variant_struct) => {
+                EmoteType6D::write(variant_struct, writer)?;
+            },
             Self::Type6E(variant_struct) => {
                 EmoteType6E::write(variant_struct, writer)?;
+            },
+            Self::Type6F(variant_struct) => {
+                EmoteType6F::write(variant_struct, writer)?;
             },
             Self::Type70(variant_struct) => {
                 EmoteType70::write(variant_struct, writer)?;
             },
+            Self::Type71(variant_struct) => {
+                EmoteType71::write(variant_struct, writer)?;
+            },
             Self::Type72(variant_struct) => {
                 EmoteType72::write(variant_struct, writer)?;
             },
+            Self::Type73(variant_struct) => {
+                EmoteType73::write(variant_struct, writer)?;
+            },
             Self::Type76(variant_struct) => {
                 EmoteType76::write(variant_struct, writer)?;
+            },
+            Self::Type77(variant_struct) => {
+                EmoteType77::write(variant_struct, writer)?;
+            },
+            Self::Type78(variant_struct) => {
+                EmoteType78::write(variant_struct, writer)?;
+            },
+            Self::Type79(variant_struct) => {
+                EmoteType79::write(variant_struct, writer)?;
             },
         }
         Ok(())

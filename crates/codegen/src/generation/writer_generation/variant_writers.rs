@@ -16,55 +16,24 @@ pub fn generate_variant_struct_writers(
 ) -> String {
     let mut out = String::new();
 
-    // Collect all case values from both variant_fields and nested_switches
-    let mut all_case_values = std::collections::BTreeSet::new();
-    for case_value in variant_fields.keys() {
-        all_case_values.insert(*case_value);
-    }
-    if let Some(ref nested_switches) = field_set.nested_switches {
-        for case_value in nested_switches.keys() {
-            all_case_values.insert(*case_value);
-        }
-    }
-
-    // Group case values by field signature (same as type generator)
-    let all_case_values_vec: Vec<i64> = all_case_values.iter().copied().collect();
-    let sorted_groups = helpers::group_case_values_by_field_signature(
-        &all_case_values_vec,
-        variant_fields,
-        &field_set.nested_switches,
-    );
-
     // Generate a writer for each variant struct
-    for (_field_sig, (_primary_value, all_values)) in sorted_groups {
-        let mut sorted_values = all_values.clone();
-        sorted_values.sort();
-        let first_value = sorted_values[0];
-
+    for case_value in helpers::get_case_values(field_set) {
         // Get case fields, or use empty vec if this case only has a nested switch
-        let case_fields = variant_fields
-            .get(&first_value)
-            .cloned()
-            .unwrap_or_default();
+        let case_fields = variant_fields.get(&case_value).cloned().unwrap_or_default();
         let variant_struct_name =
-            enum_generation::generate_variant_struct_name(type_name, first_value);
+            enum_generation::generate_variant_struct_name(type_name, case_value);
         out.push_str(&generate_variant_struct_writer_impl(
             ctx,
             type_name,
             &variant_struct_name,
             field_set,
             &case_fields,
-            first_value,
+            case_value,
         ));
     }
 
     // Generate a writer for the main enum that delegates to variant structs
-    out.push_str(&generate_enum_writer_impl(
-        ctx,
-        type_name,
-        field_set,
-        variant_fields,
-    ));
+    out.push_str(&generate_enum_writer_impl(ctx, type_name, field_set));
 
     out
 }
@@ -74,7 +43,6 @@ fn generate_enum_writer_impl(
     _ctx: &ReaderContext,
     type_name: &str,
     field_set: &FieldSet,
-    variant_fields: &BTreeMap<i64, Vec<Field>>,
 ) -> String {
     let mut out = String::new();
 
@@ -93,35 +61,12 @@ fn generate_enum_writer_impl(
     // Generate match on enum variants
     out.push_str("\n        match self {\n");
 
-    // Collect all case values from both variant_fields and nested_switches
-    let mut all_case_values = std::collections::BTreeSet::new();
-    for case_value in variant_fields.keys() {
-        all_case_values.insert(*case_value);
-    }
-    if let Some(ref nested_switches) = field_set.nested_switches {
-        for case_value in nested_switches.keys() {
-            all_case_values.insert(*case_value);
-        }
-    }
-
-    // Group case values by field signature
-    let all_case_values_vec: Vec<i64> = all_case_values.iter().copied().collect();
-    let sorted_groups = helpers::group_case_values_by_field_signature(
-        &all_case_values_vec,
-        variant_fields,
-        &field_set.nested_switches,
-    );
-
-    for (_field_sig, (_primary_value, all_values)) in sorted_groups {
-        let mut sorted_values = all_values.clone();
-        sorted_values.sort();
-        let first_value = sorted_values[0];
-
+    for case_value in helpers::get_case_values(field_set) {
         let variant_struct_name =
-            enum_generation::generate_variant_struct_name(type_name, first_value);
+            enum_generation::generate_variant_struct_name(type_name, case_value);
 
         // Generate variant name
-        let variant_name = super::super::helpers::generate_variant_name(first_value);
+        let variant_name = super::super::helpers::generate_variant_name(case_value);
 
         out.push_str(&format!(
             "            Self::{variant_name}(variant_struct) => {{\n"
