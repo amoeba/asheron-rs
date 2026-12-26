@@ -185,130 +185,29 @@ pub fn generate_field_group_reads(
             let rust_condition =
                 expression_readers::convert_condition_expression(condition, all_fields);
 
-            // Categorize fields by which branch(es) they belong to
-            let mut true_only = Vec::new();
-            let mut false_only = Vec::new();
-            let mut both = Vec::new();
-
+            // Declare fields that need to be available after the if-else block. Those in
+            // both branches are always assigned, and the others may stay None.
             for field in fields {
+                let field_name = safe_identifier(&field.name, IdentifierType::Field).name;
                 match &field.if_branch {
-                    Some(IfBranch::True) => true_only.push(*field),
-                    Some(IfBranch::False) => false_only.push(*field),
-                    Some(IfBranch::Both) => both.push(*field),
-                    None => both.push(*field), // Fallback for fields without explicit branch
+                    Some(IfBranch::True | IfBranch::False) => {
+                        out.push_str(&format!("        let mut {} = None;\n", field_name));
+                    }
+                    _ => out.push_str(&format!("        let {};\n", field_name)),
                 }
             }
 
-            // Declare fields that need to be available after the if-else block.
-            // - true_only and false_only: initialized to None, may or may not be assigned
-            // - both: will be assigned in both branches, declared with underscore init (never read)
-            for field in true_only.iter().chain(false_only.iter()) {
-                let field_name = safe_identifier(&field.name, IdentifierType::Field).name;
-                out.push_str(&format!("        let mut {} = None;\n", field_name));
-            }
-            for field in &both {
-                let field_name = safe_identifier(&field.name, IdentifierType::Field).name;
-                out.push_str(&format!("        let {};\n", field_name));
-            }
-
-            // Generate if-else block that assigns values to the variables
+            // Read each branch's fields in the order they're defined
             out.push_str(&format!("        if {} {{\n", rust_condition));
-
-            // TRUE branch: read all true-only and both-branch fields
-            for field in &true_only {
-                let field_name = safe_identifier(&field.name, IdentifierType::Field).name;
-                let span_var = format!("_field_span_{}", field_name.trim_start_matches('_'));
-                // Add field-level tracing span
-                out.push_str("            #[cfg(feature = \"tracing\")]\n");
-                out.push_str(&format!("            let {} = {{\n", span_var));
-                out.push_str("                let pos = reader.stream_position().unwrap_or(0);\n");
-                out.push_str(&format!("                tracing::span!(tracing::Level::TRACE, \"field\", name = \"{}\", position = pos).entered()\n", field.name));
-                out.push_str("            };\n");
-                // For conditional fields, generate_read_call already handles optionality
-                // by returning an expression that evaluates to Option<T> based on the condition
-                out.push_str(&format!(
-                    "            {} = {}?;\n",
-                    field_name,
-                    primitive_readers::generate_read_call(ctx, field, all_fields)
-                ));
-                // Drop field span
-                out.push_str("            #[cfg(feature = \"tracing\")]\n");
-                out.push_str(&format!("            drop({});\n", span_var));
-            }
-            for field in &both {
-                let field_name = safe_identifier(&field.name, IdentifierType::Field).name;
-                let span_var = format!("_field_span_{}", field_name.trim_start_matches('_'));
-                // Add field-level tracing span
-                out.push_str("            #[cfg(feature = \"tracing\")]\n");
-                out.push_str(&format!("            let {} = {{\n", span_var));
-                out.push_str("                let pos = reader.stream_position().unwrap_or(0);\n");
-                out.push_str(&format!("                tracing::span!(tracing::Level::TRACE, \"field\", name = \"{}\", position = pos).entered()\n", field.name));
-                out.push_str("            };\n");
-                // For fields that exist in both branches, read directly without wrapping in Some
-                // since the struct field is not Option<T> for these (they're always present)
-                out.push_str(&format!(
-                    "            {} = {}?;\n",
-                    field_name,
-                    primitive_readers::generate_read_call(ctx, field, all_fields)
-                ));
-                // Drop field span
-                out.push_str("            #[cfg(feature = \"tracing\")]\n");
-                out.push_str(&format!("            drop({});\n", span_var));
-            }
-
-            // FALSE branch: only emit if there are fields to read in the false branch
-            if !false_only.is_empty() || !both.is_empty() {
+            generate_if_branch_reads(ctx, out, IfBranch::True, fields, all_fields);
+            if fields
+                .iter()
+                .any(|field| field.in_branch(IfBranch::False).is_some())
+            {
                 out.push_str("        } else {\n");
-
-                // Read false-only fields
-                for field in &false_only {
-                    let field_name = safe_identifier(&field.name, IdentifierType::Field).name;
-                    let span_var = format!("_field_span_{}", field_name.trim_start_matches('_'));
-                    // Add field-level tracing span
-                    out.push_str("            #[cfg(feature = \"tracing\")]\n");
-                    out.push_str(&format!("            let {} = {{\n", span_var));
-                    out.push_str(
-                        "                let pos = reader.stream_position().unwrap_or(0);\n",
-                    );
-                    out.push_str(&format!("                tracing::span!(tracing::Level::TRACE, \"field\", name = \"{}\", position = pos).entered()\n", field.name));
-                    out.push_str("            };\n");
-                    // For conditional fields, generate_read_call already handles optionality
-                    // by returning an expression that evaluates to Option<T> based on the condition
-                    out.push_str(&format!(
-                        "            {} = {}?;\n",
-                        field_name,
-                        primitive_readers::generate_read_call(ctx, field, all_fields)
-                    ));
-                    // Drop field span
-                    out.push_str("            #[cfg(feature = \"tracing\")]\n");
-                    out.push_str(&format!("            drop({});\n", span_var));
-                }
-
-                // Read both-branch fields, with type casting if needed
-                for field in &both {
-                    let field_name = safe_identifier(&field.name, IdentifierType::Field).name;
-                    let span_var = format!("_field_span_{}", field_name.trim_start_matches('_'));
-                    // Add field-level tracing span
-                    out.push_str("            #[cfg(feature = \"tracing\")]\n");
-                    out.push_str(&format!("            let {} = {{\n", span_var));
-                    out.push_str(
-                        "                let pos = reader.stream_position().unwrap_or(0);\n",
-                    );
-                    out.push_str(&format!("                tracing::span!(tracing::Level::TRACE, \"field\", name = \"{}\", position = pos).entered()\n", field.name));
-                    out.push_str("            };\n");
-                    // For fields that exist in both branches, read directly without wrapping in Some
-                    // since the struct field is not Option<T> for these (they're always present)
-                    let read_call = primitive_readers::generate_read_call(ctx, field, all_fields);
-                    out.push_str(&format!("            {} = {}?;\n", field_name, read_call));
-                    // Drop field span
-                    out.push_str("            #[cfg(feature = \"tracing\")]\n");
-                    out.push_str(&format!("            drop({});\n", span_var));
-                }
-
-                out.push_str("        }\n");
-            } else {
-                out.push_str("        }\n");
+                generate_if_branch_reads(ctx, out, IfBranch::False, fields, all_fields);
             }
+            out.push_str("        }\n");
         }
         ConditionKey::Mask {
             field: mask_field,
@@ -389,6 +288,44 @@ pub fn generate_field_group_reads(
             }
             out.push_str("        }\n");
         }
+    }
+}
+
+/// Generate reads for the fields in one branch of an <if test="condition">
+fn generate_if_branch_reads(
+    ctx: &ReaderContext,
+    out: &mut String,
+    branch: IfBranch,
+    fields: &[&Field],
+    all_fields: &[Field],
+) {
+    for merged in fields {
+        let Some(field) = merged.in_branch(branch.clone()) else {
+            continue;
+        };
+        let field_name = safe_identifier(&field.name, IdentifierType::Field).name;
+        let span_var = format!("_field_span_{}", field_name.trim_start_matches('_'));
+        // Add field-level tracing span
+        out.push_str("            #[cfg(feature = \"tracing\")]\n");
+        out.push_str(&format!("            let {} = {{\n", span_var));
+        out.push_str("                let pos = reader.stream_position().unwrap_or(0);\n");
+        out.push_str(&format!("                tracing::span!(tracing::Level::TRACE, \"field\", name = \"{}\", position = pos).entered()\n", field.name));
+        out.push_str("            };\n");
+        let read_call = primitive_readers::generate_read_base_logic(ctx, &field, all_fields);
+        let value = if field.field_type == merged.field_type {
+            format!("{}?", read_call)
+        } else {
+            // The struct has the true branch's larger type
+            format!(
+                "{}::from({}?)",
+                get_rust_type(&merged.field_type),
+                read_call
+            )
+        };
+        out.push_str(&format!("            {} = Some({});\n", field_name, value));
+        // Drop field span
+        out.push_str("            #[cfg(feature = \"tracing\")]\n");
+        out.push_str(&format!("            drop({});\n", span_var));
     }
 }
 

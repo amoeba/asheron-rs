@@ -1,6 +1,15 @@
-use crate::types::{FieldSet, ProtocolType};
-
-use crate::generation::context::ReaderContext;
+use crate::{
+    generation::{
+        context::ReaderContext,
+        helpers::{ConditionKey, group_consecutive_fields_by_condition},
+        write_generation::{
+            expression_writers::convert_condition_expression, generate_conditional_write_call,
+            generate_write_call,
+        },
+    },
+    type_utils::get_rust_type,
+    types::{Field, FieldSet, IfBranch, ProtocolType},
+};
 
 /// Generate a writer for a simple struct (no variants)
 pub fn generate_struct_writer_impl(
@@ -21,34 +30,22 @@ pub fn generate_struct_writer_impl(
     out.push_str(&format!("        let _span = tracing::span!(tracing::Level::DEBUG, \"write\", r#type = \"{}\").entered();\n\n", type_name));
 
     // Generate writes for each field
-    for field in &field_set.common_fields {
-        // Skip alignment marker fields in struct definition, but process them for alignment
-        if !field.name.starts_with("__alignment_marker_") {
-            let write_call =
-                crate::generation::write_generation::primitive_writers::generate_write_call(
-                    ctx,
-                    field,
-                    &field_set.common_fields,
-                );
-
+    for group in group_consecutive_fields_by_condition(&field_set.common_fields) {
+        if let ConditionKey::IfTest(condition) = &group.condition
+            && group
+                .fields
+                .iter()
+                .any(|field| field.in_branch(IfBranch::False).is_some())
+        {
+            generate_if_else_writes(ctx, &mut out, condition, &group.fields, field_set);
+            continue;
+        }
+        for field in group.fields {
             // The write_call might include its own conditional blocks for optional fields
-            // Check if it's already a multi-line block (contains '\n')
-            if write_call.contains('\n') {
-                // Multi-line conditional write - use as-is
-                out.push_str(&format!("        {}\n", write_call));
-            } else {
-                // Single-line write - use as-is
-                out.push_str(&format!("        {};\n", write_call));
-            }
-        } else {
-            // Generate alignment write
-            let write_call =
-                crate::generation::write_generation::primitive_writers::generate_write_call(
-                    ctx,
-                    field,
-                    &field_set.common_fields,
-                );
-            out.push_str(&format!("        {};\n", write_call));
+            let write_call = generate_write_call(ctx, field, &field_set.common_fields);
+            // Multi-line conditional writes don't need a semicolon
+            let end = if write_call.contains('\n') { "" } else { ";" };
+            out.push_str(&format!("        {}{}\n", write_call, end));
         }
     }
 
@@ -57,4 +54,36 @@ pub fn generate_struct_writer_impl(
     out.push_str("}\n\n");
 
     out
+}
+
+/// Generate writes for an <if test="condition"> with both <true> and <false> branches
+fn generate_if_else_writes(
+    ctx: &ReaderContext,
+    out: &mut String,
+    condition: &str,
+    fields: &[&Field],
+    field_set: &FieldSet,
+) {
+    let all_fields = &field_set.common_fields;
+    let condition = convert_condition_expression(condition, all_fields);
+    out.push_str(&format!("        if {} {{\n", condition));
+    for branch in [IfBranch::True, IfBranch::False] {
+        if branch == IfBranch::False {
+            out.push_str("        } else {\n");
+        }
+        for merged in fields {
+            let Some(field) = merged.in_branch(branch.clone()) else {
+                continue;
+            };
+            let mut write_call = generate_conditional_write_call(ctx, &field, all_fields);
+            if field.field_type != merged.field_type {
+                // The struct has the true branch's larger type
+                let rust_type = get_rust_type(&field.field_type);
+                write_call =
+                    write_call.replace("*value", &format!("{}::try_from(*value)?", rust_type));
+            }
+            out.push_str(&format!("            {}\n", write_call));
+        }
+    }
+    out.push_str("        }\n");
 }
