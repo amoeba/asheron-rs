@@ -19,8 +19,8 @@ use tracing::{span, Level};
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename = "Fellowship_Quit")]
 pub struct FellowshipQuit {
-    #[serde(rename = "Disband")]
-    pub disband: bool,
+    #[serde(rename = "ObjectId")]
+    pub object_id: ObjectId,
 }
 
 impl crate::readers::ACDataType for FellowshipQuit {
@@ -29,16 +29,16 @@ impl crate::readers::ACDataType for FellowshipQuit {
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "FellowshipQuit").entered();
 
         #[cfg(feature = "tracing")]
-        let _field_span_disband = {
+        let _field_span_object_id = {
             let pos = reader.stream_position().unwrap_or(0);
-            tracing::span!(tracing::Level::TRACE, "field", name = "Disband", position = pos).entered()
+            tracing::span!(tracing::Level::TRACE, "field", name = "ObjectId", position = pos).entered()
         };
-        let disband = read_bool(reader)?;
+        let object_id = ObjectId::read(reader)?;
         #[cfg(feature = "tracing")]
-        drop(_field_span_disband);
+        drop(_field_span_object_id);
 
         Ok(Self {
-            disband,
+            object_id,
         })
     }
 }
@@ -48,7 +48,7 @@ impl crate::writers::ACWritable for FellowshipQuit {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "FellowshipQuit").entered();
 
-        write_bool(writer, self.disband)?;
+        self.object_id.write(writer)?;
         Ok(())
     }
 }

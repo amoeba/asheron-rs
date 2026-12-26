@@ -33,61 +33,41 @@ pub fn get_allow_unused_directive(type_name: &str, variable_name: &str) -> &'sta
 /// Merge fields from <if test="..."> <true> and <false> branches
 ///
 /// This preserves branch information for code generation. The generated code will emit
-/// if-else blocks that read different fields in each branch, rather than making all
-/// fields optional.
+/// if-else blocks that read and write different fields in each branch.
 ///
-/// Logic:
-/// - Fields only in one branch: keep with IfBranch set (True or False)
-/// - Fields in both branches with same type: mark as IfBranch::Both, make optional
-/// - Fields in both branches with different types: use larger type, mark as IfBranch::Both,
-///   make optional, and store the false branch type for casting during code generation
-pub fn merge_if_fields(mut true_fields: Vec<Field>, mut false_fields: Vec<Field>) -> Vec<Field> {
-    use std::collections::HashMap;
+/// Fields stay in the order they're defined, since that's their order on the wire. A
+/// field in both branches is merged into one, which has the larger type if they
+/// differ, and the false branch's type is kept for reading and writing it.
+pub fn merge_if_fields(true_fields: Vec<Field>, false_fields: Vec<Field>) -> Vec<Field> {
+    let mut result = true_fields;
+    // Where the next field that's only in the false branch goes
+    let mut next = 0;
 
-    let mut true_map: HashMap<String, Field> =
-        true_fields.drain(..).map(|f| (f.name.clone(), f)).collect();
-    let mut false_map: HashMap<String, Field> = false_fields
-        .drain(..)
-        .map(|f| (f.name.clone(), f))
-        .collect();
-
-    let mut result = Vec::new();
-
-    // Process all unique field names
-    let all_names: std::collections::HashSet<_> =
-        true_map.keys().chain(false_map.keys()).cloned().collect();
-
-    for name in all_names {
-        match (true_map.remove(&name), false_map.remove(&name)) {
-            (Some(mut true_field), Some(false_field)) => {
-                // Field exists in both branches
-                if true_field.field_type != false_field.field_type {
-                    // Different types - use the larger one and store the false branch type
-                    let larger_type =
-                        get_larger_type(&true_field.field_type, &false_field.field_type);
-                    true_field.if_false_branch_type = Some(false_field.field_type.clone());
-                    true_field.field_type = larger_type;
-                }
-                // Mark as existing in both branches - but don't make optional since it exists in both
-                // The conditional reading will handle which value to use, but the field itself is not optional
-                true_field.if_branch = Some(IfBranch::Both);
-                // Don't set is_optional = true for IfBranch::Both fields, since they are always present
-                result.push(true_field);
+    for false_field in false_fields {
+        if let Some(index) = result.iter().position(|f| f.name == false_field.name) {
+            assert!(
+                index >= next,
+                "{} is in a different order in <true> and <false>",
+                false_field.name
+            );
+            let field = &mut result[index];
+            if field.field_type != false_field.field_type {
+                let larger_type = get_larger_type(&field.field_type, &false_field.field_type);
+                assert_eq!(
+                    larger_type, field.field_type,
+                    "{} has a larger type in <false> than in <true>, which isn't supported",
+                    field.name
+                );
+                field.if_false_branch_type = Some(false_field.field_type);
             }
-            (Some(field), None) => {
-                // Field only in true branch - keep IfBranch::True
-                result.push(field);
-            }
-            (None, Some(field)) => {
-                // Field only in false branch - keep IfBranch::False
-                result.push(field);
-            }
-            (None, None) => unreachable!(),
+            field.if_branch = Some(IfBranch::Both);
+            next = index + 1;
+        } else {
+            result.insert(next, false_field);
+            next += 1;
         }
     }
 
-    // Sort by name for consistent output
-    result.sort_by(|a, b| a.name.cmp(&b.name));
     result
 }
 

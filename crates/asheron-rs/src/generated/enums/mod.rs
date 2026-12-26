@@ -2950,6 +2950,7 @@ pub enum SkillId {
     LightWeapons = 0x2D,
     FinesseWeapons = 0x2E,
     MissleWeapons = 0x2F,
+    Shield = 0x30,
     DualWield = 0x31,
     Recklessness = 0x32,
     SneakAttack = 0x33,
@@ -3022,6 +3023,7 @@ impl std::fmt::Display for SkillId {
             SkillId::LightWeapons => "LightWeapons",
             SkillId::FinesseWeapons => "FinesseWeapons",
             SkillId::MissleWeapons => "MissleWeapons",
+            SkillId::Shield => "Shield",
             SkillId::DualWield => "DualWield",
             SkillId::Recklessness => "Recklessness",
             SkillId::SneakAttack => "SneakAttack",
@@ -6769,8 +6771,10 @@ impl std::fmt::Display for LogTextType {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TryFromPrimitive)]
 pub enum EndTradeReason {
     Normal = 0x0,
+    Unknown1 = 0x1,
     EnteredCombat = 0x2,
     Cancelled = 0x51,
+    TradeClosed = 0x451,
 }
 
 impl crate::readers::ACDataType for EndTradeReason {
@@ -6791,8 +6795,10 @@ impl std::fmt::Display for EndTradeReason {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let s = match self {
             EndTradeReason::Normal => "Normal",
+            EndTradeReason::Unknown1 => "Unknown1",
             EndTradeReason::EnteredCombat => "EnteredCombat",
             EndTradeReason::Cancelled => "Cancelled",
+            EndTradeReason::TradeClosed => "TradeClosed",
         };
         write!(f, "{}", s)
     }

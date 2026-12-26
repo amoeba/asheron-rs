@@ -74,6 +74,24 @@ pub struct Field {
     pub(crate) param: Option<String>,
 }
 
+impl Field {
+    /// This field as it is in one branch of an if/true/false block, or `None` if it
+    /// isn't in that branch
+    pub(crate) fn in_branch(&self, branch: IfBranch) -> Option<Field> {
+        let in_both = !matches!(self.if_branch, Some(IfBranch::True | IfBranch::False));
+        if !in_both && self.if_branch.as_ref() != Some(&branch) {
+            return None;
+        }
+        let mut field = self.clone();
+        if branch == IfBranch::False
+            && let Some(false_type) = &self.if_false_branch_type
+        {
+            field.field_type = false_type.clone();
+        }
+        Some(field)
+    }
+}
+
 /// Tracks which branch of an if/true/false block a field belongs to
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum IfBranch {
