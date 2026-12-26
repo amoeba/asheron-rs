@@ -24,7 +24,7 @@ pub struct TradeRegisterTrade {
     #[serde(rename = "PartnerId")]
     pub partner_id: ObjectId,
     #[serde(rename = "Stamp")]
-    pub stamp: i64,
+    pub stamp: f64,
 }
 
 impl crate::readers::ACDataType for TradeRegisterTrade {
@@ -53,7 +53,7 @@ impl crate::readers::ACDataType for TradeRegisterTrade {
             let pos = reader.stream_position().unwrap_or(0);
             tracing::span!(tracing::Level::TRACE, "field", name = "Stamp", position = pos).entered()
         };
-        let stamp = read_i64(reader)?;
+        let stamp = read_f64(reader)?;
         #[cfg(feature = "tracing")]
         drop(_field_span_stamp);
 
@@ -72,7 +72,7 @@ impl crate::writers::ACWritable for TradeRegisterTrade {
 
         self.initiator_id.write(writer)?;
         self.partner_id.write(writer)?;
-        write_i64(writer, self.stamp)?;
+        write_f64(writer, self.stamp)?;
         Ok(())
     }
 }
