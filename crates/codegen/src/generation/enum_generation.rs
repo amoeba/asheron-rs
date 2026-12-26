@@ -348,27 +348,18 @@ pub fn generate_variant_struct(
 }
 
 /// Generate an enum for a nested switch
+///
+/// Each value has its own variant, even if another has the same fields. The value
+/// isn't stored, so a shared variant would lose it.
 pub fn generate_nested_switch_enum(
     enum_name: &str,
     nested_switch: &crate::types::NestedSwitch,
 ) -> String {
     let mut out = String::new();
 
-    // Group nested case values by field signature
-    let all_case_values: Vec<i64> = nested_switch.variant_fields.keys().copied().collect();
-    let sorted_groups = super::helpers::group_case_values_by_field_signature(
-        &all_case_values,
-        &nested_switch.variant_fields,
-        &None, // Nested switches don't have further nesting
-    );
-
     // First, generate standalone variant structs
-    for (_field_sig, (_primary_value, all_values)) in &sorted_groups {
-        let mut sorted_values = all_values.clone();
-        sorted_values.sort();
-        let first_value = sorted_values[0];
-
-        let variant_name = super::helpers::generate_variant_name(first_value);
+    for (case_value, case_fields) in &nested_switch.variant_fields {
+        let variant_name = super::helpers::generate_variant_name(*case_value);
 
         let struct_name = format!("{}{}", enum_name, variant_name);
 
@@ -376,11 +367,9 @@ pub fn generate_nested_switch_enum(
         out.push_str(&format!("{derives}\n"));
         out.push_str(&format!("pub struct {struct_name} {{\n"));
 
-        if let Some(case_fields) = nested_switch.variant_fields.get(&first_value) {
-            for field in case_fields {
-                out.push_str(&crate::field_gen::generate_field_line(field, false)); // false = is struct field
-                out.push_str(",\n");
-            }
+        for field in case_fields {
+            out.push_str(&crate::field_gen::generate_field_line(field, false)); // false = is struct field
+            out.push_str(",\n");
         }
 
         out.push_str("}\n\n");
@@ -394,23 +383,14 @@ pub fn generate_nested_switch_enum(
     out.push_str("\")]\n");
     out.push_str(&format!("pub enum {enum_name} {{\n"));
 
-    for (_field_sig, (_primary_value, mut all_values)) in sorted_groups {
-        all_values.sort();
+    for case_value in nested_switch.variant_fields.keys() {
+        let variant_name = super::helpers::generate_variant_name(*case_value);
+        let struct_name = format!("{enum_name}{variant_name}");
 
-        let first_value = all_values[0];
-        let first_value_str = format_hex_value(first_value);
-
-        let variant_name = super::helpers::generate_variant_name(first_value);
-
-        let struct_name = format!("{}{}", enum_name, variant_name);
-
-        out.push_str(&format!("    #[serde(rename = \"{first_value_str}\")]\n"));
-
-        for alias_value in &all_values[1..] {
-            let alias_str = format_hex_value(*alias_value);
-            out.push_str(&format!("    #[serde(alias = \"{alias_str}\")]\n"));
-        }
-
+        out.push_str(&format!(
+            "    #[serde(rename = \"{}\")]\n",
+            format_hex_value(*case_value)
+        ));
         out.push_str(&format!("    {variant_name}({struct_name}),\n"));
     }
 

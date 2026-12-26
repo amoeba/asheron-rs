@@ -1,6 +1,6 @@
 //! Tests that the values switched on are written with their own type
 
-use asheron_rs::messages::s2c::MovementSetObjectMovement;
+use asheron_rs::messages::s2c::{CommunicationTurbineChat, MovementSetObjectMovement};
 use asheron_rs::network::packet_parser::FragmentAssembler;
 use asheron_rs::network::pcap;
 use asheron_rs::readers::ACDataType;
@@ -36,4 +36,19 @@ fn captured_movement_is_written_as_it_was_read() {
         }
     }
     assert_eq!(count, 12);
+}
+
+/// Retail replies with 2. The value 1 has the same fields.
+#[test]
+fn chat_reply_is_written_with_the_value_it_was_read_with() {
+    for blob_dispatch_type in [1, 2] {
+        // Message size, reply, dispatch type, target, transport, cookie and
+        // payload size, then context, response, method and result
+        let data = [48, 5, blob_dispatch_type, 1, 0, 0, 0, 0, 16, 7, 2, 2, 0]
+            .map(u32::to_le_bytes)
+            .concat();
+        let (read, written) = round_trip::<CommunicationTurbineChat>(&data);
+        assert_eq!(read, data);
+        assert_eq!(written, read);
+    }
 }
