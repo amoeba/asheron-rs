@@ -1,7 +1,7 @@
 use crate::{
     field_gen::build_derive_string,
     identifiers::{IdentifierType, safe_identifier},
-    type_utils::{get_rust_type, is_string_newtype, should_be_newtype_struct},
+    type_utils::{get_rust_type, is_string_newtype, packed_number, should_be_newtype_struct},
     types::ProtocolType,
 };
 
@@ -93,6 +93,15 @@ pub fn generate_type(protocol_type: &ProtocolType) -> String {
                 ));
             }
         }
+        return out;
+    }
+
+    // These have no fields in protocol.xml, but they are numbers
+    if let Some(number) = packed_number(type_name) {
+        out.push_str("#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]\n");
+        out.push_str("#[derive(serde::Serialize, serde::Deserialize)]\n");
+        out.push_str("#[serde(transparent)]\n");
+        out.push_str(&format!("pub struct {type_name}(pub {number});\n\n"));
         return out;
     }
 

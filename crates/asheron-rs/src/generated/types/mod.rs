@@ -58,11 +58,15 @@ pub type WORD = u16;
 #[allow(non_camel_case_types)]
 pub type DWORD = u32;
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct PackedWORD {}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(transparent)]
+pub struct PackedWORD(pub i16);
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct PackedDWORD {}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(transparent)]
+pub struct PackedDWORD(pub u32);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -2688,8 +2692,7 @@ impl crate::writers::ACWritable for WString {
 
 impl PackedWORD {
     pub fn read(reader: &mut dyn ACReader) -> Result<Self, Box<dyn std::error::Error>> {
-        crate::readers::read_packed_word(reader)?;
-        Ok(Self {})
+        Ok(Self(crate::readers::read_packed_word(reader)?))
     }
 }
 
@@ -2700,8 +2703,8 @@ impl crate::readers::ACDataType for PackedWORD {
 }
 
 impl PackedWORD {
-    pub fn write(&self, _writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
-        Ok(())
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        crate::writers::write_packed_word(writer, self.0)
     }
 }
 
@@ -2713,8 +2716,7 @@ impl crate::writers::ACWritable for PackedWORD {
 
 impl PackedDWORD {
     pub fn read(reader: &mut dyn ACReader) -> Result<Self, Box<dyn std::error::Error>> {
-        crate::readers::read_packed_dword(reader)?;
-        Ok(Self {})
+        Ok(Self(crate::readers::read_packed_dword(reader)?))
     }
 }
 
@@ -2725,8 +2727,8 @@ impl crate::readers::ACDataType for PackedDWORD {
 }
 
 impl PackedDWORD {
-    pub fn write(&self, _writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
-        Ok(())
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        crate::writers::write_packed_dword(writer, self.0)
     }
 }
 
