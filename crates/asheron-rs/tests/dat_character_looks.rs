@@ -434,6 +434,18 @@ fn any_changed_byte_neither_panics_nor_allocates_much() {
 }
 
 #[test]
+fn a_string_length_that_never_ends_is_an_error() {
+    let mut b = Builder::default();
+    b.u32(0x0E00_0002).u32(0x0E00_0002).u8(1); // one starting area
+    for _ in 0..5 {
+        b.u8(0x80);
+    }
+    b.u8(0);
+
+    assert_eq!(read_looks(&b.0).unwrap_err().kind(), ErrorKind::InvalidData);
+}
+
+#[test]
 fn a_repeated_heritage_or_gender_is_an_error() {
     let heritage = chargen(&[(HUMAN, "Aluvian", &[1]), (HUMAN, "Aluvian", &[1])]);
     assert_eq!(
