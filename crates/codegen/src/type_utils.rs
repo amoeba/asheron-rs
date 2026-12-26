@@ -158,28 +158,30 @@ pub fn get_primitive_read_call(rust_type: &str) -> Option<&'static str> {
     }
 }
 
-/// Get the size in bits of a primitive type
-pub fn get_type_size(xml_type: &str) -> usize {
-    match xml_type {
-        "byte" | "sbyte" => 8,
-        "short" | "ushort" => 16,
-        "int" | "uint" | "float" => 32,
-        "long" | "ulong" | "double" => 64,
-        _ => 0, // Unknown or non-numeric type
-    }
+/// The size in bits of an integer type, and whether it's signed
+fn integer_type(xml_type: &str) -> Option<(u32, bool)> {
+    Some(match xml_type {
+        "byte" => (8, false),
+        "sbyte" => (8, true),
+        "ushort" => (16, false),
+        "short" => (16, true),
+        "uint" => (32, false),
+        "int" => (32, true),
+        "ulong" => (64, false),
+        "long" => (64, true),
+        _ => return None,
+    })
 }
 
-/// Returns the larger of two types (for underfull reads in <if> blocks)
-/// If types differ in signedness but same size, prefer the first type
-pub fn get_larger_type(type1: &str, type2: &str) -> String {
-    let size1 = get_type_size(type1);
-    let size2 = get_type_size(type2);
-
-    if size1 >= size2 {
-        type1.to_string()
-    } else {
-        type2.to_string()
-    }
+/// Whether `large` is an integer type with room for every value of `small`, which
+/// is another. Rust has `From` in this direction, and `TryFrom` in the other.
+pub fn is_wider_integer(large: &str, small: &str) -> bool {
+    let (Some((large_size, large_signed)), Some((small_size, small_signed))) =
+        (integer_type(large), integer_type(small))
+    else {
+        return false;
+    };
+    large_size > small_size && (large_signed || !small_signed)
 }
 
 #[cfg(test)]

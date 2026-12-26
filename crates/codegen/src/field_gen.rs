@@ -1,6 +1,6 @@
 use crate::{
     identifiers::{IdentifierType, safe_identifier},
-    type_utils::{convert_xml_type_to_rust, get_larger_type},
+    type_utils::{convert_xml_type_to_rust, is_wider_integer},
     types::{Field, IfBranch},
 };
 
@@ -36,8 +36,8 @@ pub fn get_allow_unused_directive(type_name: &str, variable_name: &str) -> &'sta
 /// if-else blocks that read and write different fields in each branch.
 ///
 /// Fields stay in the order they're defined, since that's their order on the wire. A
-/// field in both branches is merged into one, which has the larger type if they
-/// differ, and the false branch's type is kept for reading and writing it.
+/// field in both branches is merged into one, which has the true branch's type if
+/// they differ, and the false branch's type is kept for reading and writing it.
 pub fn merge_if_fields(true_fields: Vec<Field>, false_fields: Vec<Field>) -> Vec<Field> {
     let mut result = true_fields;
     // Where the next field that's only in the false branch goes
@@ -52,11 +52,12 @@ pub fn merge_if_fields(true_fields: Vec<Field>, false_fields: Vec<Field>) -> Vec
             );
             let field = &mut result[index];
             if field.field_type != false_field.field_type {
-                let larger_type = get_larger_type(&field.field_type, &false_field.field_type);
-                assert_eq!(
-                    larger_type, field.field_type,
-                    "{} has a larger type in <false> than in <true>, which isn't supported",
-                    field.name
+                assert!(
+                    is_wider_integer(&field.field_type, &false_field.field_type),
+                    "{} is {} in <true> and {} in <false>. Different types are only supported if both are integers, and the one in <true> has room for every value of the other",
+                    field.name,
+                    field.field_type,
+                    false_field.field_type
                 );
                 field.if_false_branch_type = Some(false_field.field_type);
             }
