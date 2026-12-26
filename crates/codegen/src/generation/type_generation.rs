@@ -127,38 +127,15 @@ pub struct {type_name}{type_generics} {{}}\n\n"
         // First, generate all standalone variant structs
         let switch_field = field_set.switch_field.as_ref().unwrap();
 
-        // Collect all case values from both variant_fields and nested_switches
-        let mut all_case_values = std::collections::BTreeSet::new();
-        for case_value in variant_fields.keys() {
-            all_case_values.insert(*case_value);
-        }
-        if let Some(ref nested_switches) = field_set.nested_switches {
-            for case_value in nested_switches.keys() {
-                all_case_values.insert(*case_value);
-            }
-        }
-
-        // Group case values by their field sets (to handle multi-value cases)
-        let all_case_values_vec: Vec<i64> = all_case_values.iter().copied().collect();
-        let sorted_groups = super::helpers::group_case_values_by_field_signature(
-            &all_case_values_vec,
-            variant_fields,
-            &field_set.nested_switches,
-        );
+        let case_values = super::helpers::get_case_values(field_set);
 
         // Generate standalone variant structs for each variant
-        for (_field_sig, (_primary_value, all_values)) in &sorted_groups {
-            let mut sorted_values = all_values.clone();
-            sorted_values.sort();
-            let first_value = sorted_values[0];
+        for case_value in &case_values {
             // Get case fields, or use empty vec if this case only has a nested switch
-            let case_fields = variant_fields
-                .get(&first_value)
-                .cloned()
-                .unwrap_or_default();
+            let case_fields = variant_fields.get(case_value).cloned().unwrap_or_default();
             out.push_str(&super::enum_generation::generate_variant_struct(
                 type_name,
-                first_value,
+                *case_value,
                 field_set,
                 switch_field,
                 &case_fields,
@@ -181,15 +158,11 @@ pub enum {type_name}{type_generics} {{\n"
             ));
         }
 
-        for (_field_sig, (_primary_value, mut all_values)) in sorted_groups {
-            all_values.sort();
-
-            let first_value = all_values[0];
-
-            let variant_name = super::helpers::generate_variant_name(first_value);
+        for case_value in case_values {
+            let variant_name = super::helpers::generate_variant_name(case_value);
 
             let variant_struct_name =
-                super::enum_generation::generate_variant_struct_name(type_name, first_value);
+                super::enum_generation::generate_variant_struct_name(type_name, case_value);
 
             // For tagged enums, don't use serde rename/alias since it breaks serialization
             // The variant name itself is sufficient for the tag
