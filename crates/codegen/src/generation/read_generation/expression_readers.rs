@@ -101,6 +101,16 @@ where
 /// Convert a condition expression from XML format to Rust code
 /// Examples: "RecordCount > 0" -> "record_count > 0"
 pub fn convert_condition_expression(expr: &str, all_fields: &[Field]) -> String {
+    convert_expression(expr, all_fields, |_token, safe_name| safe_name.to_string())
+}
+
+/// Convert an expression from XML format to Rust code, using `format_token` for each
+/// name in it. It's given the name as written, and the Rust name.
+pub fn convert_expression(
+    expr: &str,
+    all_fields: &[Field],
+    format_token: impl Fn(&str, &str) -> String,
+) -> String {
     parse_expression(
         expr,
         all_fields,
@@ -116,8 +126,7 @@ pub fn convert_condition_expression(expr: &str, all_fields: &[Field]) -> String 
                 || ch == '('
                 || ch == ')'
         },
-        // Token formatting: just use the safe name as-is
-        |_token, safe_name| safe_name.to_string(),
+        format_token,
         // Separator formatting: preserve non-whitespace, normalize whitespace
         |ch, result| {
             if !ch.is_whitespace() {

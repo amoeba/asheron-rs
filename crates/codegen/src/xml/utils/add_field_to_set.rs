@@ -23,6 +23,25 @@ pub fn route_field(field: Field, current_field_set: &mut Option<FieldSet>, ctx: 
     add_field_to_set(field, current_field_set, ctx);
 }
 
+/// Add a case to the current switch, before any fields, so it's kept if it has none
+pub fn add_case(
+    case_values: &[i64],
+    current_field_set: &mut Option<FieldSet>,
+    ctx: &mut FieldContext,
+) {
+    let field_set = if ctx.switch_nesting_level > 1 {
+        ctx.nested_field_set.as_mut()
+    } else {
+        current_field_set.as_mut()
+    };
+    if let Some(variant_fields) = field_set.and_then(|set| set.variant_fields.as_mut()) {
+        for value in case_values {
+            variant_fields.entry(*value).or_default();
+        }
+        debug!("Added cases {case_values:?}");
+    }
+}
+
 /// Add a field to a field set (internal routing for switch/common fields)
 fn add_field_to_set(
     field: Field,

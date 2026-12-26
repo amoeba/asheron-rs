@@ -16,7 +16,7 @@ use crate::{
             process_table_tag::process_table_tag, process_type_tag::process_type_tag,
             process_vector_tag::process_vector_tag,
         },
-        utils::{create_field_from_tag::create_field_from_tag, route_field},
+        utils::{add_case, create_field_from_tag::create_field_from_tag, route_field},
     },
 };
 
@@ -179,6 +179,9 @@ pub fn parse_xml_content(xml: &str, source: GenerateSource) -> ParseResult {
                     }
                 } else if tag_name == "case" {
                     field_ctx.current_case_values = process_case_tag(&e);
+                    if let Some(case_values) = field_ctx.current_case_values.clone() {
+                        add_case(&case_values, &mut current_field_set, &mut field_ctx);
+                    }
                     // If this is an outer-level case that might have a nested switch, track the case value
                     // Only set current_outer_case_value when we're at the outer switch level (level 1)
                     if field_ctx.switch_nesting_level == 1
@@ -261,6 +264,10 @@ pub fn parse_xml_content(xml: &str, source: GenerateSource) -> ParseResult {
                     );
                 } else if tag_name == "field" {
                     process_field_tag(&e, &mut current_field_set, &mut field_ctx);
+                } else if tag_name == "case" {
+                    if let Some(case_values) = process_case_tag(&e) {
+                        add_case(&case_values, &mut current_field_set, &mut field_ctx);
+                    }
                 } else if tag_name == "subfield" {
                     // Process subfield and add to current field (for Event::Empty tags)
                     if let Some(subfield) = process_subfield_tag(&e)
@@ -456,5 +463,55 @@ pub fn parse_xml_content(xml: &str, source: GenerateSource) -> ParseResult {
         c2s_types,
         s2c_types,
         packet_types,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{generation::read_generation::generate_subfield_value, types::FieldSet};
+
+    /// Parse the fields of a type with this XML in it
+    fn parse_fields(xml: &str) -> FieldSet {
+        let xml = format!(r#"<types><type name="Test">{xml}</type></types>"#);
+        let mut result = parse_xml_content(&xml, GenerateSource::Protocol);
+        result.common_types.remove(0).fields.unwrap()
+    }
+
+    #[test]
+    fn cases_without_fields_are_kept() {
+        for case in [
+            r#"<case value="0" />"#,
+            r#"<case value="0"></case>"#,
+            r#"<case value="0"><!-- Nothing --></case>"#,
+        ] {
+            let fields = parse_fields(&format!(
+                r#"<field type="int" name="Kind" />
+                <switch name="Kind">
+                    {case}
+                    <case value="1"><field type="uint" name="Id" /></case>
+                </switch>"#
+            ));
+            let lengths: Vec<_> = fields
+                .variant_fields
+                .unwrap()
+                .iter()
+                .map(|(value, fields)| (*value, fields.len()))
+                .collect();
+            assert_eq!(lengths, [(0, 0), (1, 1)], "{case}");
+        }
+    }
+
+    /// Only the field is converted, not the same letters in a number
+    #[test]
+    fn signed_subfields_convert_their_field_first() {
+        let fields = parse_fields(
+            r#"<field type="uint" name="Dead">
+                <subfield type="int" name="High" value="(Dead &amp; 0xdead) &gt;&gt; 8" />
+            </field>"#,
+        );
+        let value =
+            generate_subfield_value(&fields.common_fields[0].subfields[0], &fields.common_fields);
+        assert_eq!(value, "((dead as i32) & 0xdead) >> 8");
     }
 }

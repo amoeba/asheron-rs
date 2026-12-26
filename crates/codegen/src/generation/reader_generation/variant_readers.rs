@@ -3,7 +3,6 @@ use std::collections::BTreeMap;
 use crate::{
     field_gen::get_allow_unused_directive,
     identifiers::{IdentifierType, safe_identifier},
-    type_utils::get_rust_type,
     types::{Field, FieldSet, NestedSwitch},
 };
 
@@ -107,15 +106,11 @@ fn generate_enum_reader_impl(
         for subfield in &field.subfields {
             let subfield_name = safe_identifier(&subfield.name, IdentifierType::Field).name;
             let allow_directive = get_allow_unused_directive(type_name, &subfield_name);
-            let subfield_expr = helpers::convert_condition_expression(
-                &subfield.value_expression,
-                &field_set.common_fields,
-            );
-            let subfield_rust_type = get_rust_type(&subfield.field_type);
+            let subfield_value =
+                helpers::generate_subfield_value(subfield, &field_set.common_fields);
             out.push_str(allow_directive);
             out.push_str(&format!(
-                "        let {} = ({}) as {};\n",
-                subfield_name, subfield_expr, subfield_rust_type
+                "        let {subfield_name} = {subfield_value};\n"
             ));
         }
     }
@@ -309,7 +304,12 @@ fn generate_variant_struct_reader_impl(
     };
 
     // Build function signature with common fields as parameters
-    let mut params = vec!["reader: &mut dyn ACReader".to_string()];
+    let reader_name = if case_fields.is_empty() && !has_nested_switch {
+        "_reader" // There's nothing left to read
+    } else {
+        "reader"
+    };
+    let mut params = vec![format!("{reader_name}: &mut dyn ACReader")];
     let switch_field = field_set.switch_field.as_ref().unwrap();
     for field in &field_set.common_fields {
         // Skip the outer switch field
