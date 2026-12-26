@@ -1333,6 +1333,7 @@ pub enum GameEventMessage {
     FellowshipQuit(gameevents::FellowshipQuit),
     FellowshipDismiss(gameevents::FellowshipDismiss),
     WritingBookOpen(gameevents::WritingBookOpen),
+    WritingBookModifyPageResponse(gameevents::WritingBookModifyPageResponse),
     WritingBookAddPageResponse(gameevents::WritingBookAddPageResponse),
     WritingBookDeletePageResponse(gameevents::WritingBookDeletePageResponse),
     WritingBookPageDataResponse(gameevents::WritingBookPageDataResponse),
@@ -1442,6 +1443,7 @@ impl GameEventMessage {
             crate::enums::GameEvent::FellowshipQuit => Ok(GameEventMessage::FellowshipQuit(gameevents::FellowshipQuit::read(reader)?)),
             crate::enums::GameEvent::FellowshipDismiss => Ok(GameEventMessage::FellowshipDismiss(gameevents::FellowshipDismiss::read(reader)?)),
             crate::enums::GameEvent::WritingBookOpen => Ok(GameEventMessage::WritingBookOpen(gameevents::WritingBookOpen::read(reader)?)),
+            crate::enums::GameEvent::WritingBookModifyPageResponse => Ok(GameEventMessage::WritingBookModifyPageResponse(gameevents::WritingBookModifyPageResponse::read(reader)?)),
             crate::enums::GameEvent::WritingBookAddPageResponse => Ok(GameEventMessage::WritingBookAddPageResponse(gameevents::WritingBookAddPageResponse::read(reader)?)),
             crate::enums::GameEvent::WritingBookDeletePageResponse => Ok(GameEventMessage::WritingBookDeletePageResponse(gameevents::WritingBookDeletePageResponse::read(reader)?)),
             crate::enums::GameEvent::WritingBookPageDataResponse => Ok(GameEventMessage::WritingBookPageDataResponse(gameevents::WritingBookPageDataResponse::read(reader)?)),
@@ -1547,6 +1549,7 @@ impl GameEventMessage {
             GameEventMessage::FellowshipQuit(_) => Some(MessageQueue::UIQueue),
             GameEventMessage::FellowshipDismiss(_) => Some(MessageQueue::UIQueue),
             GameEventMessage::WritingBookOpen(_) => Some(MessageQueue::UIQueue),
+            GameEventMessage::WritingBookModifyPageResponse(_) => Some(MessageQueue::UIQueue),
             GameEventMessage::WritingBookAddPageResponse(_) => Some(MessageQueue::UIQueue),
             GameEventMessage::WritingBookDeletePageResponse(_) => Some(MessageQueue::UIQueue),
             GameEventMessage::WritingBookPageDataResponse(_) => Some(MessageQueue::UIQueue),
@@ -1711,6 +1714,11 @@ impl ACWritable for GameEventMessage {
             }
             GameEventMessage::WritingBookOpen(msg) => {
                 write_u32(writer, crate::enums::GameEvent::WritingBookOpen as u32)?;
+                write_item(writer, msg)?;
+                Ok(())
+            }
+            GameEventMessage::WritingBookModifyPageResponse(msg) => {
+                write_u32(writer, crate::enums::GameEvent::WritingBookModifyPageResponse as u32)?;
                 write_item(writer, msg)?;
                 Ok(())
             }

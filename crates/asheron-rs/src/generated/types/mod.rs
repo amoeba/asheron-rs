@@ -1568,7 +1568,7 @@ pub struct PublicWeenieDesc {
     #[serde(rename = "Effects", skip_serializing_if = "Option::is_none")]
     pub effects: Option<IconHighlight>,
     #[serde(rename = "CombatUse", skip_serializing_if = "Option::is_none")]
-    pub combat_use: Option<WieldType>,
+    pub combat_use: Option<CombatUse>,
     #[serde(rename = "Structure", skip_serializing_if = "Option::is_none")]
     pub structure: Option<u16>,
     #[serde(rename = "MaxStructure", skip_serializing_if = "Option::is_none")]
@@ -1670,7 +1670,7 @@ pub struct OldPublicWeenieDesc {
     #[serde(rename = "AmmunitionType", skip_serializing_if = "Option::is_none")]
     pub ammunition_type: Option<AmmoType>,
     #[serde(rename = "CombatUse", skip_serializing_if = "Option::is_none")]
-    pub combat_use: Option<WieldType>,
+    pub combat_use: Option<CombatUse>,
     #[serde(rename = "Structure", skip_serializing_if = "Option::is_none")]
     pub structure: Option<u16>,
     #[serde(rename = "MaxStructure", skip_serializing_if = "Option::is_none")]
@@ -9446,7 +9446,7 @@ impl crate::readers::ACDataType for PublicWeenieDesc {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "CombatUse", position = pos).entered()
             };
-            combat_use = Some(WieldType::try_from(read_u8(reader)?)?);
+            combat_use = Some(CombatUse::try_from(read_u8(reader)?)?);
             #[cfg(feature = "tracing")]
             drop(_field_span_combat_use);
         }
@@ -10177,7 +10177,7 @@ impl crate::readers::ACDataType for OldPublicWeenieDesc {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "CombatUse", position = pos).entered()
             };
-            combat_use = Some(WieldType::try_from(read_u8(reader)?)?);
+            combat_use = Some(CombatUse::try_from(read_u8(reader)?)?);
             #[cfg(feature = "tracing")]
             drop(_field_span_combat_use);
         }

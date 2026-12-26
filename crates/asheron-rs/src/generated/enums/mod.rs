@@ -616,6 +616,8 @@ pub enum GameEvent {
     FellowshipDismiss = 0xA4,
     #[serde(rename = "Writing_BookOpen")]
     WritingBookOpen = 0xB4,
+    #[serde(rename = "Writing_BookModifyPageResponse")]
+    WritingBookModifyPageResponse = 0xB5,
     #[serde(rename = "Writing_BookAddPageResponse")]
     WritingBookAddPageResponse = 0xB6,
     #[serde(rename = "Writing_BookDeletePageResponse")]
@@ -820,6 +822,7 @@ impl std::fmt::Display for GameEvent {
             GameEvent::FellowshipQuit => "Fellowship_Quit",
             GameEvent::FellowshipDismiss => "Fellowship_Dismiss",
             GameEvent::WritingBookOpen => "Writing_BookOpen",
+            GameEvent::WritingBookModifyPageResponse => "Writing_BookModifyPageResponse",
             GameEvent::WritingBookAddPageResponse => "Writing_BookAddPageResponse",
             GameEvent::WritingBookDeletePageResponse => "Writing_BookDeletePageResponse",
             GameEvent::WritingBookPageDataResponse => "Writing_BookPageDataResponse",
