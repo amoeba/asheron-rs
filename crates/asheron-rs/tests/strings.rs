@@ -133,3 +133,21 @@ fn turbine_chat_is_written_with_wstrings() {
     expected.extend([12, 0x5000_0001, 0, 2].map(u32::to_le_bytes).concat());
     assert_eq!(write(&message), expected);
 }
+
+/// The packed length has 15 bits
+#[test]
+fn text_too_long_for_its_length_is_an_error() {
+    let longest = "a".repeat(0x7fff);
+    let too_long = "a".repeat(0x8000);
+    for (longest, too_long) in [
+        (
+            &WString(longest.clone()) as &dyn ACWritable,
+            &WString(too_long.clone()) as &dyn ACWritable,
+        ),
+        (&String32L(longest), &String32L(too_long)),
+    ] {
+        let mut writer = Cursor::new(Vec::new());
+        assert!(longest.write(&mut writer).is_ok());
+        assert!(too_long.write(&mut writer).is_err());
+    }
+}
