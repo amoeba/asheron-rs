@@ -1,4 +1,5 @@
 pub mod chargen;
+pub mod clothing_table;
 pub(crate) mod common;
 pub mod dat_file;
 pub mod obj_desc;
@@ -9,6 +10,10 @@ pub mod texture;
 // Re-export commonly used types
 pub use chargen::{
     CharGen, CharGenLooks, EyeStripCG, FaceStripCG, GearCG, HairStyleCG, HeritageGroupLooks, SexCG,
+};
+pub use clothing_table::{
+    CloObjectEffect, CloSubPalEffect, CloSubPalette, CloSubPaletteRange, CloTextureEffect,
+    ClothingTable,
 };
 pub use dat_file::{DatFile, DatFileRead};
 pub use obj_desc::{AnimationPartChange, ObjDesc, SubPalette, TextureMapChange};
