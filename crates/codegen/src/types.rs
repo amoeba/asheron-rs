@@ -73,7 +73,8 @@ pub struct Field {
     /// For fields with nested switches (switch following this field)
     #[allow(dead_code)]
     pub(crate) nested_field_set: Option<Box<FieldSet>>,
-    /// For DataId fields, the param attribute (e.g., "0x04000000") indicating PackedDWORD encoding
+    /// For DataId and PackedDWORD fields, the param attribute (e.g., "0x04000000"): the known
+    /// type of the ID, which is sent as a PackedDWORD without it
     pub(crate) param: Option<String>,
 }
 

@@ -54,16 +54,9 @@ fn an_item_says_how_it_is_used_in_combat() {
         (ARROWS, "Arrow", CombatUse::Ammo),
         (SHASHQA, "Shashqa", CombatUse::TwoHanded),
     ] {
-        // The server wrote some small numbers of the sword in 4 bytes where 2 do, so
-        // its bytes can't be compared.
-        let mut written = Cursor::new(Vec::new());
-        read(item).write(&mut written).unwrap();
-        written.set_position(0);
-        let written = ItemCreateObject::read(&mut written).unwrap();
-        for description in [read(item).weenie_description, written.weenie_description] {
-            assert_eq!(description.name, name);
-            assert_eq!(description.combat_use.as_ref(), Some(&expected));
-        }
+        let description = read(item).weenie_description;
+        assert_eq!(description.name, name);
+        assert_eq!(description.combat_use, Some(expected));
     }
     assert_eq!(read(PYREALS).weenie_description.combat_use, None);
 }
@@ -85,7 +78,7 @@ fn an_old_description_says_how_the_item_is_used_in_combat() {
 
 #[test]
 fn items_are_written_as_they_were_read() {
-    for item in [PYREALS, MANA_STONE, ARROWS] {
+    for item in [PYREALS, MANA_STONE, ARROWS, SHASHQA] {
         let mut written = Cursor::new(Vec::new());
         read(item).write(&mut written).unwrap();
         assert_eq!(written.into_inner(), bytes(item));
