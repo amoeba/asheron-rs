@@ -6637,23 +6637,24 @@ impl crate::writers::ACWritable for WeaponHighlightMask {
 bitflags::bitflags! {
     /// Additional attack information
     #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-    pub struct AttackConditionsMask: u32 {
+    pub struct AttackConditionsMask: u64 {
         const CRITICAL_PROTECTION_AUGMENTATION = 0x1;
         const RECKLESSNESS = 0x2;
         const SNEAK_ATTACK = 0x4;
+        const OVERPOWER = 0x8;
     }
 }
 
 impl crate::readers::ACDataType for AttackConditionsMask {
     fn read(reader: &mut dyn ACReader) -> Result<Self, Box<dyn std::error::Error>> {
-        let value = crate::readers::read_u32(reader)?;
+        let value = crate::readers::read_u64(reader)?;
         Ok(AttackConditionsMask::from_bits_retain(value))
     }
 }
 
 impl crate::writers::ACWritable for AttackConditionsMask {
     fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
-        crate::writers::write_u32(writer, self.bits())?;
+        crate::writers::write_u64(writer, self.bits())?;
         Ok(())
     }
 }
