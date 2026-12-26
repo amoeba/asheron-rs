@@ -6771,8 +6771,10 @@ impl std::fmt::Display for LogTextType {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TryFromPrimitive)]
 pub enum EndTradeReason {
     Normal = 0x0,
+    Unknown1 = 0x1,
     EnteredCombat = 0x2,
     Cancelled = 0x51,
+    TradeClosed = 0x451,
 }
 
 impl crate::readers::ACDataType for EndTradeReason {
@@ -6793,8 +6795,10 @@ impl std::fmt::Display for EndTradeReason {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let s = match self {
             EndTradeReason::Normal => "Normal",
+            EndTradeReason::Unknown1 => "Unknown1",
             EndTradeReason::EnteredCombat => "EnteredCombat",
             EndTradeReason::Cancelled => "Cancelled",
+            EndTradeReason::TradeClosed => "TradeClosed",
         };
         write!(f, "{}", s)
     }
