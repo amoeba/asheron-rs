@@ -15058,7 +15058,7 @@ impl crate::writers::ACWritable for PublicWeenieDesc {
         write_u32(writer, self.header)?;
         write_string(writer, &self.name)?;
         self.weenie_class_id.write(writer)?;
-        self.icon.write(writer)?;
+        write_packed_dword_of_known_type(writer, self.icon.0)?;
         write_u32(writer, self.type_.bits())?;
         write_u32(writer, self.behavior.bits())?;
         align_dword_write(writer)?;
@@ -15188,11 +15188,11 @@ impl crate::writers::ACWritable for PublicWeenieDesc {
             }
         if (self.header & 0x40000000) != 0
             && let Some(ref value) = self.icon_overlay {
-                value.write(writer)?;
+                write_packed_dword_of_known_type(writer, value.0)?;
             }
         if (self.header2.unwrap_or(0) & 0x00000001) != 0
             && let Some(ref value) = self.icon_underlay {
-                value.write(writer)?;
+                write_packed_dword_of_known_type(writer, value.0)?;
             }
         if (self.header & 0x80000000) != 0
             && let Some(ref value) = self.material {
@@ -17482,7 +17482,7 @@ impl crate::writers::ACWritable for ObjDesc {
         write_u8(writer, self.model_count)?;
         if self.palette_count > 0
             && let Some(ref value) = self.palette {
-                write_packed_dword(writer, value.0)?;
+                write_packed_dword_of_known_type(writer, value.0)?;
             }
         write_vec::<Subpalette>(writer, &self.subpalettes)?;
         write_vec::<TextureMapChange>(writer, &self.tm_changes)?;
@@ -17535,7 +17535,7 @@ impl crate::writers::ACWritable for Subpalette {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "Subpalette").entered();
 
-        write_packed_dword(writer, self.palette.0)?;
+        write_packed_dword_of_known_type(writer, self.palette.0)?;
         write_u8(writer, self.offset)?;
         write_u8(writer, self.num_colors)?;
         Ok(())
@@ -17586,8 +17586,8 @@ impl crate::writers::ACWritable for TextureMapChange {
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "TextureMapChange").entered();
 
         write_u8(writer, self.part_index)?;
-        write_packed_dword(writer, self.old_tex_id.0)?;
-        write_packed_dword(writer, self.new_tex_id.0)?;
+        write_packed_dword_of_known_type(writer, self.old_tex_id.0)?;
+        write_packed_dword_of_known_type(writer, self.new_tex_id.0)?;
         Ok(())
     }
 }
@@ -17627,7 +17627,7 @@ impl crate::writers::ACWritable for AnimPartChange {
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "AnimPartChange").entered();
 
         write_u8(writer, self.part_index)?;
-        write_packed_dword(writer, self.part_id.0)?;
+        write_packed_dword_of_known_type(writer, self.part_id.0)?;
         Ok(())
     }
 }
