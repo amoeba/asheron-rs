@@ -64,6 +64,7 @@ pub fn parse_xml_content(xml: &str, source: GenerateSource) -> ParseResult {
         if_false_fields: Vec::new(),
         current_if_condition: None,
         current_maskmap_field: None,
+        current_maskmap_xor: None,
         current_mask_value: None,
         in_field: false,
         current_field: None,
@@ -209,10 +210,13 @@ pub fn parse_xml_content(xml: &str, source: GenerateSource) -> ParseResult {
                     debug!("Entered <false> block");
                 } else if tag_name == "maskmap" {
                     field_ctx.in_maskmap = true;
-                    // Parse the name attribute (the field to check)
+                    // Parse the name attribute (the field to check) and the xor attribute
                     for attr in e.attributes().flatten() {
                         if attr.key.as_ref() == b"name" {
                             field_ctx.current_maskmap_field =
+                                Some(attr.unescape_value().unwrap().into_owned());
+                        } else if attr.key.as_ref() == b"xor" {
+                            field_ctx.current_maskmap_xor =
                                 Some(attr.unescape_value().unwrap().into_owned());
                         }
                     }
@@ -430,6 +434,7 @@ pub fn parse_xml_content(xml: &str, source: GenerateSource) -> ParseResult {
                 } else if e.name().as_ref() == b"maskmap" {
                     field_ctx.in_maskmap = false;
                     field_ctx.current_maskmap_field = None;
+                    field_ctx.current_maskmap_xor = None;
                     debug!("Exited <maskmap> block");
                 } else if e.name().as_ref() == b"mask" {
                     field_ctx.current_mask_value = None;

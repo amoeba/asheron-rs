@@ -11217,7 +11217,7 @@ impl crate::readers::ACDataType for PositionPack {
         #[cfg(feature = "tracing")]
         drop(_field_span_origin);
         let mut w_quat = None;
-        if (flags.bits() & 0x00000008) != 0 {
+        if ((flags.bits() ^ 0x00000078) & 0x00000008) != 0 {
             #[cfg(feature = "tracing")]
             let _field_span_w_quat = {
                 let pos = reader.stream_position().unwrap_or(0);
@@ -11228,7 +11228,7 @@ impl crate::readers::ACDataType for PositionPack {
             drop(_field_span_w_quat);
         }
         let mut x_quat = None;
-        if (flags.bits() & 0x00000010) != 0 {
+        if ((flags.bits() ^ 0x00000078) & 0x00000010) != 0 {
             #[cfg(feature = "tracing")]
             let _field_span_x_quat = {
                 let pos = reader.stream_position().unwrap_or(0);
@@ -11239,7 +11239,7 @@ impl crate::readers::ACDataType for PositionPack {
             drop(_field_span_x_quat);
         }
         let mut y_quat = None;
-        if (flags.bits() & 0x00000020) != 0 {
+        if ((flags.bits() ^ 0x00000078) & 0x00000020) != 0 {
             #[cfg(feature = "tracing")]
             let _field_span_y_quat = {
                 let pos = reader.stream_position().unwrap_or(0);
@@ -11250,7 +11250,7 @@ impl crate::readers::ACDataType for PositionPack {
             drop(_field_span_y_quat);
         }
         let mut z_quat = None;
-        if (flags.bits() & 0x00000040) != 0 {
+        if ((flags.bits() ^ 0x00000078) & 0x00000040) != 0 {
             #[cfg(feature = "tracing")]
             let _field_span_z_quat = {
                 let pos = reader.stream_position().unwrap_or(0);
@@ -11339,19 +11339,19 @@ impl crate::writers::ACWritable for PositionPack {
 
         write_u32(writer, self.flags.bits())?;
         self.origin.write(writer)?;
-        if (self.flags.bits() & 0x00000008) != 0
+        if ((self.flags.bits() ^ 0x00000078) & 0x00000008) != 0
             && let Some(ref value) = self.w_quat {
                 write_f32(writer, *value)?;
             }
-        if (self.flags.bits() & 0x00000010) != 0
+        if ((self.flags.bits() ^ 0x00000078) & 0x00000010) != 0
             && let Some(ref value) = self.x_quat {
                 write_f32(writer, *value)?;
             }
-        if (self.flags.bits() & 0x00000020) != 0
+        if ((self.flags.bits() ^ 0x00000078) & 0x00000020) != 0
             && let Some(ref value) = self.y_quat {
                 write_f32(writer, *value)?;
             }
-        if (self.flags.bits() & 0x00000040) != 0
+        if ((self.flags.bits() ^ 0x00000078) & 0x00000040) != 0
             && let Some(ref value) = self.z_quat {
                 write_f32(writer, *value)?;
             }

@@ -235,3 +235,11 @@ pub fn group_case_values_by_field_signature(
     sorted_groups.sort_by_key(|a| a.1.0);
     sorted_groups
 }
+
+/// Applies a <maskmap>'s xor attribute to the expression for the field it checks
+pub fn xor_mask_field(xor: Option<&str>, mask_field_expr: String) -> String {
+    match xor {
+        Some(xor) => format!("({mask_field_expr} ^ {xor})"),
+        None => mask_field_expr,
+    }
+}

@@ -5,7 +5,7 @@ use crate::{
 };
 
 use super::expression_readers::convert_condition_expression;
-use crate::generation::context::ReaderContext;
+use crate::generation::{context::ReaderContext, helpers::xor_mask_field};
 
 /// Generate the appropriate read call for a given field
 ///
@@ -73,6 +73,7 @@ pub fn generate_read_call(ctx: &ReaderContext, field: &Field, all_fields: &[Fiel
             // Cast mask field to u32 if it's an enum type
             let mask_field_expr =
                 generate_mask_field_expr(ctx, mask_field, &mask_field_safe, all_fields);
+            let mask_field_expr = xor_mask_field(field.mask_xor.as_deref(), mask_field_expr);
 
             // Generate: if (flags.clone() as u32 & 0x8) != 0 { read().map(Some) } else { Ok(None) }
             format!(

@@ -203,6 +203,7 @@ mod tests {
             optional_condition: None,
             mask_field: None,
             mask_value: None,
+            mask_xor: None,
             if_branch: None,
             if_false_branch_type: None,
             subfields: Vec::new(),
