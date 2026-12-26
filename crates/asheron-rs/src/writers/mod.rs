@@ -197,18 +197,7 @@ pub fn write_object_id(writer: &mut dyn ACWriter, value: u32) -> Result<(), Box<
 /// String encoding: UTF-16LE
 pub fn write_wstring(writer: &mut dyn ACWriter, value: &str) -> Result<(), Box<dyn Error>> {
     let utf16: Vec<u16> = value.encode_utf16().collect();
-    let length = utf16.len();
-
-    // Write variable-length encoding
-    if length < 128 {
-        write_u8(writer, length as u8)?;
-    } else {
-        // High bit set: 2-byte length
-        let first_byte = ((length >> 8) as u8) | 0x80;
-        let second_byte = (length & 0xFF) as u8;
-        write_u8(writer, first_byte)?;
-        write_u8(writer, second_byte)?;
-    }
+    write_packed_word(writer, i16::try_from(utf16.len())?)?;
 
     // Write UTF-16LE bytes
     for code_unit in utf16 {
