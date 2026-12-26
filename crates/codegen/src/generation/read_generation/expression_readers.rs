@@ -135,6 +135,8 @@ pub fn convert_condition_expression(expr: &str, all_fields: &[Field]) -> String 
 ///
 /// Subtraction stops at zero, since the values come from the data being read and
 /// could otherwise overflow.
+/// Only `Field - number` is supported. Any other subtraction
+/// panics rather than generating the wrong length.
 ///
 /// Examples: "Count" -> "count as usize",
 /// "RecordCount - 1" -> "(record_count as usize).saturating_sub(1)"
@@ -152,12 +154,14 @@ pub fn convert_length_expression(expr: &str, all_fields: &[Field]) -> String {
         return format!("{} as usize", safe_name);
     }
 
-    if let Some((left, right)) = expr.rsplit_once(" - ") {
-        return format!(
-            "({}).saturating_sub({})",
-            convert_length_expression(left, all_fields),
-            convert_length_expression(right, all_fields)
-        );
+    if let Some((left, right)) = expr.split_once('-') {
+        let (left, right) = (left.trim(), right.trim());
+        let field = all_fields.iter().find(|f| f.name == left);
+        let (Some(field), true) = (field, is_numeric_literal(right)) else {
+            panic!("Unsupported length expression: {expr} (subtraction must be `Field - number`)");
+        };
+        let safe_name = safe_identifier(&field.name, IdentifierType::Field).name;
+        return format!("({safe_name} as usize).saturating_sub({right})");
     }
 
     parse_expression(
@@ -184,4 +188,45 @@ pub fn convert_length_expression(expr: &str, all_fields: &[Field]) -> String {
             }
         },
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn convert(expr: &str) -> String {
+        let fields = ["RecordCount", "Extra"].map(|name| Field {
+            name: name.to_string(),
+            field_type: "u32".to_string(),
+            is_optional: false,
+            length_expression: None,
+            optional_condition: None,
+            mask_field: None,
+            mask_value: None,
+            if_branch: None,
+            if_false_branch_type: None,
+            subfields: Vec::new(),
+            nested_field_set: None,
+            param: None,
+        });
+        convert_length_expression(expr, &fields)
+    }
+
+    #[test]
+    fn converts_a_field() {
+        assert_eq!(convert("RecordCount"), "record_count as usize");
+    }
+
+    #[test]
+    fn subtraction_stops_at_zero() {
+        for expr in ["RecordCount - 1", "RecordCount-1"] {
+            assert_eq!(convert(expr), "(record_count as usize).saturating_sub(1)");
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "Unsupported length expression: RecordCount - 1 + Extra")]
+    fn rejects_other_subtractions() {
+        convert("RecordCount - 1 + Extra");
+    }
 }
