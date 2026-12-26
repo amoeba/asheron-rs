@@ -140,11 +140,24 @@ pub struct CommunicationTurbineChatType5BlobDispatchTypeVariantType1 {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct CommunicationTurbineChatType5BlobDispatchTypeVariantType2 {
+    #[serde(rename = "ContextId")]
+    pub context_id: u32,
+    #[serde(rename = "ResponseId")]
+    pub response_id: u32,
+    #[serde(rename = "MethodId")]
+    pub method_id: u32,
+    #[serde(rename = "HResult")]
+    pub h_result: i32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "BlobDispatchType")]
 pub enum CommunicationTurbineChatType5BlobDispatchTypeVariant {
     #[serde(rename = "0x01")]
-    #[serde(alias = "0x02")]
     Type1(CommunicationTurbineChatType5BlobDispatchTypeVariantType1),
+    #[serde(rename = "0x02")]
+    Type2(CommunicationTurbineChatType5BlobDispatchTypeVariantType2),
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -158,11 +171,11 @@ pub enum CommunicationTurbineChat {
 
 impl CommunicationTurbineChatType1 {
     #[allow(clippy::too_many_arguments)]
-    pub fn read(reader: &mut dyn ACReader, mmessage_size: uint, target_type: int, target_id: int, transport_type: int, transport_id: int, cookie: int, payload_size: uint) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn read(reader: &mut dyn ACReader, mmessage_size: uint, blob_dispatch_type: uint, target_type: int, target_id: int, transport_type: int, transport_id: int, cookie: int, payload_size: uint) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "CommunicationTurbineChatType1").entered();
 
-        let blob_dispatch_type = CommunicationTurbineChatType1BlobDispatchTypeVariant::read(reader)?;
+        let blob_dispatch_type = CommunicationTurbineChatType1BlobDispatchTypeVariant::read(reader, blob_dispatch_type)?;
 
         Ok(Self {
             mmessage_size,
@@ -178,11 +191,9 @@ impl CommunicationTurbineChatType1 {
 }
 
 impl CommunicationTurbineChatType1BlobDispatchTypeVariant {
-    pub fn read(reader: &mut dyn ACReader) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn read(reader: &mut dyn ACReader, blob_dispatch_type: uint) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "CommunicationTurbineChatType1BlobDispatchTypeVariant").entered();
-
-        let blob_dispatch_type = read_u8(reader)?;
 
         match blob_dispatch_type {
             0x01 => {
@@ -203,7 +214,7 @@ impl CommunicationTurbineChatType1BlobDispatchTypeVariant {
                     chat_type,
                 }))
             },
-            _ => Err("Unknown nested switch value".into()),
+            _ => Err(format!("Unknown {} value: {:?}", "blob_dispatch_type", blob_dispatch_type).into()),
         }
     }
 }
@@ -211,11 +222,11 @@ impl CommunicationTurbineChatType1BlobDispatchTypeVariant {
 
 impl CommunicationTurbineChatType3 {
     #[allow(clippy::too_many_arguments)]
-    pub fn read(reader: &mut dyn ACReader, mmessage_size: uint, target_type: int, target_id: int, transport_type: int, transport_id: int, cookie: int, payload_size: uint) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn read(reader: &mut dyn ACReader, mmessage_size: uint, blob_dispatch_type: uint, target_type: int, target_id: int, transport_type: int, transport_id: int, cookie: int, payload_size: uint) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "CommunicationTurbineChatType3").entered();
 
-        let blob_dispatch_type = CommunicationTurbineChatType3BlobDispatchTypeVariant::read(reader)?;
+        let blob_dispatch_type = CommunicationTurbineChatType3BlobDispatchTypeVariant::read(reader, blob_dispatch_type)?;
 
         Ok(Self {
             mmessage_size,
@@ -231,11 +242,9 @@ impl CommunicationTurbineChatType3 {
 }
 
 impl CommunicationTurbineChatType3BlobDispatchTypeVariant {
-    pub fn read(reader: &mut dyn ACReader) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn read(reader: &mut dyn ACReader, blob_dispatch_type: uint) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "CommunicationTurbineChatType3BlobDispatchTypeVariant").entered();
-
-        let blob_dispatch_type = read_u8(reader)?;
 
         match blob_dispatch_type {
             0x02 => {
@@ -260,7 +269,7 @@ impl CommunicationTurbineChatType3BlobDispatchTypeVariant {
                     chat_type,
                 }))
             },
-            _ => Err("Unknown nested switch value".into()),
+            _ => Err(format!("Unknown {} value: {:?}", "blob_dispatch_type", blob_dispatch_type).into()),
         }
     }
 }
@@ -268,11 +277,11 @@ impl CommunicationTurbineChatType3BlobDispatchTypeVariant {
 
 impl CommunicationTurbineChatType5 {
     #[allow(clippy::too_many_arguments)]
-    pub fn read(reader: &mut dyn ACReader, mmessage_size: uint, target_type: int, target_id: int, transport_type: int, transport_id: int, cookie: int, payload_size: uint) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn read(reader: &mut dyn ACReader, mmessage_size: uint, blob_dispatch_type: uint, target_type: int, target_id: int, transport_type: int, transport_id: int, cookie: int, payload_size: uint) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "CommunicationTurbineChatType5").entered();
 
-        let blob_dispatch_type = CommunicationTurbineChatType5BlobDispatchTypeVariant::read(reader)?;
+        let blob_dispatch_type = CommunicationTurbineChatType5BlobDispatchTypeVariant::read(reader, blob_dispatch_type)?;
 
         Ok(Self {
             mmessage_size,
@@ -288,14 +297,12 @@ impl CommunicationTurbineChatType5 {
 }
 
 impl CommunicationTurbineChatType5BlobDispatchTypeVariant {
-    pub fn read(reader: &mut dyn ACReader) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn read(reader: &mut dyn ACReader, blob_dispatch_type: uint) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "CommunicationTurbineChatType5BlobDispatchTypeVariant").entered();
 
-        let blob_dispatch_type = read_u8(reader)?;
-
         match blob_dispatch_type {
-            0x01 | 0x02 => {
+            0x01 => {
                 let context_id = read_u32(reader)?;
                 let response_id = read_u32(reader)?;
                 let method_id = read_u32(reader)?;
@@ -307,7 +314,19 @@ impl CommunicationTurbineChatType5BlobDispatchTypeVariant {
                     h_result,
                 }))
             },
-            _ => Err("Unknown nested switch value".into()),
+            0x02 => {
+                let context_id = read_u32(reader)?;
+                let response_id = read_u32(reader)?;
+                let method_id = read_u32(reader)?;
+                let h_result = read_i32(reader)?;
+                Ok(Self::Type2(CommunicationTurbineChatType5BlobDispatchTypeVariantType2 {
+                    context_id,
+                    response_id,
+                    method_id,
+                    h_result,
+                }))
+            },
+            _ => Err(format!("Unknown {} value: {:?}", "blob_dispatch_type", blob_dispatch_type).into()),
         }
     }
 }
@@ -320,7 +339,6 @@ impl CommunicationTurbineChat {
 
         let mmessage_size = read_u32(reader)?;
         let type_ = TurbineChatType::try_from(read_u32(reader)?)?;
-        #[allow(unused_variables)]
         let blob_dispatch_type = read_u32(reader)?;
         let target_type = read_i32(reader)?;
         let target_id = read_i32(reader)?;
@@ -331,15 +349,15 @@ impl CommunicationTurbineChat {
 
         match type_ {
             TurbineChatType::ServerToClientMessage => {
-                let variant_struct = CommunicationTurbineChatType1::read(reader, mmessage_size, target_type, target_id, transport_type, transport_id, cookie, payload_size)?;
+                let variant_struct = CommunicationTurbineChatType1::read(reader, mmessage_size, blob_dispatch_type, target_type, target_id, transport_type, transport_id, cookie, payload_size)?;
                 Ok(Self::Type1(variant_struct))
             },
             TurbineChatType::ClientToServerMessage => {
-                let variant_struct = CommunicationTurbineChatType3::read(reader, mmessage_size, target_type, target_id, transport_type, transport_id, cookie, payload_size)?;
+                let variant_struct = CommunicationTurbineChatType3::read(reader, mmessage_size, blob_dispatch_type, target_type, target_id, transport_type, transport_id, cookie, payload_size)?;
                 Ok(Self::Type3(variant_struct))
             },
             TurbineChatType::AckClientToServerMessage => {
-                let variant_struct = CommunicationTurbineChatType5::read(reader, mmessage_size, target_type, target_id, transport_type, transport_id, cookie, payload_size)?;
+                let variant_struct = CommunicationTurbineChatType5::read(reader, mmessage_size, blob_dispatch_type, target_type, target_id, transport_type, transport_id, cookie, payload_size)?;
                 Ok(Self::Type5(variant_struct))
             },
         }
@@ -360,7 +378,7 @@ impl CommunicationTurbineChatType1 {
 
         write_u32(writer, self.mmessage_size)?;
         write_u32(writer, TurbineChatType::ServerToClientMessage as u32)?;
-        // Write nested switch discriminator
+        // Write nested switch value
         match &self.blob_dispatch_type {
             CommunicationTurbineChatType1BlobDispatchTypeVariant::Type1(_) => write_u32(writer, 1)?,
         }
@@ -427,7 +445,7 @@ impl CommunicationTurbineChatType3 {
 
         write_u32(writer, self.mmessage_size)?;
         write_u32(writer, TurbineChatType::ClientToServerMessage as u32)?;
-        // Write nested switch discriminator
+        // Write nested switch value
         match &self.blob_dispatch_type {
             CommunicationTurbineChatType3BlobDispatchTypeVariant::Type2(_) => write_u32(writer, 2)?,
         }
@@ -498,9 +516,10 @@ impl CommunicationTurbineChatType5 {
 
         write_u32(writer, self.mmessage_size)?;
         write_u32(writer, TurbineChatType::AckClientToServerMessage as u32)?;
-        // Write nested switch discriminator
+        // Write nested switch value
         match &self.blob_dispatch_type {
             CommunicationTurbineChatType5BlobDispatchTypeVariant::Type1(_) => write_u32(writer, 1)?,
+            CommunicationTurbineChatType5BlobDispatchTypeVariant::Type2(_) => write_u32(writer, 2)?,
         }
         write_i32(writer, self.target_type)?;
         write_i32(writer, self.target_id)?;
@@ -511,6 +530,12 @@ impl CommunicationTurbineChatType5 {
         // Write nested switch variant fields
         match &self.blob_dispatch_type {
             CommunicationTurbineChatType5BlobDispatchTypeVariant::Type1(variant_struct) => {
+                write_u32(writer, variant_struct.context_id)?;
+                write_u32(writer, variant_struct.response_id)?;
+                write_u32(writer, variant_struct.method_id)?;
+                write_i32(writer, variant_struct.h_result)?;
+            },
+            CommunicationTurbineChatType5BlobDispatchTypeVariant::Type2(variant_struct) => {
                 write_u32(writer, variant_struct.context_id)?;
                 write_u32(writer, variant_struct.response_id)?;
                 write_u32(writer, variant_struct.method_id)?;
@@ -534,6 +559,12 @@ impl CommunicationTurbineChatType5BlobDispatchTypeVariant {
 
         match self {
             Self::Type1(variant_struct) => {
+                write_u32(writer, variant_struct.context_id)?;
+                write_u32(writer, variant_struct.response_id)?;
+                write_u32(writer, variant_struct.method_id)?;
+                write_i32(writer, variant_struct.h_result)?;
+            },
+            Self::Type2(variant_struct) => {
                 write_u32(writer, variant_struct.context_id)?;
                 write_u32(writer, variant_struct.response_id)?;
                 write_u32(writer, variant_struct.method_id)?;

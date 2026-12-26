@@ -1200,6 +1200,10 @@ pub struct WindowPropertyType1000008D {
     #[serde(rename = "Unknown_c")]
     pub unknown_c: u32,
     pub title_source: WindowPropertyType1000008DTitleSourceVariant,
+    #[serde(rename = "Unknown_1b")]
+    pub unknown_1b: u32,
+    #[serde(rename = "Unknown_1c")]
+    pub unknown_1c: u16,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -7486,21 +7490,24 @@ impl WindowPropertyType1000008D {
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "WindowPropertyType1000008D").entered();
 
         let unknown_c = read_u32(reader)?;
-        let title_source = WindowPropertyType1000008DTitleSourceVariant::read(reader)?;
+        let title_source = read_u8(reader)?;
+        let title_source = WindowPropertyType1000008DTitleSourceVariant::read(reader, title_source)?;
+        let unknown_1b = read_u32(reader)?;
+        let unknown_1c = read_u16(reader)?;
 
         Ok(Self {
             unknown_c,
             title_source,
+            unknown_1b,
+            unknown_1c,
         })
     }
 }
 
 impl WindowPropertyType1000008DTitleSourceVariant {
-    pub fn read(reader: &mut dyn ACReader) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn read(reader: &mut dyn ACReader, title_source: byte) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "WindowPropertyType1000008DTitleSourceVariant").entered();
-
-        let title_source = read_u8(reader)?;
 
         match title_source {
             0x00 => {
@@ -7517,7 +7524,7 @@ impl WindowPropertyType1000008DTitleSourceVariant {
                     value_a,
                 }))
             },
-            _ => Err("Unknown nested switch value".into()),
+            _ => Err(format!("Unknown {} value: {:?}", "title_source", title_source).into()),
         }
     }
 }
@@ -7692,6 +7699,11 @@ impl WindowPropertyType1000008D {
 
         write_u32(writer, 268435597)?;
         write_u32(writer, self.unknown_c)?;
+        // Write nested switch value
+        match &self.title_source {
+            WindowPropertyType1000008DTitleSourceVariant::Type0(_) => write_u8(writer, 0)?,
+            WindowPropertyType1000008DTitleSourceVariant::Type1(_) => write_u8(writer, 1)?,
+        }
         // Write nested switch variant fields
         match &self.title_source {
             WindowPropertyType1000008DTitleSourceVariant::Type0(variant_struct) => {
@@ -7702,6 +7714,8 @@ impl WindowPropertyType1000008D {
                 write_wstring(writer, &variant_struct.value_a.0)?;
             },
         }
+        write_u32(writer, self.unknown_1b)?;
+        write_u16(writer, self.unknown_1c)?;
         Ok(())
     }
 }
@@ -11518,7 +11532,7 @@ impl MovementDataType0 {
         write_u16(writer, self.object_movement_sequence)?;
         write_u16(writer, self.object_server_control_sequence)?;
         write_u16(writer, self.autonomous)?;
-        write_u32(writer, MovementType::InterpretedMotionState as u32)?;
+        write_u8(writer, MovementType::InterpretedMotionState as u8)?;
         write_u8(writer, self.option_flags.clone() as u8)?;
         write_u16(writer, self.stance.clone() as u16)?;
         self.state.write(writer)?;
@@ -11545,7 +11559,7 @@ impl MovementDataType6 {
         write_u16(writer, self.object_movement_sequence)?;
         write_u16(writer, self.object_server_control_sequence)?;
         write_u16(writer, self.autonomous)?;
-        write_u32(writer, MovementType::MoveToObject as u32)?;
+        write_u8(writer, MovementType::MoveToObject as u8)?;
         write_u8(writer, self.option_flags.clone() as u8)?;
         write_u16(writer, self.stance.clone() as u16)?;
         self.target.write(writer)?;
@@ -11571,7 +11585,7 @@ impl MovementDataType7 {
         write_u16(writer, self.object_movement_sequence)?;
         write_u16(writer, self.object_server_control_sequence)?;
         write_u16(writer, self.autonomous)?;
-        write_u32(writer, MovementType::MoveToPosition as u32)?;
+        write_u8(writer, MovementType::MoveToPosition as u8)?;
         write_u8(writer, self.option_flags.clone() as u8)?;
         write_u16(writer, self.stance.clone() as u16)?;
         self.origin.write(writer)?;
@@ -11596,7 +11610,7 @@ impl MovementDataType8 {
         write_u16(writer, self.object_movement_sequence)?;
         write_u16(writer, self.object_server_control_sequence)?;
         write_u16(writer, self.autonomous)?;
-        write_u32(writer, MovementType::TurnToObject as u32)?;
+        write_u8(writer, MovementType::TurnToObject as u8)?;
         write_u8(writer, self.option_flags.clone() as u8)?;
         write_u16(writer, self.stance.clone() as u16)?;
         self.target_id.write(writer)?;
@@ -11621,7 +11635,7 @@ impl MovementDataType9 {
         write_u16(writer, self.object_movement_sequence)?;
         write_u16(writer, self.object_server_control_sequence)?;
         write_u16(writer, self.autonomous)?;
-        write_u32(writer, MovementType::TurnToPosition as u32)?;
+        write_u8(writer, MovementType::TurnToPosition as u8)?;
         write_u8(writer, self.option_flags.clone() as u8)?;
         write_u16(writer, self.stance.clone() as u16)?;
         self.turn_to_params.write(writer)?;
@@ -14538,7 +14552,7 @@ impl GameMoveDataType4 {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "GameMoveDataType4").entered();
 
-        write_u32(writer, 4)?;
+        write_i32(writer, 4)?;
         self.player_id.write(writer)?;
         write_i32(writer, self.team)?;
         write_i32(writer, self.id_piece_to_move)?;
@@ -14559,7 +14573,7 @@ impl GameMoveDataType5 {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "GameMoveDataType5").entered();
 
-        write_u32(writer, 5)?;
+        write_i32(writer, 5)?;
         self.player_id.write(writer)?;
         write_i32(writer, self.team)?;
         write_i32(writer, self.id_piece_to_move)?;
@@ -14582,7 +14596,7 @@ impl GameMoveDataType6 {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "GameMoveDataType6").entered();
 
-        write_u32(writer, 6)?;
+        write_i32(writer, 6)?;
         self.player_id.write(writer)?;
         write_i32(writer, self.team)?;
         write_i32(writer, self.id_piece_to_move)?;

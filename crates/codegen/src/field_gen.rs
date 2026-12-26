@@ -12,7 +12,6 @@ pub const ALLOW_DEAD_CODE_VARIABLES: &[(&str, &str)] = &[
     ("PackedMotionCommand", "autonomous"),
     ("DataId", "dat_file_type"),
     ("DDDRevision", "dat_file_type"),
-    ("CommunicationTurbineChat", "blob_dispatch_type"),
 ];
 
 /// Check if a variable should be allowed to be dead code (unused)

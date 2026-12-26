@@ -86,11 +86,15 @@ fn login_ticket_is_a_string32l() {
 
 #[test]
 fn window_title_is_a_wstring() {
-    let bytes = b"\x8d\0\0\x10\0\0\0\0\x01\x04C\0h\0a\0t\0";
+    // Key, unknown, title source and title, then the two fields after it
+    let bytes = b"\x8d\0\0\x10\0\0\0\0\x01\x04C\0h\0a\0t\0\x02\0\0\0\x03\0";
     let property = WindowProperty::read(&mut Cursor::new(bytes)).unwrap();
+    assert_eq!(write(&property), bytes);
+
     let WindowProperty::Type1000008D(window) = property else {
         panic!("expected a window title, got {property:?}");
     };
+    assert_eq!((window.unknown_1b, window.unknown_1c), (2, 3));
     let TitleSource::Type1(title) = window.title_source else {
         panic!("expected a literal title, got {:?}", window.title_source);
     };
@@ -100,7 +104,7 @@ fn window_title_is_a_wstring() {
 /// The bytes ACE sends for the same message, except for its placeholder sizes
 /// and IDs
 #[test]
-fn turbine_chat_is_written_with_wstrings() {
+fn turbine_chat_uses_wstrings() {
     let message = CommunicationTurbineChat::Type1(CommunicationTurbineChatType1 {
         message_size: 0,
         target_type: 1,
@@ -132,6 +136,8 @@ fn turbine_chat_is_written_with_wstrings() {
     // Extra data size, speaker, result and chat type
     expected.extend([12, 0x5000_0001, 0, 2].map(u32::to_le_bytes).concat());
     assert_eq!(write(&message), expected);
+    let read = CommunicationTurbineChat::read(&mut Cursor::new(expected)).unwrap();
+    assert_eq!(read, message);
 }
 
 /// The packed length has 15 bits
