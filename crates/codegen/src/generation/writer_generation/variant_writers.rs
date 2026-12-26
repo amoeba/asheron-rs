@@ -302,24 +302,8 @@ fn generate_variant_struct_writer_impl(
             nested_enum_field_name
         ));
 
-        // Group nested case values by field signature to handle aliased variants
-        let all_case_values: Vec<i64> = nested_switch.variant_fields.keys().copied().collect();
-        let sorted_groups = helpers::group_case_values_by_field_signature(
-            &all_case_values,
-            &nested_switch.variant_fields,
-            &None, // No nested-nested switches
-        );
-
-        // Generate match arms for each unique variant
-        for (_field_sig, (_primary_value, all_values)) in sorted_groups {
-            let mut sorted_values = all_values.clone();
-            sorted_values.sort();
-            let first_value = sorted_values[0];
-            let case_fields = nested_switch
-                .variant_fields
-                .get(&first_value)
-                .expect("Field group must have fields");
-            let variant_name = super::super::helpers::generate_variant_name(first_value);
+        for (case_value, case_fields) in &nested_switch.variant_fields {
+            let variant_name = super::super::helpers::generate_variant_name(*case_value);
 
             out.push_str(&format!(
                 "            {}::{}(variant_struct) => {{\n",
@@ -422,16 +406,10 @@ fn generate_nested_switch_value_write(
     let mut out = String::from("        // Write nested switch value\n");
     out.push_str(&format!("        match &self.{field_name} {{\n"));
 
-    // Values with the same fields share a variant, which is written as the first
-    let case_values: Vec<i64> = nested_switch.variant_fields.keys().copied().collect();
-    for (_, (first_value, _)) in helpers::group_case_values_by_field_signature(
-        &case_values,
-        &nested_switch.variant_fields,
-        &None,
-    ) {
-        let variant_name = helpers::generate_variant_name(first_value);
+    for case_value in nested_switch.variant_fields.keys() {
+        let variant_name = helpers::generate_variant_name(*case_value);
         let write_call =
-            helpers::generate_switch_value_write(ctx, &switch_field.field_type, first_value);
+            helpers::generate_switch_value_write(ctx, &switch_field.field_type, *case_value);
         out.push_str(&format!(
             "            {enum_name}::{variant_name}(_) => {write_call},\n"
         ));
@@ -461,37 +439,8 @@ fn generate_nested_switch_enum_writer(
     // Match on enum variants and write the discriminator + fields
     out.push_str("        match self {\n");
 
-    // Group nested case values by field signature
-    let mut field_groups: BTreeMap<String, (i64, Vec<i64>)> = BTreeMap::new();
     for (case_value, case_fields) in &nested_switch.variant_fields {
-        let field_sig = case_fields
-            .iter()
-            .map(|f| format!("{}:{}", f.name, f.field_type))
-            .collect::<Vec<_>>()
-            .join(";");
-
-        field_groups
-            .entry(field_sig)
-            .or_insert_with(|| (*case_value, Vec::new()))
-            .1
-            .push(*case_value);
-    }
-
-    let mut sorted_groups: Vec<_> = field_groups.into_iter().collect();
-    sorted_groups.sort_by_key(|a| a.1.0);
-
-    for (_field_sig, (_primary_value, all_values)) in sorted_groups {
-        let mut sorted_values = all_values.clone();
-        sorted_values.sort();
-
-        let first_value = sorted_values[0];
-        let case_fields = nested_switch
-            .variant_fields
-            .get(&first_value)
-            .expect("Field group must have fields");
-
-        // Generate variant name
-        let variant_name = super::super::helpers::generate_variant_name(first_value);
+        let variant_name = super::super::helpers::generate_variant_name(*case_value);
 
         out.push_str(&format!(
             "            Self::{variant_name}(variant_struct) => {{\n",
