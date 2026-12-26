@@ -2721,7 +2721,7 @@ pub struct PublicWeenieDesc {
     #[serde(rename = "Restrictions", skip_serializing_if = "Option::is_none")]
     pub restrictions: Option<RestrictionDB>,
     #[serde(rename = "HookItemTypes", skip_serializing_if = "Option::is_none")]
-    pub hook_item_types: Option<HookType>,
+    pub hook_item_types: Option<ItemType>,
     #[serde(rename = "MonarchId", skip_serializing_if = "Option::is_none")]
     pub monarch_id: Option<ObjectId>,
     #[serde(rename = "HookType", skip_serializing_if = "Option::is_none")]
@@ -2825,7 +2825,7 @@ pub struct OldPublicWeenieDesc {
     #[serde(rename = "HookType", skip_serializing_if = "Option::is_none")]
     pub hook_type: Option<HookType>,
     #[serde(rename = "HookItemTypes", skip_serializing_if = "Option::is_none")]
-    pub hook_item_types: Option<HookType>,
+    pub hook_item_types: Option<ItemType>,
     #[serde(rename = "MonarchId", skip_serializing_if = "Option::is_none")]
     pub monarch_id: Option<ObjectId>,
     #[serde(rename = "IconOverlay", skip_serializing_if = "Option::is_none")]
@@ -14901,7 +14901,7 @@ impl crate::readers::ACDataType for PublicWeenieDesc {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "HookItemTypes", position = pos).entered()
             };
-            hook_item_types = Some(Ok::<_, Box<dyn std::error::Error>>(HookType::from_bits_retain(read_u16(reader)?))?);
+            hook_item_types = Some(Ok::<_, Box<dyn std::error::Error>>(ItemType::from_bits_retain(read_u32(reader)?))?);
             #[cfg(feature = "tracing")]
             drop(_field_span_hook_item_types);
         }
@@ -15176,7 +15176,7 @@ impl crate::writers::ACWritable for PublicWeenieDesc {
             }
         if (self.header & 0x20000000) != 0
             && let Some(ref value) = self.hook_item_types {
-                write_u16(writer, value.bits())?;
+                write_u32(writer, value.bits())?;
             }
         if (self.header & 0x00000040) != 0
             && let Some(ref value) = self.monarch_id {
@@ -15643,7 +15643,7 @@ impl crate::readers::ACDataType for OldPublicWeenieDesc {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "HookItemTypes", position = pos).entered()
             };
-            hook_item_types = Some(Ok::<_, Box<dyn std::error::Error>>(HookType::from_bits_retain(read_u16(reader)?))?);
+            hook_item_types = Some(Ok::<_, Box<dyn std::error::Error>>(ItemType::from_bits_retain(read_u32(reader)?))?);
             #[cfg(feature = "tracing")]
             drop(_field_span_hook_item_types);
         }
@@ -15857,7 +15857,7 @@ impl crate::writers::ACWritable for OldPublicWeenieDesc {
             }
         if (self.header & 0x20000000) != 0
             && let Some(ref value) = self.hook_item_types {
-                write_u16(writer, value.bits())?;
+                write_u32(writer, value.bits())?;
             }
         if (self.header & 0x00000040) != 0
             && let Some(ref value) = self.monarch_id {
