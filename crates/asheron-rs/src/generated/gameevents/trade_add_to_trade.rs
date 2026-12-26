@@ -15,7 +15,7 @@ use super::*;
 #[allow(unused_imports)]
 use tracing::{span, Level};
 
-// RemoveFromTrade: Item was removed from trade window
+// AddToTrade: Item was added to trade window
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename = "Trade_AddToTrade")]
 pub struct TradeAddToTrade {
@@ -23,6 +23,8 @@ pub struct TradeAddToTrade {
     pub object_id: ObjectId,
     #[serde(rename = "Side")]
     pub side: TradeSide,
+    #[serde(rename = "Slot")]
+    pub slot: u32,
 }
 
 impl crate::readers::ACDataType for TradeAddToTrade {
@@ -46,10 +48,19 @@ impl crate::readers::ACDataType for TradeAddToTrade {
         let side = TradeSide::try_from(read_u32(reader)?)?;
         #[cfg(feature = "tracing")]
         drop(_field_span_side);
+        #[cfg(feature = "tracing")]
+        let _field_span_slot = {
+            let pos = reader.stream_position().unwrap_or(0);
+            tracing::span!(tracing::Level::TRACE, "field", name = "Slot", position = pos).entered()
+        };
+        let slot = read_u32(reader)?;
+        #[cfg(feature = "tracing")]
+        drop(_field_span_slot);
 
         Ok(Self {
             object_id,
             side,
+            slot,
         })
     }
 }
@@ -61,6 +72,7 @@ impl crate::writers::ACWritable for TradeAddToTrade {
 
         self.object_id.write(writer)?;
         write_u32(writer, self.side.clone() as u32)?;
+        write_u32(writer, self.slot)?;
         Ok(())
     }
 }
