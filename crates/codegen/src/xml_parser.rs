@@ -502,6 +502,56 @@ mod tests {
         }
     }
 
+    /// The field has the type of <true>. The code for <false> uses `from` to read
+    /// its own type, and `try_from` to write it.
+    #[test]
+    fn branches_only_have_types_that_convert_to_each_other() {
+        /// Only compiles if the generated code would.
+        fn convert<True: From<False>, False: TryFrom<True>>() {}
+        let mut allowed = Vec::new();
+        macro_rules! allow {
+            ($($name:literal $large:ty: $($small_name:literal $small:ty),+;)+) => {
+                $($(
+                    convert::<$large, $small>();
+                    allowed.push(($name, $small_name));
+                )+)+
+            };
+        }
+        allow! {
+            "short" i16: "byte" u8, "sbyte" i8;
+            "ushort" u16: "byte" u8;
+            "int" i32: "byte" u8, "sbyte" i8, "short" i16, "ushort" u16;
+            "uint" u32: "byte" u8, "ushort" u16;
+            "long" i64: "byte" u8, "sbyte" i8, "short" i16, "ushort" u16, "int" i32, "uint" u32;
+            "ulong" u64: "byte" u8, "ushort" u16, "uint" u32;
+        }
+
+        let types = [
+            "byte", "sbyte", "short", "ushort", "int", "uint", "long", "ulong", "float", "double",
+            "bool", "string", "ObjectId",
+        ];
+        for in_true in types {
+            for in_false in types {
+                let xml = format!(
+                    r#"<field type="int" name="Kind" />
+                    <if test="Kind == 1">
+                        <true><field type="{in_true}" name="Amount" /></true>
+                        <false><field type="{in_false}" name="Amount" /></false>
+                    </if>"#
+                );
+                let result = std::panic::catch_unwind(|| parse_fields(&xml));
+                let expected = in_true == in_false || allowed.contains(&(in_true, in_false));
+                assert_eq!(result.is_ok(), expected, "{in_true}, {in_false}");
+                if let Err(error) = result {
+                    let error = error.downcast::<String>().unwrap();
+                    for part in ["Amount", in_true, in_false] {
+                        assert!(error.contains(part), "{error}");
+                    }
+                }
+            }
+        }
+    }
+
     /// Only the field is converted, not the same letters in a number
     #[test]
     fn signed_subfields_convert_their_field_first() {

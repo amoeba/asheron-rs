@@ -34,6 +34,11 @@ fn an_update_starts_with_the_members_id() {
 
 #[test]
 fn quitting_has_the_members_id() {
-    let quit = FellowshipQuit::read(&mut Cursor::new(0x5000_0002u32.to_le_bytes())).unwrap();
+    let bytes = 0x5000_0002u32.to_le_bytes();
+    let quit = FellowshipQuit::read(&mut Cursor::new(bytes)).unwrap();
     assert_eq!(quit.object_id, ObjectId(0x5000_0002));
+
+    let mut written = Vec::new();
+    quit.write(&mut Cursor::new(&mut written)).unwrap();
+    assert_eq!(written, bytes);
 }
