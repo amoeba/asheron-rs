@@ -1788,21 +1788,21 @@ pub struct RawMotionState {
     #[serde(rename = "CurrentHoldkey", skip_serializing_if = "Option::is_none")]
     pub current_holdkey: Option<HoldKey>,
     #[serde(rename = "CurrentStyle", skip_serializing_if = "Option::is_none")]
-    pub current_style: Option<StanceMode>,
+    pub current_style: Option<u32>,
     #[serde(rename = "ForwardCommand", skip_serializing_if = "Option::is_none")]
-    pub forward_command: Option<Command>,
+    pub forward_command: Option<u32>,
     #[serde(rename = "ForwardHoldkey", skip_serializing_if = "Option::is_none")]
     pub forward_holdkey: Option<HoldKey>,
     #[serde(rename = "ForwardSpeed", skip_serializing_if = "Option::is_none")]
     pub forward_speed: Option<f32>,
     #[serde(rename = "SidestepCommand", skip_serializing_if = "Option::is_none")]
-    pub sidestep_command: Option<Command>,
+    pub sidestep_command: Option<u32>,
     #[serde(rename = "SidestepHoldkey", skip_serializing_if = "Option::is_none")]
     pub sidestep_holdkey: Option<HoldKey>,
     #[serde(rename = "SidestepSpeed", skip_serializing_if = "Option::is_none")]
     pub sidestep_speed: Option<f32>,
     #[serde(rename = "TurnCommand", skip_serializing_if = "Option::is_none")]
-    pub turn_command: Option<Command>,
+    pub turn_command: Option<u32>,
     #[serde(rename = "TurnHoldkey", skip_serializing_if = "Option::is_none")]
     pub turn_holdkey: Option<u32>,
     #[serde(rename = "TurnSpeed", skip_serializing_if = "Option::is_none")]
@@ -10950,7 +10950,7 @@ impl crate::readers::ACDataType for RawMotionState {
         let flags = read_u32(reader)?;
         #[cfg(feature = "tracing")]
         drop(_field_span_flags);
-        let command_list_length = ((flags >> 11) & 0xF8) as u16;
+        let command_list_length = ((flags >> 11) & 0x1F) as u16;
         let mut current_holdkey = None;
         if (flags & 0x00000001) != 0 {
             #[cfg(feature = "tracing")]
@@ -10969,7 +10969,7 @@ impl crate::readers::ACDataType for RawMotionState {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "CurrentStyle", position = pos).entered()
             };
-            current_style = Some(StanceMode::try_from(read_u16(reader)?)?);
+            current_style = Some(read_u32(reader)?);
             #[cfg(feature = "tracing")]
             drop(_field_span_current_style);
         }
@@ -10980,7 +10980,7 @@ impl crate::readers::ACDataType for RawMotionState {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "ForwardCommand", position = pos).entered()
             };
-            forward_command = Some(Command::try_from(read_u16(reader)?)?);
+            forward_command = Some(read_u32(reader)?);
             #[cfg(feature = "tracing")]
             drop(_field_span_forward_command);
         }
@@ -11013,7 +11013,7 @@ impl crate::readers::ACDataType for RawMotionState {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "SidestepCommand", position = pos).entered()
             };
-            sidestep_command = Some(Command::try_from(read_u16(reader)?)?);
+            sidestep_command = Some(read_u32(reader)?);
             #[cfg(feature = "tracing")]
             drop(_field_span_sidestep_command);
         }
@@ -11046,7 +11046,7 @@ impl crate::readers::ACDataType for RawMotionState {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "TurnCommand", position = pos).entered()
             };
-            turn_command = Some(Command::try_from(read_u16(reader)?)?);
+            turn_command = Some(read_u32(reader)?);
             #[cfg(feature = "tracing")]
             drop(_field_span_turn_command);
         }
@@ -11111,11 +11111,11 @@ impl crate::writers::ACWritable for RawMotionState {
             }
         if (self.flags & 0x00000002) != 0
             && let Some(ref value) = self.current_style {
-                write_u16(writer, value.clone() as u16)?;
+                write_u32(writer, *value)?;
             }
         if (self.flags & 0x00000004) != 0
             && let Some(ref value) = self.forward_command {
-                write_u16(writer, value.clone() as u16)?;
+                write_u32(writer, *value)?;
             }
         if (self.flags & 0x0000008) != 0
             && let Some(ref value) = self.forward_holdkey {
@@ -11127,7 +11127,7 @@ impl crate::writers::ACWritable for RawMotionState {
             }
         if (self.flags & 0x00000020) != 0
             && let Some(ref value) = self.sidestep_command {
-                write_u16(writer, value.clone() as u16)?;
+                write_u32(writer, *value)?;
             }
         if (self.flags & 0x00000040) != 0
             && let Some(ref value) = self.sidestep_holdkey {
@@ -11139,7 +11139,7 @@ impl crate::writers::ACWritable for RawMotionState {
             }
         if (self.flags & 0x00000100) != 0
             && let Some(ref value) = self.turn_command {
-                write_u16(writer, value.clone() as u16)?;
+                write_u32(writer, *value)?;
             }
         if (self.flags & 0x00000200) != 0
             && let Some(ref value) = self.turn_holdkey {
