@@ -21,8 +21,6 @@ use tracing::{span, Level};
 pub struct CommunicationChannelBroadcast {
     #[serde(rename = "Channel")]
     pub channel: Channel,
-    #[serde(rename = "SenderName")]
-    pub sender_name: String,
     #[serde(rename = "Message")]
     pub message: String,
 }
@@ -41,14 +39,6 @@ impl crate::readers::ACDataType for CommunicationChannelBroadcast {
         #[cfg(feature = "tracing")]
         drop(_field_span_channel);
         #[cfg(feature = "tracing")]
-        let _field_span_sender_name = {
-            let pos = reader.stream_position().unwrap_or(0);
-            tracing::span!(tracing::Level::TRACE, "field", name = "SenderName", position = pos).entered()
-        };
-        let sender_name = read_string(reader)?;
-        #[cfg(feature = "tracing")]
-        drop(_field_span_sender_name);
-        #[cfg(feature = "tracing")]
         let _field_span_message = {
             let pos = reader.stream_position().unwrap_or(0);
             tracing::span!(tracing::Level::TRACE, "field", name = "Message", position = pos).entered()
@@ -59,7 +49,6 @@ impl crate::readers::ACDataType for CommunicationChannelBroadcast {
 
         Ok(Self {
             channel,
-            sender_name,
             message,
         })
     }
@@ -71,7 +60,6 @@ impl crate::writers::ACWritable for CommunicationChannelBroadcast {
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "CommunicationChannelBroadcast").entered();
 
         write_u32(writer, self.channel.bits())?;
-        write_string(writer, &self.sender_name)?;
         write_string(writer, &self.message)?;
         Ok(())
     }
