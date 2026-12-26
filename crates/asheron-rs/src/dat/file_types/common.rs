@@ -128,13 +128,23 @@ where
     for _ in 0..count {
         let key = r.read_u32::<LittleEndian>()?;
         let val = read_val(r)?;
-        map.insert(key, val);
+        if map.insert(key, val).is_some() {
+            return Err(invalid_data(format!("key {key:#x} is there twice")));
+        }
     }
     Ok(map)
 }
 
-/// Plain array: u32 count then count × u32 elements (C# `List<uint>.Unpack`).
-pub(crate) fn read_plain_array_u32<R: Read>(r: &mut R) -> Result<Vec<u32>> {
+/// Plain array: u32 count, then the items (C# `List<T>.Unpack`).
+pub(crate) fn read_plain_array<R, T, F>(r: &mut R, read_item: F) -> Result<Vec<T>>
+where
+    R: Read,
+    F: FnMut(&mut R) -> Result<T>,
+{
     let count = r.read_u32::<LittleEndian>()?;
-    read_items(r, count, |r| r.read_u32::<LittleEndian>())
+    read_items(r, count, read_item)
+}
+
+pub(crate) fn read_plain_array_u32<R: Read>(r: &mut R) -> Result<Vec<u32>> {
+    read_plain_array(r, |r| r.read_u32::<LittleEndian>())
 }
