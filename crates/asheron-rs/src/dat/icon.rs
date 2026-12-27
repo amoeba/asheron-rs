@@ -456,8 +456,8 @@ impl IconBuilder {
             file.seek(std::io::SeekFrom::Start(found_file.file_offset as u64))
                 .await?;
 
-            // The buffer grows as it's read, because the size can't be trusted
-            let mut buf = Vec::new();
+            // Read the whole file, without trusting the size
+            let mut buf = crate::readers::initial_buffer(found_file.file_size as usize);
             file.take(found_file.file_size as u64)
                 .read_to_end(&mut buf)
                 .await?;
