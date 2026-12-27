@@ -24,7 +24,7 @@ pub struct QualitiesPrivateUpdateFloat {
     #[serde(rename = "Key")]
     pub key: PropertyFloat,
     #[serde(rename = "Value")]
-    pub value: f32,
+    pub value: f64,
 }
 
 impl crate::readers::ACDataType for QualitiesPrivateUpdateFloat {
@@ -53,7 +53,7 @@ impl crate::readers::ACDataType for QualitiesPrivateUpdateFloat {
             let pos = reader.stream_position().unwrap_or(0);
             tracing::span!(tracing::Level::TRACE, "field", name = "Value", position = pos).entered()
         };
-        let value = read_f32(reader)?;
+        let value = read_f64(reader)?;
         #[cfg(feature = "tracing")]
         drop(_field_span_value);
 
@@ -72,7 +72,7 @@ impl crate::writers::ACWritable for QualitiesPrivateUpdateFloat {
 
         write_u8(writer, self.sequence)?;
         write_u32(writer, self.key.clone() as u32)?;
-        write_f32(writer, self.value)?;
+        write_f64(writer, self.value)?;
         Ok(())
     }
 }
