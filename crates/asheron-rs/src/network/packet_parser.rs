@@ -1,4 +1,5 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
+use std::collections::btree_map::{BTreeMap, Entry};
 use std::io;
 
 use crate::readers::ACDataType;
@@ -100,7 +101,9 @@ impl PendingMessages {
         message.age = self.latest_age;
         self.by_age.insert(message.age, key);
 
-        if message.fragments.insert(index, data.to_vec()).is_none() {
+        // If a fragment is repeated, the first one is kept
+        if let Entry::Vacant(entry) = message.fragments.entry(index) {
+            entry.insert(data.to_vec());
             self.fragments += 1;
         }
         if message.fragments.len() == key.count as usize {
@@ -538,6 +541,18 @@ mod tests {
         assert_eq!(assembler.pending.fragments, 0);
         assert!(assembler.pending.messages.is_empty());
         assert!(assembler.pending.by_age.is_empty());
+    }
+
+    #[test]
+    fn repeated_fragments_dont_replace_the_first() {
+        let mut assembler = FragmentAssembler::new();
+        assert_eq!(assemble(&mut assembler, &packet(9000, 1, 0, [1; 4])), []);
+        let empty = assembler.parse_packet_payload(&packet_with_count(1, 2, 0, &[]));
+        assert!(empty.unwrap().is_empty());
+        assert_eq!(
+            assemble(&mut assembler, &packet(9000, 1, 1, [2; 4])),
+            [(0x01010101, [2; 4])]
+        );
     }
 
     #[test]
