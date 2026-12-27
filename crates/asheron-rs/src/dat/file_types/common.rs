@@ -73,7 +73,7 @@ pub(crate) fn align_boundary<R: Read + Seek>(r: &mut R) -> Result<()> {
 
 /// Reads `count` items. Nothing is allocated up front, because a count from the
 /// file can't be trusted: a wrong one runs into the end of the file instead.
-fn read_items<R, T, F>(r: &mut R, count: u32, mut read_item: F) -> Result<Vec<T>>
+pub(crate) fn read_items<R, T, F>(r: &mut R, count: u32, mut read_item: F) -> Result<Vec<T>>
 where
     F: FnMut(&mut R) -> Result<T>,
 {
