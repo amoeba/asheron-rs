@@ -547,10 +547,10 @@ pub struct EnchantmentRegistry {
 pub struct Enchantment {
     #[serde(rename = "Id")]
     pub id: LayeredSpellId,
-    #[serde(rename = "HasEquipmentSet")]
-    pub has_equipment_set: u16,
     #[serde(rename = "SpellCategory")]
     pub spell_category: SpellCategory,
+    #[serde(rename = "HasEquipmentSet")]
+    pub has_equipment_set: u16,
     #[serde(rename = "PowerLevel")]
     pub power_level: u32,
     #[serde(rename = "StartTime")]
@@ -6069,14 +6069,6 @@ impl crate::readers::ACDataType for Enchantment {
         #[cfg(feature = "tracing")]
         drop(_field_span_id);
         #[cfg(feature = "tracing")]
-        let _field_span_has_equipment_set = {
-            let pos = reader.stream_position().unwrap_or(0);
-            tracing::span!(tracing::Level::TRACE, "field", name = "HasEquipmentSet", position = pos).entered()
-        };
-        let has_equipment_set = read_u16(reader)?;
-        #[cfg(feature = "tracing")]
-        drop(_field_span_has_equipment_set);
-        #[cfg(feature = "tracing")]
         let _field_span_spell_category = {
             let pos = reader.stream_position().unwrap_or(0);
             tracing::span!(tracing::Level::TRACE, "field", name = "SpellCategory", position = pos).entered()
@@ -6084,6 +6076,14 @@ impl crate::readers::ACDataType for Enchantment {
         let spell_category = SpellCategory::try_from(read_u16(reader)?)?;
         #[cfg(feature = "tracing")]
         drop(_field_span_spell_category);
+        #[cfg(feature = "tracing")]
+        let _field_span_has_equipment_set = {
+            let pos = reader.stream_position().unwrap_or(0);
+            tracing::span!(tracing::Level::TRACE, "field", name = "HasEquipmentSet", position = pos).entered()
+        };
+        let has_equipment_set = read_u16(reader)?;
+        #[cfg(feature = "tracing")]
+        drop(_field_span_has_equipment_set);
         #[cfg(feature = "tracing")]
         let _field_span_power_level = {
             let pos = reader.stream_position().unwrap_or(0);
@@ -6162,8 +6162,8 @@ impl crate::readers::ACDataType for Enchantment {
 
         Ok(Self {
             id,
-            has_equipment_set,
             spell_category,
+            has_equipment_set,
             power_level,
             start_time,
             duration,
@@ -6183,8 +6183,8 @@ impl crate::writers::ACWritable for Enchantment {
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "Enchantment").entered();
 
         self.id.write(writer)?;
-        write_u16(writer, self.has_equipment_set)?;
         write_u16(writer, self.spell_category.clone() as u16)?;
+        write_u16(writer, self.has_equipment_set)?;
         write_u32(writer, self.power_level)?;
         write_f64(writer, self.start_time)?;
         write_f64(writer, self.duration)?;

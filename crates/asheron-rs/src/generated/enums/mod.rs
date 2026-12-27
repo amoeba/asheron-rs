@@ -317,6 +317,8 @@ pub enum S2CMessage {
     CommunicationHearEmote = 0x1E0,
     #[serde(rename = "Communication_HearSoulEmote")]
     CommunicationHearSoulEmote = 0x1E2,
+    #[serde(rename = "House_UpdateRestrictions")]
+    HouseUpdateRestrictions = 0x248,
     #[serde(rename = "Qualities_PrivateRemoveInt64Event")]
     QualitiesPrivateRemoveInt64Event = 0x2B8,
     #[serde(rename = "Qualities_RemoveInt64Event")]
@@ -501,6 +503,7 @@ impl std::fmt::Display for S2CMessage {
             S2CMessage::QualitiesRemovePositionEvent => "Qualities_RemovePositionEvent",
             S2CMessage::CommunicationHearEmote => "Communication_HearEmote",
             S2CMessage::CommunicationHearSoulEmote => "Communication_HearSoulEmote",
+            S2CMessage::HouseUpdateRestrictions => "House_UpdateRestrictions",
             S2CMessage::QualitiesPrivateRemoveInt64Event => "Qualities_PrivateRemoveInt64Event",
             S2CMessage::QualitiesRemoveInt64Event => "Qualities_RemoveInt64Event",
             S2CMessage::CommunicationHearSpeech => "Communication_HearSpeech",
@@ -703,8 +706,6 @@ pub enum GameEvent {
     HouseUpdateRentTime = 0x227,
     #[serde(rename = "House_UpdateRentPayment")]
     HouseUpdateRentPayment = 0x228,
-    #[serde(rename = "House_UpdateRestrictions")]
-    HouseUpdateRestrictions = 0x248,
     #[serde(rename = "House_UpdateHAR")]
     HouseUpdateHAR = 0x257,
     #[serde(rename = "House_HouseTransaction")]
@@ -866,7 +867,6 @@ impl std::fmt::Display for GameEvent {
             GameEvent::HouseHouseStatus => "House_HouseStatus",
             GameEvent::HouseUpdateRentTime => "House_UpdateRentTime",
             GameEvent::HouseUpdateRentPayment => "House_UpdateRentPayment",
-            GameEvent::HouseUpdateRestrictions => "House_UpdateRestrictions",
             GameEvent::HouseUpdateHAR => "House_UpdateHAR",
             GameEvent::HouseHouseTransaction => "House_HouseTransaction",
             GameEvent::ItemQueryItemManaResponse => "Item_QueryItemManaResponse",
@@ -12546,6 +12546,10 @@ pub enum SpellCategory {
     SummoningLowering = 0x2B9,
     ExtraSummoningSkillRaising = 0x2BA,
     SetSummoningRaising = 0x2BB,
+    HoneyedLifeMead = 0x2BC,
+    HoneyedManaMead = 0x2BD,
+    HoneyedVigorMead = 0x2BE,
+    TwistingWounds = 0x2BF,
     ParagonEnduranceRaising = 0x2C0,
     ParagonManaRaising = 0x2C1,
     ParagonStaminaRaising = 0x2C2,
@@ -12576,6 +12580,7 @@ pub enum SpellCategory {
     GauntletVitalityRaising = 0x2DB,
     GauntletCriticalDamageRatingRaising = 0x2DC,
     GauntletCriticalDamageReductionRatingRaising = 0x2DD,
+    Cooldown = 0x8000,
 }
 
 impl crate::readers::ACDataType for SpellCategory {
@@ -13294,6 +13299,10 @@ impl std::fmt::Display for SpellCategory {
             SpellCategory::SummoningLowering => "SummoningLowering",
             SpellCategory::ExtraSummoningSkillRaising => "ExtraSummoningSkillRaising",
             SpellCategory::SetSummoningRaising => "SetSummoningRaising",
+            SpellCategory::HoneyedLifeMead => "HoneyedLifeMead",
+            SpellCategory::HoneyedManaMead => "HoneyedManaMead",
+            SpellCategory::HoneyedVigorMead => "HoneyedVigorMead",
+            SpellCategory::TwistingWounds => "TwistingWounds",
             SpellCategory::ParagonEnduranceRaising => "ParagonEnduranceRaising",
             SpellCategory::ParagonManaRaising => "ParagonManaRaising",
             SpellCategory::ParagonStaminaRaising => "ParagonStaminaRaising",
@@ -13324,6 +13333,7 @@ impl std::fmt::Display for SpellCategory {
             SpellCategory::GauntletVitalityRaising => "GauntletVitalityRaising",
             SpellCategory::GauntletCriticalDamageRatingRaising => "GauntletCriticalDamageRatingRaising",
             SpellCategory::GauntletCriticalDamageReductionRatingRaising => "GauntletCriticalDamageReductionRatingRaising",
+            SpellCategory::Cooldown => "Cooldown",
         };
         write!(f, "{}", s)
     }
