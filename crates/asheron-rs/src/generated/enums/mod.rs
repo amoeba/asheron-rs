@@ -281,8 +281,6 @@ impl std::fmt::Display for C2SMessage {
 pub enum S2CMessage {
     #[serde(rename = "Item_ServerSaysRemove")]
     ItemServerSaysRemove = 0x24,
-    #[serde(rename = "Character_ServerSaysAttemptFailed")]
-    CharacterServerSaysAttemptFailed = 0xA0,
     #[serde(rename = "Item_UpdateStackSize")]
     ItemUpdateStackSize = 0x197,
     #[serde(rename = "Combat_HandlePlayerDeathEvent")]
@@ -485,7 +483,6 @@ impl std::fmt::Display for S2CMessage {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let s = match self {
             S2CMessage::ItemServerSaysRemove => "Item_ServerSaysRemove",
-            S2CMessage::CharacterServerSaysAttemptFailed => "Character_ServerSaysAttemptFailed",
             S2CMessage::ItemUpdateStackSize => "Item_UpdateStackSize",
             S2CMessage::CombatHandlePlayerDeathEvent => "Combat_HandlePlayerDeathEvent",
             S2CMessage::QualitiesPrivateRemoveIntEvent => "Qualities_PrivateRemoveIntEvent",
@@ -610,6 +607,8 @@ pub enum GameEvent {
     VendorVendorInfo = 0x62,
     #[serde(rename = "Character_StartBarber")]
     CharacterStartBarber = 0x75,
+    #[serde(rename = "Character_ServerSaysAttemptFailed")]
+    CharacterServerSaysAttemptFailed = 0xA0,
     #[serde(rename = "Fellowship_Quit")]
     FellowshipQuit = 0xA3,
     #[serde(rename = "Fellowship_Dismiss")]
@@ -819,6 +818,7 @@ impl std::fmt::Display for GameEvent {
             GameEvent::ItemStopViewingObjectContents => "Item_StopViewingObjectContents",
             GameEvent::VendorVendorInfo => "Vendor_VendorInfo",
             GameEvent::CharacterStartBarber => "Character_StartBarber",
+            GameEvent::CharacterServerSaysAttemptFailed => "Character_ServerSaysAttemptFailed",
             GameEvent::FellowshipQuit => "Fellowship_Quit",
             GameEvent::FellowshipDismiss => "Fellowship_Dismiss",
             GameEvent::WritingBookOpen => "Writing_BookOpen",
@@ -1961,6 +1961,7 @@ pub enum WeenieError {
     PhysicsCantTransition = 0x1B,
     PhysicsMaxDistanceExceeded = 0x1C,
     YoureTooBusy = 0x1D,
+    IsTooBusyToAcceptGifts = 0x1E,
     CannotSendMessage = 0x1F,
     IllegalInventoryTransaction = 0x20,
     ExternalWeenieObject = 0x21,
@@ -1973,6 +1974,7 @@ pub enum WeenieError {
     Frozen = 0x28,
     Stuck = 0x29,
     YouAreTooEncumbered = 0x2A,
+    CannotCarryAnymore = 0x2B,
     BadContain = 0x2C,
     BadParent = 0x2D,
     BadDrop = 0x2E,
@@ -2013,6 +2015,7 @@ pub enum WeenieError {
     UnhandledStatAnswer = 0x3EC,
     HeartAttack = 0x3ED,
     TheContainerIsClosed = 0x3EE,
+    IsNotAcceptingGiftsRightNow = 0x3EF,
     InvalidInventoryLocation = 0x3F0,
     ChangeCombatModeFailure = 0x3F1,
     FullInventoryLocation = 0x3F2,
@@ -2193,6 +2196,7 @@ pub enum WeenieError {
     ItemDoesntHaveEnoughMana = 0x4C8,
     YouHaveBeenInPKBattleTooRecently = 0x4CC,
     TradeAiRefuseEmote = 0x4CD,
+    AiRefuseItemDuringEmote = 0x4CE,
     YouFailToAlterSkill = 0x4D0,
     FellowshipDeclined = 0x4DB,
     FellowshipTimeout = 0x4DC,
@@ -2352,6 +2356,7 @@ impl std::fmt::Display for WeenieError {
             WeenieError::PhysicsCantTransition => "PhysicsCantTransition",
             WeenieError::PhysicsMaxDistanceExceeded => "PhysicsMaxDistanceExceeded",
             WeenieError::YoureTooBusy => "YoureTooBusy",
+            WeenieError::IsTooBusyToAcceptGifts => "IsTooBusyToAcceptGifts",
             WeenieError::CannotSendMessage => "CannotSendMessage",
             WeenieError::IllegalInventoryTransaction => "IllegalInventoryTransaction",
             WeenieError::ExternalWeenieObject => "ExternalWeenieObject",
@@ -2364,6 +2369,7 @@ impl std::fmt::Display for WeenieError {
             WeenieError::Frozen => "Frozen",
             WeenieError::Stuck => "Stuck",
             WeenieError::YouAreTooEncumbered => "YouAreTooEncumbered",
+            WeenieError::CannotCarryAnymore => "CannotCarryAnymore",
             WeenieError::BadContain => "BadContain",
             WeenieError::BadParent => "BadParent",
             WeenieError::BadDrop => "BadDrop",
@@ -2404,6 +2410,7 @@ impl std::fmt::Display for WeenieError {
             WeenieError::UnhandledStatAnswer => "UnhandledStatAnswer",
             WeenieError::HeartAttack => "HeartAttack",
             WeenieError::TheContainerIsClosed => "TheContainerIsClosed",
+            WeenieError::IsNotAcceptingGiftsRightNow => "IsNotAcceptingGiftsRightNow",
             WeenieError::InvalidInventoryLocation => "InvalidInventoryLocation",
             WeenieError::ChangeCombatModeFailure => "ChangeCombatModeFailure",
             WeenieError::FullInventoryLocation => "FullInventoryLocation",
@@ -2584,6 +2591,7 @@ impl std::fmt::Display for WeenieError {
             WeenieError::ItemDoesntHaveEnoughMana => "ItemDoesntHaveEnoughMana",
             WeenieError::YouHaveBeenInPKBattleTooRecently => "YouHaveBeenInPKBattleTooRecently",
             WeenieError::TradeAiRefuseEmote => "TradeAiRefuseEmote",
+            WeenieError::AiRefuseItemDuringEmote => "AiRefuseItemDuringEmote",
             WeenieError::YouFailToAlterSkill => "YouFailToAlterSkill",
             WeenieError::FellowshipDeclined => "FellowshipDeclined",
             WeenieError::FellowshipTimeout => "FellowshipTimeout",

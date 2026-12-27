@@ -1330,6 +1330,7 @@ pub enum GameEventMessage {
     ItemStopViewingObjectContents(gameevents::ItemStopViewingObjectContents),
     VendorVendorInfo(gameevents::VendorVendorInfo),
     CharacterStartBarber(gameevents::CharacterStartBarber),
+    CharacterServerSaysAttemptFailed(gameevents::CharacterServerSaysAttemptFailed),
     FellowshipQuit(gameevents::FellowshipQuit),
     FellowshipDismiss(gameevents::FellowshipDismiss),
     WritingBookOpen(gameevents::WritingBookOpen),
@@ -1440,6 +1441,7 @@ impl GameEventMessage {
             crate::enums::GameEvent::ItemStopViewingObjectContents => Ok(GameEventMessage::ItemStopViewingObjectContents(gameevents::ItemStopViewingObjectContents::read(reader)?)),
             crate::enums::GameEvent::VendorVendorInfo => Ok(GameEventMessage::VendorVendorInfo(gameevents::VendorVendorInfo::read(reader)?)),
             crate::enums::GameEvent::CharacterStartBarber => Ok(GameEventMessage::CharacterStartBarber(gameevents::CharacterStartBarber::read(reader)?)),
+            crate::enums::GameEvent::CharacterServerSaysAttemptFailed => Ok(GameEventMessage::CharacterServerSaysAttemptFailed(gameevents::CharacterServerSaysAttemptFailed::read(reader)?)),
             crate::enums::GameEvent::FellowshipQuit => Ok(GameEventMessage::FellowshipQuit(gameevents::FellowshipQuit::read(reader)?)),
             crate::enums::GameEvent::FellowshipDismiss => Ok(GameEventMessage::FellowshipDismiss(gameevents::FellowshipDismiss::read(reader)?)),
             crate::enums::GameEvent::WritingBookOpen => Ok(GameEventMessage::WritingBookOpen(gameevents::WritingBookOpen::read(reader)?)),
@@ -1546,6 +1548,7 @@ impl GameEventMessage {
             GameEventMessage::ItemStopViewingObjectContents(_) => Some(MessageQueue::UIQueue),
             GameEventMessage::VendorVendorInfo(_) => Some(MessageQueue::UIQueue),
             GameEventMessage::CharacterStartBarber(_) => Some(MessageQueue::UIQueue),
+            GameEventMessage::CharacterServerSaysAttemptFailed(_) => Some(MessageQueue::UIQueue),
             GameEventMessage::FellowshipQuit(_) => Some(MessageQueue::UIQueue),
             GameEventMessage::FellowshipDismiss(_) => Some(MessageQueue::UIQueue),
             GameEventMessage::WritingBookOpen(_) => Some(MessageQueue::UIQueue),
@@ -1699,6 +1702,11 @@ impl ACWritable for GameEventMessage {
             }
             GameEventMessage::CharacterStartBarber(msg) => {
                 write_u32(writer, crate::enums::GameEvent::CharacterStartBarber as u32)?;
+                write_item(writer, msg)?;
+                Ok(())
+            }
+            GameEventMessage::CharacterServerSaysAttemptFailed(msg) => {
+                write_u32(writer, crate::enums::GameEvent::CharacterServerSaysAttemptFailed as u32)?;
                 write_item(writer, msg)?;
                 Ok(())
             }
@@ -2311,7 +2319,6 @@ impl ACWritable for C2SMessage {
 #[derive(Debug, Serialize, Deserialize)]
 pub enum S2CMessage {
     ItemServerSaysRemove(s2c::ItemServerSaysRemove),
-    CharacterServerSaysAttemptFailed(s2c::CharacterServerSaysAttemptFailed),
     ItemUpdateStackSize(s2c::ItemUpdateStackSize),
     CombatHandlePlayerDeathEvent(s2c::CombatHandlePlayerDeathEvent),
     QualitiesPrivateRemoveIntEvent(s2c::QualitiesPrivateRemoveIntEvent),
@@ -2417,7 +2424,6 @@ impl S2CMessage {
 
         match opcode_enum {
             crate::enums::S2CMessage::ItemServerSaysRemove => Ok(S2CMessage::ItemServerSaysRemove(s2c::ItemServerSaysRemove::read(reader)?)),
-            crate::enums::S2CMessage::CharacterServerSaysAttemptFailed => Ok(S2CMessage::CharacterServerSaysAttemptFailed(s2c::CharacterServerSaysAttemptFailed::read(reader)?)),
             crate::enums::S2CMessage::ItemUpdateStackSize => Ok(S2CMessage::ItemUpdateStackSize(s2c::ItemUpdateStackSize::read(reader)?)),
             crate::enums::S2CMessage::CombatHandlePlayerDeathEvent => Ok(S2CMessage::CombatHandlePlayerDeathEvent(s2c::CombatHandlePlayerDeathEvent::read(reader)?)),
             crate::enums::S2CMessage::QualitiesPrivateRemoveIntEvent => Ok(S2CMessage::QualitiesPrivateRemoveIntEvent(s2c::QualitiesPrivateRemoveIntEvent::read(reader)?)),
@@ -2520,7 +2526,6 @@ impl S2CMessage {
     pub fn queue(&self) -> Option<MessageQueue> {
         match self {
             S2CMessage::ItemServerSaysRemove(_) => Some(MessageQueue::UIQueue),
-            S2CMessage::CharacterServerSaysAttemptFailed(_) => Some(MessageQueue::UIQueue),
             S2CMessage::ItemUpdateStackSize(_) => Some(MessageQueue::UIQueue),
             S2CMessage::CombatHandlePlayerDeathEvent(_) => Some(MessageQueue::UIQueue),
             S2CMessage::QualitiesPrivateRemoveIntEvent(_) => Some(MessageQueue::UIQueue),
@@ -2621,11 +2626,6 @@ impl ACWritable for S2CMessage {
         match self {
             S2CMessage::ItemServerSaysRemove(msg) => {
                 write_u32(writer, crate::enums::S2CMessage::ItemServerSaysRemove as u32)?;
-                write_item(writer, msg)?;
-                Ok(())
-            }
-            S2CMessage::CharacterServerSaysAttemptFailed(msg) => {
-                write_u32(writer, crate::enums::S2CMessage::CharacterServerSaysAttemptFailed as u32)?;
                 write_item(writer, msg)?;
                 Ok(())
             }

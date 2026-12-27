@@ -1,5 +1,4 @@
 pub mod item_server_says_remove;
-pub mod character_server_says_attempt_failed;
 pub mod item_update_stack_size;
 pub mod combat_handle_player_death_event;
 pub mod qualities_private_remove_int_event;
@@ -92,7 +91,6 @@ pub mod ddd_interrogation_message;
 pub mod ddd_on_end_ddd;
 
 pub use item_server_says_remove::*;
-pub use character_server_says_attempt_failed::*;
 pub use item_update_stack_size::*;
 pub use combat_handle_player_death_event::*;
 pub use qualities_private_remove_int_event::*;
