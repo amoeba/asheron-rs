@@ -15,7 +15,7 @@ use super::*;
 #[allow(unused_imports)]
 use tracing::{span, Level};
 
-// Failure to give an item
+// Something that the player tried to do with an item failed, such as moving, wielding or giving it
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename = "Character_ServerSaysAttemptFailed")]
 pub struct CharacterServerSaysAttemptFailed {
