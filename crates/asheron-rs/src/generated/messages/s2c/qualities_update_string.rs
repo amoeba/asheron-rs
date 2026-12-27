@@ -21,10 +21,10 @@ use tracing::{span, Level};
 pub struct QualitiesUpdateString {
     #[serde(rename = "Sequence")]
     pub sequence: u8,
-    #[serde(rename = "ObjectId")]
-    pub object_id: ObjectId,
     #[serde(rename = "Key")]
     pub key: PropertyString,
+    #[serde(rename = "ObjectId")]
+    pub object_id: ObjectId,
     #[serde(rename = "Value")]
     pub value: String,
 }
@@ -43,14 +43,6 @@ impl crate::readers::ACDataType for QualitiesUpdateString {
         #[cfg(feature = "tracing")]
         drop(_field_span_sequence);
         #[cfg(feature = "tracing")]
-        let _field_span_object_id = {
-            let pos = reader.stream_position().unwrap_or(0);
-            tracing::span!(tracing::Level::TRACE, "field", name = "ObjectId", position = pos).entered()
-        };
-        let object_id = ObjectId::read(reader)?;
-        #[cfg(feature = "tracing")]
-        drop(_field_span_object_id);
-        #[cfg(feature = "tracing")]
         let _field_span_key = {
             let pos = reader.stream_position().unwrap_or(0);
             tracing::span!(tracing::Level::TRACE, "field", name = "Key", position = pos).entered()
@@ -58,6 +50,14 @@ impl crate::readers::ACDataType for QualitiesUpdateString {
         let key = PropertyString::try_from(read_u32(reader)?)?;
         #[cfg(feature = "tracing")]
         drop(_field_span_key);
+        #[cfg(feature = "tracing")]
+        let _field_span_object_id = {
+            let pos = reader.stream_position().unwrap_or(0);
+            tracing::span!(tracing::Level::TRACE, "field", name = "ObjectId", position = pos).entered()
+        };
+        let object_id = ObjectId::read(reader)?;
+        #[cfg(feature = "tracing")]
+        drop(_field_span_object_id);
         #[cfg(feature = "tracing")]
         let _field_span_alignment_marker_align_dword = {
             let pos = reader.stream_position().unwrap_or(0);
@@ -77,8 +77,8 @@ impl crate::readers::ACDataType for QualitiesUpdateString {
 
         Ok(Self {
             sequence,
-            object_id,
             key,
+            object_id,
             value,
         })
     }
@@ -90,8 +90,8 @@ impl crate::writers::ACWritable for QualitiesUpdateString {
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "QualitiesUpdateString").entered();
 
         write_u8(writer, self.sequence)?;
-        self.object_id.write(writer)?;
         write_u32(writer, self.key.clone() as u32)?;
+        self.object_id.write(writer)?;
         align_dword_write(writer)?;
         write_string(writer, &self.value)?;
         Ok(())
