@@ -6994,7 +6994,7 @@ impl std::fmt::Display for FellowUpdateType {
     }
 }
 
-/// Stage a contract is in.  Values 4+ appear to provide contract specific update messages
+/// Stage a contract is in. ContractTracker has a uint instead of this, as 4 or more is 4 + the progress
 #[repr(u32)]
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, TryFromPrimitive)]
 pub enum ContractStage {

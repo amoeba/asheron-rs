@@ -3747,11 +3747,11 @@ pub struct ContractTracker {
     #[serde(rename = "ContractId")]
     pub contract_id: ContractId,
     #[serde(rename = "ContractStage")]
-    pub contract_stage: ContractStage,
+    pub contract_stage: u32,
     #[serde(rename = "TimeWhenDone")]
-    pub time_when_done: i64,
+    pub time_when_done: f64,
     #[serde(rename = "TimeWhenRepeats")]
-    pub time_when_repeats: i64,
+    pub time_when_repeats: f64,
 }
 
 // Contains table of ContractTrackers
@@ -20414,7 +20414,7 @@ impl crate::readers::ACDataType for ContractTracker {
             let pos = reader.stream_position().unwrap_or(0);
             tracing::span!(tracing::Level::TRACE, "field", name = "ContractStage", position = pos).entered()
         };
-        let contract_stage = ContractStage::try_from(read_u32(reader)?)?;
+        let contract_stage = read_u32(reader)?;
         #[cfg(feature = "tracing")]
         drop(_field_span_contract_stage);
         #[cfg(feature = "tracing")]
@@ -20422,7 +20422,7 @@ impl crate::readers::ACDataType for ContractTracker {
             let pos = reader.stream_position().unwrap_or(0);
             tracing::span!(tracing::Level::TRACE, "field", name = "TimeWhenDone", position = pos).entered()
         };
-        let time_when_done = read_i64(reader)?;
+        let time_when_done = read_f64(reader)?;
         #[cfg(feature = "tracing")]
         drop(_field_span_time_when_done);
         #[cfg(feature = "tracing")]
@@ -20430,7 +20430,7 @@ impl crate::readers::ACDataType for ContractTracker {
             let pos = reader.stream_position().unwrap_or(0);
             tracing::span!(tracing::Level::TRACE, "field", name = "TimeWhenRepeats", position = pos).entered()
         };
-        let time_when_repeats = read_i64(reader)?;
+        let time_when_repeats = read_f64(reader)?;
         #[cfg(feature = "tracing")]
         drop(_field_span_time_when_repeats);
 
@@ -20451,9 +20451,9 @@ impl crate::writers::ACWritable for ContractTracker {
 
         write_u32(writer, self.version)?;
         write_u32(writer, self.contract_id.clone() as u32)?;
-        write_u32(writer, self.contract_stage.clone() as u32)?;
-        write_i64(writer, self.time_when_done)?;
-        write_i64(writer, self.time_when_repeats)?;
+        write_u32(writer, self.contract_stage)?;
+        write_f64(writer, self.time_when_done)?;
+        write_f64(writer, self.time_when_repeats)?;
         Ok(())
     }
 }
