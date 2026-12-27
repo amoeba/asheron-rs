@@ -1378,7 +1378,6 @@ pub enum GameEventMessage {
     HouseHouseStatus(gameevents::HouseHouseStatus),
     HouseUpdateRentTime(gameevents::HouseUpdateRentTime),
     HouseUpdateRentPayment(gameevents::HouseUpdateRentPayment),
-    HouseUpdateRestrictions(gameevents::HouseUpdateRestrictions),
     HouseUpdateHAR(gameevents::HouseUpdateHAR),
     HouseHouseTransaction(gameevents::HouseHouseTransaction),
     ItemQueryItemManaResponse(gameevents::ItemQueryItemManaResponse),
@@ -1489,7 +1488,6 @@ impl GameEventMessage {
             crate::enums::GameEvent::HouseHouseStatus => Ok(GameEventMessage::HouseHouseStatus(gameevents::HouseHouseStatus::read(reader)?)),
             crate::enums::GameEvent::HouseUpdateRentTime => Ok(GameEventMessage::HouseUpdateRentTime(gameevents::HouseUpdateRentTime::read(reader)?)),
             crate::enums::GameEvent::HouseUpdateRentPayment => Ok(GameEventMessage::HouseUpdateRentPayment(gameevents::HouseUpdateRentPayment::read(reader)?)),
-            crate::enums::GameEvent::HouseUpdateRestrictions => Ok(GameEventMessage::HouseUpdateRestrictions(gameevents::HouseUpdateRestrictions::read(reader)?)),
             crate::enums::GameEvent::HouseUpdateHAR => Ok(GameEventMessage::HouseUpdateHAR(gameevents::HouseUpdateHAR::read(reader)?)),
             crate::enums::GameEvent::HouseHouseTransaction => Ok(GameEventMessage::HouseHouseTransaction(gameevents::HouseHouseTransaction::read(reader)?)),
             crate::enums::GameEvent::ItemQueryItemManaResponse => Ok(GameEventMessage::ItemQueryItemManaResponse(gameevents::ItemQueryItemManaResponse::read(reader)?)),
@@ -1596,7 +1594,6 @@ impl GameEventMessage {
             GameEventMessage::HouseHouseStatus(_) => Some(MessageQueue::UIQueue),
             GameEventMessage::HouseUpdateRentTime(_) => Some(MessageQueue::UIQueue),
             GameEventMessage::HouseUpdateRentPayment(_) => Some(MessageQueue::UIQueue),
-            GameEventMessage::HouseUpdateRestrictions(_) => Some(MessageQueue::UIQueue),
             GameEventMessage::HouseUpdateHAR(_) => Some(MessageQueue::UIQueue),
             GameEventMessage::HouseHouseTransaction(_) => Some(MessageQueue::UIQueue),
             GameEventMessage::ItemQueryItemManaResponse(_) => Some(MessageQueue::UIQueue),
@@ -1942,11 +1939,6 @@ impl ACWritable for GameEventMessage {
             }
             GameEventMessage::HouseUpdateRentPayment(msg) => {
                 write_u32(writer, crate::enums::GameEvent::HouseUpdateRentPayment as u32)?;
-                write_item(writer, msg)?;
-                Ok(())
-            }
-            GameEventMessage::HouseUpdateRestrictions(msg) => {
-                write_u32(writer, crate::enums::GameEvent::HouseUpdateRestrictions as u32)?;
                 write_item(writer, msg)?;
                 Ok(())
             }
@@ -2335,6 +2327,7 @@ pub enum S2CMessage {
     QualitiesRemoveInstanceIdEvent(s2c::QualitiesRemoveInstanceIdEvent),
     QualitiesPrivateRemovePositionEvent(s2c::QualitiesPrivateRemovePositionEvent),
     QualitiesRemovePositionEvent(s2c::QualitiesRemovePositionEvent),
+    HouseUpdateRestrictions(s2c::HouseUpdateRestrictions),
     QualitiesPrivateRemoveInt64Event(s2c::QualitiesPrivateRemoveInt64Event),
     QualitiesRemoveInt64Event(s2c::QualitiesRemoveInt64Event),
     QualitiesPrivateUpdateInt(s2c::QualitiesPrivateUpdateInt),
@@ -2440,6 +2433,7 @@ impl S2CMessage {
             crate::enums::S2CMessage::QualitiesRemoveInstanceIdEvent => Ok(S2CMessage::QualitiesRemoveInstanceIdEvent(s2c::QualitiesRemoveInstanceIdEvent::read(reader)?)),
             crate::enums::S2CMessage::QualitiesPrivateRemovePositionEvent => Ok(S2CMessage::QualitiesPrivateRemovePositionEvent(s2c::QualitiesPrivateRemovePositionEvent::read(reader)?)),
             crate::enums::S2CMessage::QualitiesRemovePositionEvent => Ok(S2CMessage::QualitiesRemovePositionEvent(s2c::QualitiesRemovePositionEvent::read(reader)?)),
+            crate::enums::S2CMessage::HouseUpdateRestrictions => Ok(S2CMessage::HouseUpdateRestrictions(s2c::HouseUpdateRestrictions::read(reader)?)),
             crate::enums::S2CMessage::QualitiesPrivateRemoveInt64Event => Ok(S2CMessage::QualitiesPrivateRemoveInt64Event(s2c::QualitiesPrivateRemoveInt64Event::read(reader)?)),
             crate::enums::S2CMessage::QualitiesRemoveInt64Event => Ok(S2CMessage::QualitiesRemoveInt64Event(s2c::QualitiesRemoveInt64Event::read(reader)?)),
             crate::enums::S2CMessage::QualitiesPrivateUpdateInt => Ok(S2CMessage::QualitiesPrivateUpdateInt(s2c::QualitiesPrivateUpdateInt::read(reader)?)),
@@ -2542,6 +2536,7 @@ impl S2CMessage {
             S2CMessage::QualitiesRemoveInstanceIdEvent(_) => Some(MessageQueue::UIQueue),
             S2CMessage::QualitiesPrivateRemovePositionEvent(_) => Some(MessageQueue::UIQueue),
             S2CMessage::QualitiesRemovePositionEvent(_) => Some(MessageQueue::UIQueue),
+            S2CMessage::HouseUpdateRestrictions(_) => Some(MessageQueue::UIQueue),
             S2CMessage::QualitiesPrivateRemoveInt64Event(_) => Some(MessageQueue::UIQueue),
             S2CMessage::QualitiesRemoveInt64Event(_) => Some(MessageQueue::UIQueue),
             S2CMessage::QualitiesPrivateUpdateInt(_) => Some(MessageQueue::UIQueue),
@@ -2706,6 +2701,11 @@ impl ACWritable for S2CMessage {
             }
             S2CMessage::QualitiesRemovePositionEvent(msg) => {
                 write_u32(writer, crate::enums::S2CMessage::QualitiesRemovePositionEvent as u32)?;
+                write_item(writer, msg)?;
+                Ok(())
+            }
+            S2CMessage::HouseUpdateRestrictions(msg) => {
+                write_u32(writer, crate::enums::S2CMessage::HouseUpdateRestrictions as u32)?;
                 write_item(writer, msg)?;
                 Ok(())
             }
