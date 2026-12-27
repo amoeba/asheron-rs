@@ -1,6 +1,7 @@
 use std::io::{Read, Seek, SeekFrom};
 
 use crate::dat::reader::range_reader::RangeReaderSync;
+use crate::readers::read_bytes;
 
 pub struct SyncFileRangeReader<R> {
     reader: R,
@@ -28,9 +29,6 @@ where
         self.reader.seek(SeekFrom::Start(offset.into()))?;
 
         // Read exactly the requested bytes
-        let mut buffer = vec![0u8; length];
-        self.reader.read_exact(&mut buffer)?;
-
-        Ok(buffer)
+        Ok(read_bytes(&mut self.reader, length)?)
     }
 }

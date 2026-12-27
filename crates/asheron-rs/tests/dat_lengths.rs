@@ -1,0 +1,115 @@
+//! Tests that lengths in .dat files that are wrong are errors, instead of panics or
+//! allocations for data that isn't there
+
+use asheron_rs::dat::reader::dat_block_reader::DatBlockReader;
+use asheron_rs::dat::reader::sync_dat_file_reader::SyncDatFileReader;
+use asheron_rs::dat::reader::sync_file_reader::SyncFileRangeReader;
+use asheron_rs::dat::{DatFileRead, Texture};
+use std::io::{Cursor, ErrorKind};
+
+const BLOCK_SIZE: u32 = 16;
+
+/// Blocks of 12 bytes of data each, which start with the offset of the next one
+fn blocks(next_offsets: &[u32]) -> Vec<u8> {
+    let mut file = Vec::new();
+    for (index, next) in next_offsets.iter().enumerate() {
+        file.extend(next.to_le_bytes());
+        file.extend([index as u8; 12]);
+    }
+    file
+}
+
+/// Reads a file that starts at the first block, with each of the readers
+fn read(file: &[u8], size: u32, block_size: u32) -> Vec<Result<Vec<u8>, String>> {
+    let read_file = || {
+        SyncDatFileReader::new(size as usize, block_size as usize)?
+            .read_file(&mut SyncFileRangeReader::new(Cursor::new(file)), 0)
+    };
+    let results = [
+        DatBlockReader::read(&mut Cursor::new(file), 0, size, block_size),
+        read_file(),
+    ];
+    #[cfg(feature = "dat-tokio")]
+    let results = results
+        .into_iter()
+        .chain(read_async(file, size, block_size));
+    results
+        .into_iter()
+        .map(|result| result.map_err(|e| e.to_string()))
+        .collect()
+}
+
+#[cfg(feature = "dat-tokio")]
+fn read_async(
+    file: &[u8],
+    size: u32,
+    block_size: u32,
+) -> [Result<Vec<u8>, Box<dyn std::error::Error>>; 2] {
+    use asheron_rs::dat::reader::{DatFileReader, FileRangeReader};
+
+    let mut reader = FileRangeReader::new(futures::io::Cursor::new(file));
+    futures::executor::block_on(async {
+        let blocks = DatBlockReader::read_async(&mut reader, 0, size, block_size).await;
+        let file = match DatFileReader::new(size as usize, block_size as usize) {
+            Ok(mut file_reader) => file_reader.read_file(&mut reader, 0).await,
+            Err(e) => Err(e),
+        };
+        [blocks, file]
+    })
+}
+
+fn texture(length: i32, data: &[u8]) -> Vec<u8> {
+    // Unknown, width, height and PFID_A8R8G8B8
+    let mut file = [0, 1, 1, 21, length].map(i32::to_le_bytes).concat();
+    file.extend(data);
+    file
+}
+
+#[test]
+fn files_are_read_across_blocks() {
+    let file = blocks(&[32, 0, 16]);
+    let expected = [[0; 12], [2; 12], [1; 12]].concat();
+    for size in 1..=36 {
+        for result in read(&file, size, BLOCK_SIZE) {
+            assert_eq!(result.unwrap(), expected[..size as usize], "size {size}");
+        }
+    }
+}
+
+#[test]
+fn files_longer_than_their_blocks_are_errors() {
+    // The last block's next offset is 0, which is the first block here
+    for next_offsets in [&[16, 0][..], &[0], &[16, 16], &[16, 1000]] {
+        for result in read(&blocks(next_offsets), u32::MAX, BLOCK_SIZE) {
+            assert!(result.is_err());
+        }
+    }
+}
+
+#[test]
+fn blocks_without_room_for_data_are_errors() {
+    for block_size in 0..=4 {
+        for result in read(&blocks(&[16, 0]), 20, block_size) {
+            assert!(result.is_err());
+        }
+    }
+}
+
+#[test]
+fn blocks_longer_than_the_file_are_errors() {
+    for result in read(&blocks(&[16, 0]), u32::MAX - 4, u32::MAX) {
+        assert!(result.is_err());
+    }
+}
+
+#[test]
+fn texture_lengths_are_checked() {
+    let data = [1, 2, 3, 4];
+    let result = Texture::read(&mut &texture(4, &data)[..]).unwrap();
+    assert_eq!(result.data, data);
+
+    let error = Texture::read(&mut &texture(-1, &data)[..]).unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::InvalidData);
+    let error = Texture::read(&mut &texture(i32::MAX, &data)[..]).unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::UnexpectedEof);
+}

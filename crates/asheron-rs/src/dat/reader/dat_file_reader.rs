@@ -1,4 +1,7 @@
 #[cfg(feature = "dat-tokio")]
+use std::collections::HashSet;
+
+#[cfg(feature = "dat-tokio")]
 use crate::dat::reader::{range_reader::RangeReader, types::dat_block::DatBlock};
 
 /// The main API entry point for reading block-based files
@@ -13,8 +16,8 @@ pub struct DatFileReader {
 #[cfg(feature = "dat-tokio")]
 impl DatFileReader {
     pub fn new(size: usize, block_size: usize) -> Result<Self, Box<dyn std::error::Error>> {
-        if block_size < 4 {
-            return Err("block_size must be at least 4 bytes (for the pointer)".into());
+        if block_size <= 4 {
+            return Err("block_size must be more than 4 bytes (for the pointer)".into());
         }
         Ok(Self {
             size,
@@ -32,10 +35,15 @@ impl DatFileReader {
     where
         R: RangeReader,
     {
-        let mut buffer = Vec::with_capacity(self.size);
+        // Grows as blocks are read, because the size can't be trusted
+        let mut buffer = Vec::new();
         let mut next_address = start_offset;
+        let mut visited = HashSet::new();
 
         while self.left_to_read > 0 {
+            if !visited.insert(next_address) {
+                return Err("The file is longer than its blocks".into());
+            }
             let block = self.read_block(reader, next_address).await?;
             buffer.extend_from_slice(&block.data);
 

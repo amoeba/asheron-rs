@@ -1,11 +1,24 @@
 use byteorder::{LittleEndian, ReadBytesExt};
 use std::{
+    collections::HashSet,
     error::Error,
-    io::{Cursor, Read, Seek, SeekFrom, Write},
+    io::{Read, Seek, SeekFrom},
 };
 
 #[cfg(feature = "dat-tokio")]
 use crate::dat::reader::range_reader::RangeReader;
+use crate::readers::read_bytes;
+
+/// Size of the offset of the next block, at the start of each block
+const POINTER_SIZE: u32 = 4;
+
+/// Returns how many bytes of data each block has room for
+fn block_data_size(block_size: u32) -> Result<u32, Box<dyn Error>> {
+    match block_size.checked_sub(POINTER_SIZE) {
+        None | Some(0) => Err("block_size must be more than 4 bytes (for the pointer)".into()),
+        Some(size) => Ok(size),
+    }
+}
 
 #[derive(Debug)]
 pub struct DatBlockReader {}
@@ -17,27 +30,22 @@ impl DatBlockReader {
         size: u32,
         block_size: u32,
     ) -> Result<Vec<u8>, Box<dyn Error>> {
-        reader.seek(SeekFrom::Start(offset as u64))?;
-
-        let mut buffer = vec![0; size as usize];
-        let mut writer = Cursor::new(&mut buffer);
+        let block_data_size = block_data_size(block_size)?;
+        // Grows as blocks are read, because the size can't be trusted
+        let mut buffer = Vec::new();
         let mut left_to_read = size;
-        let mut next_address = reader.read_u32::<LittleEndian>()?;
+        let mut address = offset;
+        let mut visited = HashSet::new();
 
         while left_to_read > 0 {
-            if left_to_read < block_size {
-                let mut data: Vec<u8> = vec![0; left_to_read as usize];
-                reader.read_exact(&mut data)?;
-                writer.write_all(&data)?;
-                break;
-            } else {
-                let mut data: Vec<u8> = vec![0; (block_size as usize) - 4];
-                reader.read_exact(&mut data)?;
-                writer.write_all(&data)?;
-                reader.seek(SeekFrom::Start(next_address as u64))?;
-                next_address = reader.read_u32::<LittleEndian>()?;
-                left_to_read -= block_size - 4;
+            if !visited.insert(address) {
+                return Err("The file is longer than its blocks".into());
             }
+            reader.seek(SeekFrom::Start(address as u64))?;
+            address = reader.read_u32::<LittleEndian>()?;
+            let data_size = left_to_read.min(block_data_size);
+            buffer.extend(read_bytes(&mut *reader, data_size as usize)?);
+            left_to_read -= data_size;
         }
         Ok(buffer)
     }
@@ -49,38 +57,28 @@ impl DatBlockReader {
         size: u32,
         block_size: u32,
     ) -> Result<Vec<u8>, Box<dyn Error>> {
-        let mut buffer = vec![0; size as usize];
-        let mut writer = Cursor::new(&mut buffer);
+        let block_data_size = block_data_size(block_size)?;
+        // Grows as blocks are read, because the size can't be trusted
+        let mut buffer = Vec::new();
         let mut left_to_read = size;
-
-        // Read the first 4 bytes to get the next address
-        let first_chunk = reader.read_range(offset, 4).await?;
-        let mut cursor = Cursor::new(first_chunk);
-        let mut next_address = cursor.read_u32::<LittleEndian>()?;
-        let mut current_offset = offset;
+        let mut address = offset;
+        let mut visited = HashSet::new();
 
         while left_to_read > 0 {
-            if left_to_read < block_size {
-                // Read the remaining data
-                let data = reader
-                    .read_range(current_offset + 4, left_to_read as usize)
-                    .await?;
-                writer.write_all(&data)?;
-                break;
-            } else {
-                // Read the data part of this block (excluding the 4-byte pointer)
-                let data_size = (block_size as usize) - 4;
-                let data = reader.read_range(current_offset + 4, data_size).await?;
-                writer.write_all(&data)?;
-
-                // Move to the next block and read its pointer
-                current_offset = next_address;
-                let next_chunk = reader.read_range(current_offset, 4).await?;
-                let mut cursor = Cursor::new(next_chunk);
-                next_address = cursor.read_u32::<LittleEndian>()?;
-
-                left_to_read -= block_size - 4;
+            if !visited.insert(address) {
+                return Err("The file is longer than its blocks".into());
             }
+            let data_size = left_to_read.min(block_data_size);
+            let block = reader
+                .read_range(address, (POINTER_SIZE + data_size) as usize)
+                .await?;
+            let (next_address, data) = block
+                .split_first_chunk()
+                .filter(|(_, data)| data.len() == data_size as usize)
+                .ok_or("The block is shorter than expected")?;
+            address = u32::from_le_bytes(*next_address);
+            buffer.extend(data);
+            left_to_read -= data_size;
         }
         Ok(buffer)
     }

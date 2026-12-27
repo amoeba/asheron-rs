@@ -33,9 +33,16 @@ where
         // Seek to the position
         self.reader.seek(SeekFrom::Start(offset.into())).await?;
 
-        // Read exactly the requested bytes
-        let mut buffer = vec![0u8; length];
-        self.reader.read_exact(&mut buffer).await?;
+        // Read exactly the requested bytes. The buffer grows as they're read, because
+        // the length can't be trusted
+        let mut buffer = Vec::new();
+        (&mut self.reader)
+            .take(length as u64)
+            .read_to_end(&mut buffer)
+            .await?;
+        if buffer.len() < length {
+            return Err(std::io::Error::from(std::io::ErrorKind::UnexpectedEof).into());
+        }
 
         Ok(buffer)
     }
