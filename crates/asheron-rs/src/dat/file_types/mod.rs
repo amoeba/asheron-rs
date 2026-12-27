@@ -2,6 +2,7 @@ pub mod chargen;
 pub mod clothing_table;
 pub(crate) mod common;
 pub mod dat_file;
+pub mod env_cell;
 pub mod obj_desc;
 pub mod palette_set;
 pub mod spell_table;
@@ -16,6 +17,7 @@ pub use clothing_table::{
     ClothingTable,
 };
 pub use dat_file::{DatFile, DatFileRead};
+pub use env_cell::{CellFrame, CellPortal, EnvCell, StaticObject};
 pub use obj_desc::{AnimationPartChange, ObjDesc, SubPalette, TextureMapChange};
 pub use palette_set::PaletteSet;
 pub use spell_table::SpellTable;
