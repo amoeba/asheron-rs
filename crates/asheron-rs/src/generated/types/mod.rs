@@ -2616,7 +2616,7 @@ pub struct FriendData {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ItemProfileTypeNeg1 {
     #[serde(rename = "PackedAmount")]
-    pub packed_amount: u32,
+    pub packed_amount: i32,
     #[serde(rename = "ObjectId")]
     pub object_id: ObjectId,
     #[serde(rename = "WeenieDescription")]
@@ -2626,7 +2626,7 @@ pub struct ItemProfileTypeNeg1 {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ItemProfileType0 {
     #[serde(rename = "PackedAmount")]
-    pub packed_amount: u32,
+    pub packed_amount: i32,
     #[serde(rename = "ObjectId")]
     pub object_id: ObjectId,
 }
@@ -2634,7 +2634,7 @@ pub struct ItemProfileType0 {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ItemProfileType1 {
     #[serde(rename = "PackedAmount")]
-    pub packed_amount: u32,
+    pub packed_amount: i32,
     #[serde(rename = "ObjectId")]
     pub object_id: ObjectId,
     #[serde(rename = "OldWeenieDescription")]
@@ -14363,7 +14363,7 @@ impl crate::writers::ACWritable for FriendData {
 
 impl ItemProfileTypeNeg1 {
     #[allow(clippy::too_many_arguments)]
-    pub fn read(reader: &mut dyn ACReader, packed_amount: uint, object_id: ObjectId) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn read(reader: &mut dyn ACReader, packed_amount: int, object_id: ObjectId) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "ItemProfileTypeNeg1").entered();
 
@@ -14379,7 +14379,7 @@ impl ItemProfileTypeNeg1 {
 
 impl ItemProfileType0 {
     #[allow(clippy::too_many_arguments)]
-    pub fn read(_reader: &mut dyn ACReader, packed_amount: uint, object_id: ObjectId) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn read(_reader: &mut dyn ACReader, packed_amount: int, object_id: ObjectId) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "ItemProfileType0").entered();
 
@@ -14393,7 +14393,7 @@ impl ItemProfileType0 {
 
 impl ItemProfileType1 {
     #[allow(clippy::too_many_arguments)]
-    pub fn read(reader: &mut dyn ACReader, packed_amount: uint, object_id: ObjectId) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn read(reader: &mut dyn ACReader, packed_amount: int, object_id: ObjectId) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "ItemProfileType1").entered();
 
@@ -14412,10 +14412,10 @@ impl ItemProfile {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "ItemProfile").entered();
 
-        let packed_amount = read_u32(reader)?;
+        let packed_amount = read_i32(reader)?;
         #[allow(unused_variables)]
-        let amount = ((packed_amount as i32) << 8) >> 8;
-        let pwd_type = (packed_amount as i32) >> 24;
+        let amount = (packed_amount << 8) >> 8;
+        let pwd_type = packed_amount >> 24;
         let object_id = ObjectId::read(reader)?;
 
         match pwd_type {
@@ -14448,7 +14448,7 @@ impl ItemProfileTypeNeg1 {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "ItemProfileTypeNeg1").entered();
 
-        write_u32(writer, self.packed_amount)?;
+        write_i32(writer, self.packed_amount)?;
         self.object_id.write(writer)?;
         self.weenie_description.write(writer)?;
         Ok(())
@@ -14467,7 +14467,7 @@ impl ItemProfileType0 {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "ItemProfileType0").entered();
 
-        write_u32(writer, self.packed_amount)?;
+        write_i32(writer, self.packed_amount)?;
         self.object_id.write(writer)?;
         Ok(())
     }
@@ -14485,7 +14485,7 @@ impl ItemProfileType1 {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "ItemProfileType1").entered();
 
-        write_u32(writer, self.packed_amount)?;
+        write_i32(writer, self.packed_amount)?;
         self.object_id.write(writer)?;
         self.old_weenie_description.write(writer)?;
         Ok(())

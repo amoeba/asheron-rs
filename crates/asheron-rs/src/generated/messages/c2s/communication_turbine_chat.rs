@@ -18,8 +18,8 @@ use tracing::{span, Level};
 // Send or receive a message using Turbine Chat.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CommunicationTurbineChatType1 {
-    #[serde(rename = "MmessageSize")]
-    pub mmessage_size: u32,
+    #[serde(rename = "MessageSize")]
+    pub message_size: u32,
     #[serde(rename = "TargetType")]
     pub target_type: i32,
     #[serde(rename = "TargetId")]
@@ -62,8 +62,8 @@ pub enum CommunicationTurbineChatType1BlobDispatchTypeVariant {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CommunicationTurbineChatType3 {
-    #[serde(rename = "MmessageSize")]
-    pub mmessage_size: u32,
+    #[serde(rename = "MessageSize")]
+    pub message_size: u32,
     #[serde(rename = "TargetType")]
     pub target_type: i32,
     #[serde(rename = "TargetId")]
@@ -98,7 +98,7 @@ pub struct CommunicationTurbineChatType3BlobDispatchTypeVariantType2 {
     #[serde(rename = "HResult")]
     pub h_result: i32,
     #[serde(rename = "ChatType")]
-    pub chat_type: u32,
+    pub chat_type: ChatType,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -110,8 +110,8 @@ pub enum CommunicationTurbineChatType3BlobDispatchTypeVariant {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CommunicationTurbineChatType5 {
-    #[serde(rename = "MmessageSize")]
-    pub mmessage_size: u32,
+    #[serde(rename = "MessageSize")]
+    pub message_size: u32,
     #[serde(rename = "TargetType")]
     pub target_type: i32,
     #[serde(rename = "TargetId")]
@@ -171,14 +171,14 @@ pub enum CommunicationTurbineChat {
 
 impl CommunicationTurbineChatType1 {
     #[allow(clippy::too_many_arguments)]
-    pub fn read(reader: &mut dyn ACReader, mmessage_size: uint, blob_dispatch_type: uint, target_type: int, target_id: int, transport_type: int, transport_id: int, cookie: int, payload_size: uint) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn read(reader: &mut dyn ACReader, message_size: uint, blob_dispatch_type: uint, target_type: int, target_id: int, transport_type: int, transport_id: int, cookie: int, payload_size: uint) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "CommunicationTurbineChatType1").entered();
 
         let blob_dispatch_type = CommunicationTurbineChatType1BlobDispatchTypeVariant::read(reader, blob_dispatch_type)?;
 
         Ok(Self {
-            mmessage_size,
+            message_size,
             target_type,
             target_id,
             transport_type,
@@ -222,14 +222,14 @@ impl CommunicationTurbineChatType1BlobDispatchTypeVariant {
 
 impl CommunicationTurbineChatType3 {
     #[allow(clippy::too_many_arguments)]
-    pub fn read(reader: &mut dyn ACReader, mmessage_size: uint, blob_dispatch_type: uint, target_type: int, target_id: int, transport_type: int, transport_id: int, cookie: int, payload_size: uint) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn read(reader: &mut dyn ACReader, message_size: uint, blob_dispatch_type: uint, target_type: int, target_id: int, transport_type: int, transport_id: int, cookie: int, payload_size: uint) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "CommunicationTurbineChatType3").entered();
 
         let blob_dispatch_type = CommunicationTurbineChatType3BlobDispatchTypeVariant::read(reader, blob_dispatch_type)?;
 
         Ok(Self {
-            mmessage_size,
+            message_size,
             target_type,
             target_id,
             transport_type,
@@ -256,7 +256,7 @@ impl CommunicationTurbineChatType3BlobDispatchTypeVariant {
                 let extra_data_size = read_u32(reader)?;
                 let speaker_id = ObjectId::read(reader)?;
                 let h_result = read_i32(reader)?;
-                let chat_type = read_u32(reader)?;
+                let chat_type = ChatType::try_from(read_u32(reader)?)?;
                 Ok(Self::Type2(CommunicationTurbineChatType3BlobDispatchTypeVariantType2 {
                     context_id,
                     response_id,
@@ -277,14 +277,14 @@ impl CommunicationTurbineChatType3BlobDispatchTypeVariant {
 
 impl CommunicationTurbineChatType5 {
     #[allow(clippy::too_many_arguments)]
-    pub fn read(reader: &mut dyn ACReader, mmessage_size: uint, blob_dispatch_type: uint, target_type: int, target_id: int, transport_type: int, transport_id: int, cookie: int, payload_size: uint) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn read(reader: &mut dyn ACReader, message_size: uint, blob_dispatch_type: uint, target_type: int, target_id: int, transport_type: int, transport_id: int, cookie: int, payload_size: uint) -> Result<Self, Box<dyn std::error::Error>> {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "CommunicationTurbineChatType5").entered();
 
         let blob_dispatch_type = CommunicationTurbineChatType5BlobDispatchTypeVariant::read(reader, blob_dispatch_type)?;
 
         Ok(Self {
-            mmessage_size,
+            message_size,
             target_type,
             target_id,
             transport_type,
@@ -337,7 +337,7 @@ impl CommunicationTurbineChat {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "CommunicationTurbineChat").entered();
 
-        let mmessage_size = read_u32(reader)?;
+        let message_size = read_u32(reader)?;
         let type_ = TurbineChatType::try_from(read_u32(reader)?)?;
         let blob_dispatch_type = read_u32(reader)?;
         let target_type = read_i32(reader)?;
@@ -349,15 +349,15 @@ impl CommunicationTurbineChat {
 
         match type_ {
             TurbineChatType::ServerToClientMessage => {
-                let variant_struct = CommunicationTurbineChatType1::read(reader, mmessage_size, blob_dispatch_type, target_type, target_id, transport_type, transport_id, cookie, payload_size)?;
+                let variant_struct = CommunicationTurbineChatType1::read(reader, message_size, blob_dispatch_type, target_type, target_id, transport_type, transport_id, cookie, payload_size)?;
                 Ok(Self::Type1(variant_struct))
             },
             TurbineChatType::ClientToServerMessage => {
-                let variant_struct = CommunicationTurbineChatType3::read(reader, mmessage_size, blob_dispatch_type, target_type, target_id, transport_type, transport_id, cookie, payload_size)?;
+                let variant_struct = CommunicationTurbineChatType3::read(reader, message_size, blob_dispatch_type, target_type, target_id, transport_type, transport_id, cookie, payload_size)?;
                 Ok(Self::Type3(variant_struct))
             },
             TurbineChatType::AckClientToServerMessage => {
-                let variant_struct = CommunicationTurbineChatType5::read(reader, mmessage_size, blob_dispatch_type, target_type, target_id, transport_type, transport_id, cookie, payload_size)?;
+                let variant_struct = CommunicationTurbineChatType5::read(reader, message_size, blob_dispatch_type, target_type, target_id, transport_type, transport_id, cookie, payload_size)?;
                 Ok(Self::Type5(variant_struct))
             },
         }
@@ -376,7 +376,7 @@ impl CommunicationTurbineChatType1 {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "CommunicationTurbineChatType1").entered();
 
-        write_u32(writer, self.mmessage_size)?;
+        write_u32(writer, self.message_size)?;
         write_u32(writer, TurbineChatType::ServerToClientMessage as u32)?;
         // Write nested switch value
         match &self.blob_dispatch_type {
@@ -443,7 +443,7 @@ impl CommunicationTurbineChatType3 {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "CommunicationTurbineChatType3").entered();
 
-        write_u32(writer, self.mmessage_size)?;
+        write_u32(writer, self.message_size)?;
         write_u32(writer, TurbineChatType::ClientToServerMessage as u32)?;
         // Write nested switch value
         match &self.blob_dispatch_type {
@@ -466,7 +466,7 @@ impl CommunicationTurbineChatType3 {
                 write_u32(writer, variant_struct.extra_data_size)?;
                 variant_struct.speaker_id.write(writer)?;
                 write_i32(writer, variant_struct.h_result)?;
-                write_u32(writer, variant_struct.chat_type)?;
+                write_u32(writer, variant_struct.chat_type.clone() as u32)?;
             },
         }
         Ok(())
@@ -494,7 +494,7 @@ impl CommunicationTurbineChatType3BlobDispatchTypeVariant {
                 write_u32(writer, variant_struct.extra_data_size)?;
                 variant_struct.speaker_id.write(writer)?;
                 write_i32(writer, variant_struct.h_result)?;
-                write_u32(writer, variant_struct.chat_type)?;
+                write_u32(writer, variant_struct.chat_type.clone() as u32)?;
             },
         }
         Ok(())
@@ -514,7 +514,7 @@ impl CommunicationTurbineChatType5 {
         #[cfg(feature = "tracing")]
         let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "CommunicationTurbineChatType5").entered();
 
-        write_u32(writer, self.mmessage_size)?;
+        write_u32(writer, self.message_size)?;
         write_u32(writer, TurbineChatType::AckClientToServerMessage as u32)?;
         // Write nested switch value
         match &self.blob_dispatch_type {

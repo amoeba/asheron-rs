@@ -1,4 +1,4 @@
 [submodule "ACProtocol"]
 	path = ACProtocol
-	url = https://github.com/amoeba/ACProtocol
-	branch = overrides
+	url = https://github.com/ACClientLib/ACProtocol
+	branch = main
