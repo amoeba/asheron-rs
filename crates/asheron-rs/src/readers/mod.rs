@@ -22,12 +22,22 @@ fn initial_capacity(count: usize) -> usize {
     count.min(MAX_INITIAL_CAPACITY)
 }
 
+/// The most bytes to allocate before reading any of them, for the same reason
+const MAX_INITIAL_BYTES: usize = 64 * 1024;
+
+/// An empty buffer to read `len` bytes into, without trusting `len`
+///
+/// Most lengths fit in it, so the data can be read all at once.
+pub(crate) fn initial_buffer(len: usize) -> Vec<u8> {
+    Vec::with_capacity(len.min(MAX_INITIAL_BYTES))
+}
+
 /// Read exactly `len` bytes, without trusting `len` to be a sensible size
 ///
-/// Memory is only allocated for data that's really there, so a length that's
-/// too big is an `UnexpectedEof` error instead of a panic or an abort.
+/// Past [`MAX_INITIAL_BYTES`], memory is only allocated for data that's really
+/// there, so a length that's too big is an `UnexpectedEof` error instead of a panic or an abort.
 pub(crate) fn read_bytes<R: Read>(reader: R, len: usize) -> io::Result<Vec<u8>> {
-    let mut buf = Vec::new();
+    let mut buf = initial_buffer(len);
     reader.take(len as u64).read_to_end(&mut buf)?;
     if buf.len() < len {
         return Err(io::Error::new(
@@ -569,6 +579,20 @@ mod tests {
         assert!(read(&[0xFF, 0x7F, b'a'], read_string).is_err());
         assert!(read(&[0xFF, 0xFF, b'a', 0], read_wstring).is_err());
         assert!(read(&[0xFF; 32], |r| read_string32l(r, false)).is_err());
+    }
+
+    #[test]
+    fn bytes_are_read_all_at_once() {
+        struct CountReads(usize);
+        impl Read for CountReads {
+            fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+                self.0 += 1;
+                Ok(buf.len())
+            }
+        }
+        let mut reader = CountReads(0);
+        assert_eq!(read_bytes(&mut reader, 1024).unwrap().len(), 1024);
+        assert_eq!(reader.0, 1);
     }
 
     #[test]

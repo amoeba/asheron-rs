@@ -3,6 +3,8 @@ use futures::io::{AsyncRead, AsyncReadExt, AsyncSeek, AsyncSeekExt, SeekFrom};
 
 #[cfg(feature = "dat-tokio")]
 use crate::dat::reader::range_reader::RangeReader;
+#[cfg(feature = "dat-tokio")]
+use crate::readers::initial_buffer;
 
 /// File-based implementation of RangeReader using seek
 #[cfg(feature = "dat-tokio")]
@@ -33,9 +35,15 @@ where
         // Seek to the position
         self.reader.seek(SeekFrom::Start(offset.into())).await?;
 
-        // Read exactly the requested bytes
-        let mut buffer = vec![0u8; length];
-        self.reader.read_exact(&mut buffer).await?;
+        // Read exactly the requested bytes, without trusting the length
+        let mut buffer = initial_buffer(length);
+        (&mut self.reader)
+            .take(length as u64)
+            .read_to_end(&mut buffer)
+            .await?;
+        if buffer.len() < length {
+            return Err(std::io::Error::from(std::io::ErrorKind::UnexpectedEof).into());
+        }
 
         Ok(buffer)
     }

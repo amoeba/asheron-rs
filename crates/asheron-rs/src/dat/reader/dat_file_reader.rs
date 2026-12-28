@@ -1,5 +1,8 @@
 #[cfg(feature = "dat-tokio")]
-use crate::dat::reader::{range_reader::RangeReader, types::dat_block::DatBlock};
+use crate::dat::reader::{
+    range_reader::RangeReader,
+    types::dat_block::{BlockChain, DatBlock},
+};
 
 /// The main API entry point for reading block-based files
 #[cfg(feature = "dat-tokio")]
@@ -13,8 +16,8 @@ pub struct DatFileReader {
 #[cfg(feature = "dat-tokio")]
 impl DatFileReader {
     pub fn new(size: usize, block_size: usize) -> Result<Self, Box<dyn std::error::Error>> {
-        if block_size < 4 {
-            return Err("block_size must be at least 4 bytes (for the pointer)".into());
+        if block_size <= 4 {
+            return Err("block_size must be more than 4 bytes (for the pointer)".into());
         }
         Ok(Self {
             size,
@@ -32,10 +35,13 @@ impl DatFileReader {
     where
         R: RangeReader,
     {
-        let mut buffer = Vec::with_capacity(self.size);
+        // Grows as blocks are read, because the size can't be trusted
+        let mut buffer = Vec::new();
         let mut next_address = start_offset;
+        let mut chain = BlockChain::default();
 
         while self.left_to_read > 0 {
+            chain.visit(next_address)?;
             let block = self.read_block(reader, next_address).await?;
             buffer.extend_from_slice(&block.data);
 
@@ -62,14 +68,17 @@ impl DatFileReader {
         // Determine the size of the next read. This is either an entire block
         // when we have more than a block worth of data to read or whatever is
         // left to read (+ 4 bytes for the pointer).
-        let next_read_size = std::cmp::min(self.block_size, self.left_to_read + 4);
-        self.left_to_read -= next_read_size - 4;
+        let data_size = std::cmp::min(self.block_size - 4, self.left_to_read);
+        let next_read_size = data_size + 4;
+        self.left_to_read -= data_size;
 
         // Dispatch the read to the underlying read implementation
         let block_data = reader.read_range(offset, next_read_size).await?;
 
-        if block_data.len() < 4 {
-            return Err("Block too small to contain pointer".into());
+        // Readers can return less than they were asked for at the end of the .dat file.
+        // This also means there's always room for the pointer
+        if block_data.len() != next_read_size {
+            return Err("The block is shorter than expected".into());
         }
 
         // Create and return the DatBlock

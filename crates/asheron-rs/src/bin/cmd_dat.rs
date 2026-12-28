@@ -326,8 +326,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
             )?;
             let buf = reader
                 .read_file(&mut file_reader, found_file.file_offset)
-                .await
-                .unwrap();
+                .await?;
 
             println!("Total file buffer size: {} bytes", buf.len());
 

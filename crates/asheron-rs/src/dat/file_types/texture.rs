@@ -5,6 +5,7 @@ use num_traits::FromPrimitive;
 use std::io::{Error, ErrorKind, Read};
 
 use super::dat_file::DatFileRead;
+use crate::readers::read_bytes;
 
 #[cfg(feature = "dat-export")]
 use image::{DynamicImage, ImageBuffer, RgbaImage};
@@ -38,8 +39,13 @@ impl DatFileRead for Texture {
         let length = reader.read_i32::<LittleEndian>()?;
 
         // data
-        let mut data = vec![0u8; length as usize];
-        reader.read_exact(&mut data)?;
+        let data_length = usize::try_from(length).map_err(|_| {
+            Error::new(
+                ErrorKind::InvalidData,
+                format!("Invalid texture length: {length} (must be >= 0)"),
+            )
+        })?;
+        let data = read_bytes(&mut *reader, data_length)?;
 
         // default_palette_id
         let mut palette_id_bytes = [0u8; 4];

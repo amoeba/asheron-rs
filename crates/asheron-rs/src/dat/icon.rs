@@ -456,8 +456,14 @@ impl IconBuilder {
             file.seek(std::io::SeekFrom::Start(found_file.file_offset as u64))
                 .await?;
 
-            let mut buf = vec![0u8; found_file.file_size as usize];
-            file.read_exact(&mut buf).await?;
+            // Read the whole file, without trusting the size
+            let mut buf = crate::readers::initial_buffer(found_file.file_size as usize);
+            file.take(found_file.file_size as u64)
+                .read_to_end(&mut buf)
+                .await?;
+            if buf.len() < found_file.file_size as usize {
+                return Err(std::io::Error::from(std::io::ErrorKind::UnexpectedEof).into());
+            }
 
             let mut buf_reader = Cursor::new(buf);
             let outer_file: DatFile<Texture> = DatFile::read(&mut buf_reader)?;
