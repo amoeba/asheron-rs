@@ -439,9 +439,10 @@ impl IconBuilder {
         dat: &crate::dat::DatDatabase,
         dat_file_path: &str,
     ) -> Result<Icon, Box<dyn std::error::Error>> {
+        use crate::dat::reader::{DatFileReader, FileRangeReader};
         use crate::dat::{DatFile, find_file_by_id};
         use std::io::Cursor;
-        use tokio::io::{AsyncReadExt, AsyncSeekExt};
+        use tokio_util::compat::TokioAsyncReadCompatExt;
 
         // Helper to load a texture by ID
         async fn load_texture_by_id(
@@ -452,18 +453,14 @@ impl IconBuilder {
             let texture_id_str = format!("{:08X}", texture_id);
             let found_file = find_file_by_id(dat, &texture_id_str).await?;
 
-            let mut file = tokio::fs::File::open(dat_file_path).await?;
-            file.seek(std::io::SeekFrom::Start(found_file.file_offset as u64))
-                .await?;
-
-            // Read the whole file, without trusting the size
-            let mut buf = crate::readers::initial_buffer(found_file.file_size as usize);
-            file.take(found_file.file_size as u64)
-                .read_to_end(&mut buf)
-                .await?;
-            if buf.len() < found_file.file_size as usize {
-                return Err(std::io::Error::from(std::io::ErrorKind::UnexpectedEof).into());
-            }
+            let file = tokio::fs::File::open(dat_file_path).await?;
+            let mut range_reader = FileRangeReader::new(file.compat());
+            let buf = DatFileReader::new(
+                found_file.file_size as usize,
+                dat.header.block_size as usize,
+            )?
+            .read_file(&mut range_reader, found_file.file_offset)
+            .await?;
 
             let mut buf_reader = Cursor::new(buf);
             let outer_file: DatFile<Texture> = DatFile::read(&mut buf_reader)?;
