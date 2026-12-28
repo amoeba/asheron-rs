@@ -22,18 +22,22 @@ fn blocks(next_offsets: &[u32]) -> Vec<u8> {
 
 /// Reads a file that starts at the first block, with each of the readers
 fn read(file: &[u8], size: u32, block_size: u32) -> Vec<Result<Vec<u8>, String>> {
+    read_at(file, 0, size, block_size)
+}
+
+fn read_at(file: &[u8], offset: u32, size: u32, block_size: u32) -> Vec<Result<Vec<u8>, String>> {
     let read_file = || {
         SyncDatFileReader::new(size as usize, block_size as usize)?
-            .read_file(&mut SyncFileRangeReader::new(Cursor::new(file)), 0)
+            .read_file(&mut SyncFileRangeReader::new(Cursor::new(file)), offset)
     };
     let results = [
-        DatBlockReader::read(&mut Cursor::new(file), 0, size, block_size),
+        DatBlockReader::read(&mut Cursor::new(file), offset, size, block_size),
         read_file(),
     ];
     #[cfg(feature = "dat-tokio")]
     let results = results
         .into_iter()
-        .chain(read_async(file, size, block_size));
+        .chain(read_async(file, offset, size, block_size));
     results
         .into_iter()
         .map(|result| result.map_err(|e| e.to_string()))
@@ -43,6 +47,7 @@ fn read(file: &[u8], size: u32, block_size: u32) -> Vec<Result<Vec<u8>, String>>
 #[cfg(feature = "dat-tokio")]
 fn read_async(
     file: &[u8],
+    offset: u32,
     size: u32,
     block_size: u32,
 ) -> [Result<Vec<u8>, Box<dyn std::error::Error>>; 2] {
@@ -50,9 +55,9 @@ fn read_async(
 
     let mut reader = FileRangeReader::new(futures::io::Cursor::new(file));
     futures::executor::block_on(async {
-        let blocks = DatBlockReader::read_async(&mut reader, 0, size, block_size).await;
+        let blocks = DatBlockReader::read_async(&mut reader, offset, size, block_size).await;
         let file = match DatFileReader::new(size as usize, block_size as usize) {
-            Ok(mut file_reader) => file_reader.read_file(&mut reader, 0).await,
+            Ok(mut file_reader) => file_reader.read_file(&mut reader, offset).await,
             Err(e) => Err(e),
         };
         [blocks, file]
@@ -84,6 +89,18 @@ fn files_longer_than_their_blocks_are_errors() {
         for result in read(&blocks(next_offsets), u32::MAX, BLOCK_SIZE) {
             assert!(result.is_err());
         }
+    }
+}
+
+#[test]
+fn the_last_block_has_no_next_block() {
+    // The file is only the second block. Its next offset of 0 isn't the first block
+    let file = blocks(&[0, 0]);
+    for result in read_at(&file, 16, 12, BLOCK_SIZE) {
+        assert_eq!(result.unwrap(), [1; 12]);
+    }
+    for result in read_at(&file, 16, 13, BLOCK_SIZE) {
+        assert!(result.is_err());
     }
 }
 

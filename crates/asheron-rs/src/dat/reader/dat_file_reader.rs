@@ -1,8 +1,8 @@
 #[cfg(feature = "dat-tokio")]
-use std::collections::HashSet;
-
-#[cfg(feature = "dat-tokio")]
-use crate::dat::reader::{range_reader::RangeReader, types::dat_block::DatBlock};
+use crate::dat::reader::{
+    range_reader::RangeReader,
+    types::dat_block::{BlockChain, DatBlock},
+};
 
 /// The main API entry point for reading block-based files
 #[cfg(feature = "dat-tokio")]
@@ -38,12 +38,10 @@ impl DatFileReader {
         // Grows as blocks are read, because the size can't be trusted
         let mut buffer = Vec::new();
         let mut next_address = start_offset;
-        let mut visited = HashSet::new();
+        let mut chain = BlockChain::default();
 
         while self.left_to_read > 0 {
-            if !visited.insert(next_address) {
-                return Err("The file is longer than its blocks".into());
-            }
+            chain.visit(next_address)?;
             let block = self.read_block(reader, next_address).await?;
             buffer.extend_from_slice(&block.data);
 

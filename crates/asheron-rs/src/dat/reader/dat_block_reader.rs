@@ -1,12 +1,12 @@
 use byteorder::{LittleEndian, ReadBytesExt};
 use std::{
-    collections::HashSet,
     error::Error,
     io::{Read, Seek, SeekFrom},
 };
 
 #[cfg(feature = "dat-tokio")]
 use crate::dat::reader::range_reader::RangeReader;
+use crate::dat::reader::types::dat_block::BlockChain;
 use crate::readers::read_bytes;
 
 /// Size of the offset of the next block, at the start of each block
@@ -35,12 +35,10 @@ impl DatBlockReader {
         let mut buffer = Vec::new();
         let mut left_to_read = size;
         let mut address = offset;
-        let mut visited = HashSet::new();
+        let mut chain = BlockChain::default();
 
         while left_to_read > 0 {
-            if !visited.insert(address) {
-                return Err("The file is longer than its blocks".into());
-            }
+            chain.visit(address)?;
             reader.seek(SeekFrom::Start(address as u64))?;
             address = reader.read_u32::<LittleEndian>()?;
             let data_size = left_to_read.min(block_data_size);
@@ -62,12 +60,10 @@ impl DatBlockReader {
         let mut buffer = Vec::new();
         let mut left_to_read = size;
         let mut address = offset;
-        let mut visited = HashSet::new();
+        let mut chain = BlockChain::default();
 
         while left_to_read > 0 {
-            if !visited.insert(address) {
-                return Err("The file is longer than its blocks".into());
-            }
+            chain.visit(address)?;
             let data_size = left_to_read.min(block_data_size);
             let block = reader
                 .read_range(address, (POINTER_SIZE + data_size) as usize)
