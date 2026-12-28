@@ -5,8 +5,11 @@ use std::error::Error;
 use std::hash::Hash;
 
 pub mod alignment;
+mod hash_key;
 pub mod traits;
 pub use alignment::{align_dword_write, align_qword_write, align_word_write, align_write};
+pub use hash_key::{BUCKET_SIZES, HashKey};
+use hash_key::{in_bucket_order, phash_buckets};
 pub use traits::{ACWritable, ACWriter};
 
 /// Write an item of type T to the writer
@@ -385,7 +388,8 @@ pub fn write_packable_list<T: ACWritable>(
 }
 
 /// Write a PackableHashTable<K, V> with custom key and value writer functions
-/// Format: i16 count, i16 max_size, followed by count key-value pairs
+/// Format: i16 count, i16 max_size, followed by count key-value pairs,
+/// in the order of their buckets
 pub fn write_packable_hash_table_with<K, V>(
     writer: &mut dyn ACWriter,
     table: &PackableHashTable<K, V>,
@@ -393,12 +397,12 @@ pub fn write_packable_hash_table_with<K, V>(
     mut write_value: impl FnMut(&mut dyn ACWriter, &V) -> Result<(), Box<dyn Error>>,
 ) -> Result<(), Box<dyn Error>>
 where
-    K: Eq + Hash,
+    K: HashKey + Eq + Hash,
 {
     writer.write_all(&(table.count as i16).to_le_bytes())?;
     writer.write_all(&(table.max_size as i16).to_le_bytes())?;
 
-    for (key, value) in &table.table {
+    for (key, value) in in_bucket_order(&table.table, u32::from(table.max_size)) {
         write_key(writer, key)?;
         write_value(writer, value)?;
     }
@@ -406,15 +410,16 @@ where
 }
 
 /// Write a PackableHashTable<K, V> where K and V implement ACWritable
-/// Format: i16 count, i16 max_size, followed by count key-value pairs
-pub fn write_packable_hash_table<K: ACWritable + Eq + Hash, V: ACWritable>(
+/// Format: i16 count, i16 max_size, followed by count key-value pairs,
+/// in the order of their buckets
+pub fn write_packable_hash_table<K: ACWritable + HashKey + Eq + Hash, V: ACWritable>(
     writer: &mut dyn ACWriter,
     table: &PackableHashTable<K, V>,
 ) -> Result<(), Box<dyn Error>> {
     writer.write_all(&(table.count as i16).to_le_bytes())?;
     writer.write_all(&(table.max_size as i16).to_le_bytes())?;
 
-    for (key, value) in &table.table {
+    for (key, value) in in_bucket_order(&table.table, u32::from(table.max_size)) {
         write_item(writer, key)?;
         write_item(writer, value)?;
     }
@@ -422,7 +427,8 @@ pub fn write_packable_hash_table<K: ACWritable + Eq + Hash, V: ACWritable>(
 }
 
 /// Write a PHashTable<K, V> with custom key and value writer functions
-/// Format: u32 packed_size (with count in lower 24 bits), followed by count key-value pairs
+/// Format: u32 packed_size (count in the lower 24 bits, index in [`BUCKET_SIZES`] in
+/// the top byte), followed by count key-value pairs, in the order of their buckets
 pub fn write_phash_table_with<K, V>(
     writer: &mut dyn ACWriter,
     table: &PHashTable<K, V>,
@@ -430,40 +436,33 @@ pub fn write_phash_table_with<K, V>(
     mut write_value: impl FnMut(&mut dyn ACWriter, &V) -> Result<(), Box<dyn Error>>,
 ) -> Result<(), Box<dyn Error>>
 where
-    K: Eq + Hash,
+    K: HashKey + Eq + Hash,
 {
     writer.write_all(&table.packed_size.to_le_bytes())?;
 
     let count = (table.packed_size & 0xFFFFFF) as usize;
-    let mut written = 0;
-    for (key, value) in &table.table {
+    let entries = in_bucket_order(&table.table, phash_buckets(table.packed_size));
+    for (key, value) in entries.into_iter().take(count) {
         write_key(writer, key)?;
         write_value(writer, value)?;
-        written += 1;
-        if written >= count {
-            break;
-        }
     }
     Ok(())
 }
 
 /// Write a PHashTable<K, V> where K and V implement ACWritable
-/// Format: u32 packed_size (with count in lower 24 bits), followed by count key-value pairs
-pub fn write_phash_table<K: ACWritable + Eq + Hash, V: ACWritable>(
+/// Format: u32 packed_size (count in the lower 24 bits, index in [`BUCKET_SIZES`] in
+/// the top byte), followed by count key-value pairs, in the order of their buckets
+pub fn write_phash_table<K: ACWritable + HashKey + Eq + Hash, V: ACWritable>(
     writer: &mut dyn ACWriter,
     table: &PHashTable<K, V>,
 ) -> Result<(), Box<dyn Error>> {
     writer.write_all(&table.packed_size.to_le_bytes())?;
 
     let count = (table.packed_size & 0xFFFFFF) as usize;
-    let mut written = 0;
-    for (key, value) in &table.table {
+    let entries = in_bucket_order(&table.table, phash_buckets(table.packed_size));
+    for (key, value) in entries.into_iter().take(count) {
         write_item(writer, key)?;
         write_item(writer, value)?;
-        written += 1;
-        if written >= count {
-            break;
-        }
     }
     Ok(())
 }
@@ -830,6 +829,83 @@ mod tests {
 
         assert_eq!(original.packed_size, read_back.packed_size);
         assert_eq!(original.table, read_back.table);
+    }
+
+    fn packable_order<K, const N: usize>(max_size: u16, keys: [K; N]) -> Vec<K>
+    where
+        K: HashKey + ACWritable + crate::readers::ACDataType + Clone + Eq + Hash,
+    {
+        let table = PackableHashTable {
+            count: N as u16,
+            max_size,
+            table: keys.into_iter().map(|key| (key, 0u32)).collect(),
+        };
+        let mut buffer = Vec::new();
+        write_packable_hash_table(&mut Cursor::new(&mut buffer), &table).unwrap();
+        let mut cursor = Cursor::new(&buffer);
+        cursor.set_position(4);
+        (0..N)
+            .map(|_| {
+                let key = K::read(&mut cursor).unwrap();
+                read_u32(&mut cursor).unwrap();
+                key
+            })
+            .collect()
+    }
+
+    #[test]
+    fn packable_hash_tables_are_in_the_order_of_their_buckets() {
+        // 32 and 64 are in bucket 0, and 1 and 33 in bucket 1
+        for _ in 0..20 {
+            assert_eq!(
+                packable_order(32, [1u32, 64, 31, 33, 32]),
+                [64, 32, 33, 1, 31]
+            );
+        }
+    }
+
+    #[test]
+    fn packable_hash_tables_order_strings_by_the_clients_hash() {
+        // The locks of a fellowship on a retail server in January 2017
+        let locks = [
+            "AccessColosseum",
+            "AccessColosseumA",
+            "AccessColosseumB",
+            "FellowshipTest",
+        ]
+        .map(String::from);
+        for _ in 0..20 {
+            assert_eq!(packable_order(32, locks.clone()), locks);
+        }
+    }
+
+    #[test]
+    fn a_table_without_buckets_can_be_written() {
+        assert_eq!(packable_order(0, [1u32, 2]), [2, 1]);
+    }
+
+    #[test]
+    fn phash_tables_are_in_the_order_of_their_buckets() {
+        // Index 1 is 23 buckets, so 23 and 46 are in bucket 0. An index after
+        // the last one is the last one, like in the client.
+        for (index, order) in [(1, [46u32, 23, 1, 22]), (255, [1, 22, 23, 46])] {
+            for _ in 0..20 {
+                let table = PHashTable {
+                    packed_size: index << 24 | 4,
+                    table: [1u32, 22, 23, 46]
+                        .into_iter()
+                        .map(|key| (key, 0u32))
+                        .collect(),
+                };
+                let mut buffer = Vec::new();
+                write_phash_table(&mut Cursor::new(&mut buffer), &table).unwrap();
+                let keys: Vec<u32> = buffer[4..]
+                    .chunks(8)
+                    .map(|entry| u32::from_le_bytes(entry[..4].try_into().unwrap()))
+                    .collect();
+                assert_eq!(keys, order);
+            }
+        }
     }
 
     #[test]
