@@ -15,7 +15,7 @@ use super::*;
 #[allow(unused_imports)]
 use tracing::{span, Level};
 
-// Update Restrictions
+// Update Restrictions. Retail servers sent this as a message of its own, but ACE sends it as an event
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename = "House_UpdateRestrictions")]
 pub struct HouseUpdateRestrictions {
