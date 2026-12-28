@@ -151,8 +151,9 @@ fn blocks_cut_short_are_errors() {
     let mut file = blocks(&[16, 0]);
     file.truncate(27);
     let mut reader = ShortReader(file);
-    // The second block has 7 bytes of data left
-    for (size, is_ok) in [(19, true), (20, false)] {
+    // The second block has 7 bytes of data left. Sizes near the largest one shouldn't
+    // overflow, which sizes in .dat files can reach on 32-bit targets
+    for (size, is_ok) in [(19, true), (20, false), (usize::MAX, false)] {
         let mut file_reader = SyncDatFileReader::new(size, BLOCK_SIZE as usize).unwrap();
         let result = file_reader.read_file(&mut reader, 0);
         assert_eq!(result.is_ok(), is_ok, "size {size}");

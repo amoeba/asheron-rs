@@ -70,8 +70,9 @@ impl DatFileReader {
         // Determine the size of the next read. This is either an entire block
         // when we have more than a block worth of data to read or whatever is
         // left to read (+ 4 bytes for the pointer).
-        let next_read_size = std::cmp::min(self.block_size, self.left_to_read + 4);
-        self.left_to_read -= next_read_size - 4;
+        let data_size = std::cmp::min(self.block_size - 4, self.left_to_read);
+        let next_read_size = data_size + 4;
+        self.left_to_read -= data_size;
 
         // Dispatch the read to the underlying read implementation
         let block_data = reader.read_range(offset, next_read_size).await?;
