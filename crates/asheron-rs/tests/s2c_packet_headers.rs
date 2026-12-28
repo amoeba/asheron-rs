@@ -2,17 +2,28 @@
 //! retail servers in January 2017.
 
 use asheron_rs::enums::{GameMessageGroup, PacketHeaderFlags};
+use asheron_rs::network::packet_parser::FragmentAssembler;
 use asheron_rs::packets::s2c_packet::S2CPacket;
 use asheron_rs::readers::ACDataType;
 use asheron_rs::writers::ACWritable;
 use std::io::Cursor;
 
-/// Reads a packet, and checks that it uses all bytes and is written as it was.
-fn read(hex: &str) -> S2CPacket {
-    let bytes: Vec<u8> = (0..hex.len())
+/// Asks for a packet, and has a message without content.
+const REQUEST_WITH_MESSAGE: &str = concat!(
+    "bc01000006100008ebda30fe0b001d062200010001000000c20100002a0000001906",
+    "68c1010069c10b030100140000000900dff70000",
+);
+
+fn bytes(hex: &str) -> Vec<u8> {
+    (0..hex.len())
         .step_by(2)
         .map(|at| u8::from_str_radix(&hex[at..at + 2], 16).unwrap())
-        .collect();
+        .collect()
+}
+
+/// Reads a packet, and checks that it uses all bytes and is written as it was.
+fn read(hex: &str) -> S2CPacket {
+    let bytes = bytes(hex);
     let mut reader = Cursor::new(&bytes);
     let packet = S2CPacket::read(&mut reader).unwrap();
     assert_eq!(reader.position(), bytes.len() as u64, "not all was read");
@@ -68,13 +79,29 @@ fn the_server_switches() {
 
 #[test]
 fn fragments_come_after_the_other_headers() {
-    let packet = read(concat!(
-        "bc01000006100008ebda30fe0b001d062200010001000000c20100002a0000001906",
-        "68c1010069c10b030100140000000900dff70000",
-    ));
+    let packet = read(REQUEST_WITH_MESSAGE);
     assert_eq!(packet.retransmit_sequences.unwrap().list, [0x1C2]);
     assert_eq!(packet.flow.unwrap().bytes, 42);
     let fragments = packet.fragments.unwrap();
     assert_eq!(fragments.group, GameMessageGroup::UIQueue);
     assert_eq!(fragments.data, 0xF7DF_u32.to_le_bytes());
+}
+
+/// The assembler for captures reads the headers on its own.
+#[test]
+fn messages_are_found_after_both_lists() {
+    let request = bytes(REQUEST_WITH_MESSAGE);
+    // The same packet as a rejection, which looks the same except for the flag.
+    let mut rejection = request.clone();
+    rejection[5] = 0x20;
+    for packet in [request, rejection] {
+        let mut frame = vec![0; 42]; // Ethernet, IP and UDP
+        frame[14] = 0x45; // IPv4 with a 20-byte header
+        frame.extend(packet);
+        let messages = FragmentAssembler::new()
+            .parse_packet_payload(&frame)
+            .unwrap();
+        let opcodes: Vec<_> = messages.iter().map(|message| message.opcode).collect();
+        assert_eq!(opcodes, [0xF7DF]);
+    }
 }

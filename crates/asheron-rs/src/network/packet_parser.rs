@@ -235,6 +235,12 @@ impl FragmentAssembler {
                     reader.read_u32()?; // sequence id
                 }
             }
+            if header.flags.contains(PacketHeaderFlags::REJECT_RETRANSMIT) {
+                let num = reader.read_u32()?;
+                for _ in 0..num {
+                    reader.read_u32()?; // sequence id
+                }
+            }
             if header.flags.contains(PacketHeaderFlags::REFERRAL) {
                 reader.read_bytes(8)?; // Cookie (u64)
                 // SocketAddr: Family (i16), Port (u16), Address (4 bytes), Zero (8 bytes)
