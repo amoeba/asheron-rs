@@ -137,10 +137,10 @@ pub enum GameActionMessage {
     CharacterDisplayPlayerConsentList(gameactions::CharacterDisplayPlayerConsentList),
     CharacterRemoveFromPlayerConsentList(gameactions::CharacterRemoveFromPlayerConsentList),
     CharacterAddPlayerPermission(gameactions::CharacterAddPlayerPermission),
+    CharacterRemovePlayerPermission(gameactions::CharacterRemovePlayerPermission),
     HouseBuyHouse(gameactions::HouseBuyHouse),
     HouseQueryHouse(gameactions::HouseQueryHouse),
     HouseAbandonHouse(gameactions::HouseAbandonHouse),
-    CharacterRemovePlayerPermission(gameactions::CharacterRemovePlayerPermission),
     HouseRentHouse(gameactions::HouseRentHouse),
     CharacterSetDesiredComponentLevel(gameactions::CharacterSetDesiredComponentLevel),
     HouseAddPermanentGuest(gameactions::HouseAddPermanentGuest),
@@ -302,10 +302,10 @@ impl GameActionMessage {
             crate::enums::GameAction::CharacterDisplayPlayerConsentList => Ok(GameActionMessage::CharacterDisplayPlayerConsentList(gameactions::CharacterDisplayPlayerConsentList::read(reader)?)),
             crate::enums::GameAction::CharacterRemoveFromPlayerConsentList => Ok(GameActionMessage::CharacterRemoveFromPlayerConsentList(gameactions::CharacterRemoveFromPlayerConsentList::read(reader)?)),
             crate::enums::GameAction::CharacterAddPlayerPermission => Ok(GameActionMessage::CharacterAddPlayerPermission(gameactions::CharacterAddPlayerPermission::read(reader)?)),
+            crate::enums::GameAction::CharacterRemovePlayerPermission => Ok(GameActionMessage::CharacterRemovePlayerPermission(gameactions::CharacterRemovePlayerPermission::read(reader)?)),
             crate::enums::GameAction::HouseBuyHouse => Ok(GameActionMessage::HouseBuyHouse(gameactions::HouseBuyHouse::read(reader)?)),
             crate::enums::GameAction::HouseQueryHouse => Ok(GameActionMessage::HouseQueryHouse(gameactions::HouseQueryHouse::read(reader)?)),
             crate::enums::GameAction::HouseAbandonHouse => Ok(GameActionMessage::HouseAbandonHouse(gameactions::HouseAbandonHouse::read(reader)?)),
-            crate::enums::GameAction::CharacterRemovePlayerPermission => Ok(GameActionMessage::CharacterRemovePlayerPermission(gameactions::CharacterRemovePlayerPermission::read(reader)?)),
             crate::enums::GameAction::HouseRentHouse => Ok(GameActionMessage::HouseRentHouse(gameactions::HouseRentHouse::read(reader)?)),
             crate::enums::GameAction::CharacterSetDesiredComponentLevel => Ok(GameActionMessage::CharacterSetDesiredComponentLevel(gameactions::CharacterSetDesiredComponentLevel::read(reader)?)),
             crate::enums::GameAction::HouseAddPermanentGuest => Ok(GameActionMessage::HouseAddPermanentGuest(gameactions::HouseAddPermanentGuest::read(reader)?)),
@@ -463,10 +463,10 @@ impl GameActionMessage {
             GameActionMessage::CharacterDisplayPlayerConsentList(_) => Some(MessageQueue::Weenie),
             GameActionMessage::CharacterRemoveFromPlayerConsentList(_) => Some(MessageQueue::Weenie),
             GameActionMessage::CharacterAddPlayerPermission(_) => Some(MessageQueue::Weenie),
+            GameActionMessage::CharacterRemovePlayerPermission(_) => Some(MessageQueue::Weenie),
             GameActionMessage::HouseBuyHouse(_) => Some(MessageQueue::Weenie),
             GameActionMessage::HouseQueryHouse(_) => Some(MessageQueue::Weenie),
             GameActionMessage::HouseAbandonHouse(_) => Some(MessageQueue::Weenie),
-            GameActionMessage::CharacterRemovePlayerPermission(_) => Some(MessageQueue::Weenie),
             GameActionMessage::HouseRentHouse(_) => Some(MessageQueue::Weenie),
             GameActionMessage::CharacterSetDesiredComponentLevel(_) => Some(MessageQueue::Weenie),
             GameActionMessage::HouseAddPermanentGuest(_) => Some(MessageQueue::Weenie),
@@ -1006,6 +1006,11 @@ impl ACWritable for GameActionMessage {
                 write_item(writer, msg)?;
                 Ok(())
             }
+            GameActionMessage::CharacterRemovePlayerPermission(msg) => {
+                write_u32(writer, crate::enums::GameAction::CharacterRemovePlayerPermission as u32)?;
+                write_item(writer, msg)?;
+                Ok(())
+            }
             GameActionMessage::HouseBuyHouse(msg) => {
                 write_u32(writer, crate::enums::GameAction::HouseBuyHouse as u32)?;
                 write_item(writer, msg)?;
@@ -1018,11 +1023,6 @@ impl ACWritable for GameActionMessage {
             }
             GameActionMessage::HouseAbandonHouse(msg) => {
                 write_u32(writer, crate::enums::GameAction::HouseAbandonHouse as u32)?;
-                write_item(writer, msg)?;
-                Ok(())
-            }
-            GameActionMessage::CharacterRemovePlayerPermission(msg) => {
-                write_u32(writer, crate::enums::GameAction::CharacterRemovePlayerPermission as u32)?;
                 write_item(writer, msg)?;
                 Ok(())
             }
