@@ -229,12 +229,6 @@ impl FragmentAssembler {
                 reader.read_bytes(4)?; // Address (IPv4)
                 reader.read_bytes(8)?; // Zero padding
             }
-            if header.flags.contains(PacketHeaderFlags::REQUEST_RETRANSMIT) {
-                let num = reader.read_u32()?;
-                for _ in 0..num {
-                    reader.read_u32()?; // sequence id
-                }
-            }
             if header.flags.contains(PacketHeaderFlags::REFERRAL) {
                 reader.read_bytes(8)?; // Cookie (u64)
                 // SocketAddr: Family (i16), Port (u16), Address (4 bytes), Zero (8 bytes)
@@ -245,6 +239,18 @@ impl FragmentAssembler {
                 reader.read_u16()?; // IdServer
                 reader.read_u16()?; // Padding
                 reader.read_u32()?; // Unknown
+            }
+            if header.flags.contains(PacketHeaderFlags::REQUEST_RETRANSMIT) {
+                let num = reader.read_u32()?;
+                for _ in 0..num {
+                    reader.read_u32()?; // sequence id
+                }
+            }
+            if header.flags.contains(PacketHeaderFlags::REJECT_RETRANSMIT) {
+                let num = reader.read_u32()?;
+                for _ in 0..num {
+                    reader.read_u32()?; // sequence id
+                }
             }
             if header.flags.contains(PacketHeaderFlags::ACK_SEQUENCE) {
                 reader.read_u32()?; // sequence

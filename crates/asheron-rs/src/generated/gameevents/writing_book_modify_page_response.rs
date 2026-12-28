@@ -15,7 +15,7 @@ use super::*;
 #[allow(unused_imports)]
 use tracing::{span, Level};
 
-// Response to an attempt to change a page in a book.
+// Response to an attempt to change a page in a book. The client ignores this.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename = "Writing_BookModifyPageResponse")]
 pub struct WritingBookModifyPageResponse {
