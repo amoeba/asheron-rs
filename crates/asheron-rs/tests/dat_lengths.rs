@@ -2,6 +2,7 @@
 //! allocations for data that isn't there
 
 use asheron_rs::dat::reader::dat_block_reader::DatBlockReader;
+use asheron_rs::dat::reader::range_reader::RangeReaderSync;
 use asheron_rs::dat::reader::sync_dat_file_reader::SyncDatFileReader;
 use asheron_rs::dat::reader::sync_file_reader::SyncFileRangeReader;
 use asheron_rs::dat::{DatFileRead, Texture};
@@ -112,4 +113,59 @@ fn texture_lengths_are_checked() {
     assert_eq!(error.kind(), ErrorKind::InvalidData);
     let error = Texture::read(&mut &texture(i32::MAX, &data)[..]).unwrap_err();
     assert_eq!(error.kind(), ErrorKind::UnexpectedEof);
+}
+
+/// Returns fewer bytes than it's asked for at the end of the file, like an HTTP server
+struct ShortReader(Vec<u8>);
+
+impl ShortReader {
+    fn read(&self, offset: u32, length: usize) -> Vec<u8> {
+        let rest = self.0.iter().skip(offset as usize);
+        rest.take(length).copied().collect()
+    }
+}
+
+impl RangeReaderSync for ShortReader {
+    fn read_range(
+        &mut self,
+        offset: u32,
+        length: usize,
+    ) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+        Ok(self.read(offset, length))
+    }
+}
+
+#[cfg(feature = "dat-tokio")]
+impl asheron_rs::dat::reader::range_reader::RangeReader for ShortReader {
+    async fn read_range(
+        &mut self,
+        offset: u32,
+        length: usize,
+    ) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+        Ok(self.read(offset, length))
+    }
+}
+
+#[test]
+fn blocks_cut_short_are_errors() {
+    let mut file = blocks(&[16, 0]);
+    file.truncate(27);
+    let mut reader = ShortReader(file);
+    // The second block has 7 bytes of data left
+    for (size, is_ok) in [(19, true), (20, false)] {
+        let mut file_reader = SyncDatFileReader::new(size, BLOCK_SIZE as usize).unwrap();
+        let result = file_reader.read_file(&mut reader, 0);
+        assert_eq!(result.is_ok(), is_ok, "size {size}");
+
+        #[cfg(feature = "dat-tokio")]
+        futures::executor::block_on(async {
+            use asheron_rs::dat::reader::DatFileReader;
+
+            let mut file_reader = DatFileReader::new(size, BLOCK_SIZE as usize).unwrap();
+            let result = file_reader.read_file(&mut reader, 0).await;
+            assert_eq!(result.is_ok(), is_ok, "size {size}");
+            let result = DatBlockReader::read_async(&mut reader, 0, size as u32, BLOCK_SIZE).await;
+            assert_eq!(result.is_ok(), is_ok, "size {size}");
+        });
+    }
 }

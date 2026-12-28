@@ -76,8 +76,10 @@ impl DatFileReader {
         // Dispatch the read to the underlying read implementation
         let block_data = reader.read_range(offset, next_read_size).await?;
 
-        if block_data.len() < 4 {
-            return Err("Block too small to contain pointer".into());
+        // Readers can return less than they were asked for at the end of the .dat file.
+        // This also means there's always room for the pointer
+        if block_data.len() != next_read_size {
+            return Err("The block is shorter than expected".into());
         }
 
         // Create and return the DatBlock
