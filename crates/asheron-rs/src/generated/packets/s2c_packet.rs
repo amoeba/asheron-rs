@@ -35,16 +35,16 @@ pub struct S2CPacket {
     pub iteration: u16,
     #[serde(rename = "ServerSwitch", skip_serializing_if = "Option::is_none")]
     pub server_switch: Option<ServerSwitchHeader>,
+    #[serde(rename = "LogonServerAddr", skip_serializing_if = "Option::is_none")]
+    pub logon_server_addr: Option<SocketAddress>,
+    #[serde(rename = "Referral", skip_serializing_if = "Option::is_none")]
+    pub referral: Option<ReferralHeader>,
     #[serde(rename = "RetransmitSequences", skip_serializing_if = "Option::is_none")]
     pub retransmit_sequences: Option<PackableList<u32>>,
     #[serde(rename = "RejectSequences", skip_serializing_if = "Option::is_none")]
     pub reject_sequences: Option<PackableList<u32>>,
     #[serde(rename = "AckSequence", skip_serializing_if = "Option::is_none")]
     pub ack_sequence: Option<u32>,
-    #[serde(rename = "LogonServerAddr", skip_serializing_if = "Option::is_none")]
-    pub logon_server_addr: Option<SocketAddress>,
-    #[serde(rename = "Referral", skip_serializing_if = "Option::is_none")]
-    pub referral: Option<ReferralHeader>,
     #[serde(rename = "ConnectRequest", skip_serializing_if = "Option::is_none")]
     pub connect_request: Option<ConnectRequestHeader>,
     #[serde(rename = "NetError", skip_serializing_if = "Option::is_none")]
@@ -133,6 +133,28 @@ impl crate::readers::ACDataType for S2CPacket {
             #[cfg(feature = "tracing")]
             drop(_field_span_server_switch);
         }
+        let mut logon_server_addr = None;
+        if (flags.bits() & PacketHeaderFlags::LOGON_SERVER_ADDR.bits()) != 0 {
+            #[cfg(feature = "tracing")]
+            let _field_span_logon_server_addr = {
+                let pos = reader.stream_position().unwrap_or(0);
+                tracing::span!(tracing::Level::TRACE, "field", name = "LogonServerAddr", position = pos).entered()
+            };
+            logon_server_addr = Some(SocketAddress::read(reader)?);
+            #[cfg(feature = "tracing")]
+            drop(_field_span_logon_server_addr);
+        }
+        let mut referral = None;
+        if (flags.bits() & PacketHeaderFlags::REFERRAL.bits()) != 0 {
+            #[cfg(feature = "tracing")]
+            let _field_span_referral = {
+                let pos = reader.stream_position().unwrap_or(0);
+                tracing::span!(tracing::Level::TRACE, "field", name = "Referral", position = pos).entered()
+            };
+            referral = Some(ReferralHeader::read(reader)?);
+            #[cfg(feature = "tracing")]
+            drop(_field_span_referral);
+        }
         let mut retransmit_sequences = None;
         if (flags.bits() & PacketHeaderFlags::REQUEST_RETRANSMIT.bits()) != 0 {
             #[cfg(feature = "tracing")]
@@ -165,28 +187,6 @@ impl crate::readers::ACDataType for S2CPacket {
             ack_sequence = Some(read_u32(reader)?);
             #[cfg(feature = "tracing")]
             drop(_field_span_ack_sequence);
-        }
-        let mut logon_server_addr = None;
-        if (flags.bits() & PacketHeaderFlags::LOGON_SERVER_ADDR.bits()) != 0 {
-            #[cfg(feature = "tracing")]
-            let _field_span_logon_server_addr = {
-                let pos = reader.stream_position().unwrap_or(0);
-                tracing::span!(tracing::Level::TRACE, "field", name = "LogonServerAddr", position = pos).entered()
-            };
-            logon_server_addr = Some(SocketAddress::read(reader)?);
-            #[cfg(feature = "tracing")]
-            drop(_field_span_logon_server_addr);
-        }
-        let mut referral = None;
-        if (flags.bits() & PacketHeaderFlags::REFERRAL.bits()) != 0 {
-            #[cfg(feature = "tracing")]
-            let _field_span_referral = {
-                let pos = reader.stream_position().unwrap_or(0);
-                tracing::span!(tracing::Level::TRACE, "field", name = "Referral", position = pos).entered()
-            };
-            referral = Some(ReferralHeader::read(reader)?);
-            #[cfg(feature = "tracing")]
-            drop(_field_span_referral);
         }
         let mut connect_request = None;
         if (flags.bits() & PacketHeaderFlags::CONNECT_REQUEST.bits()) != 0 {
@@ -275,11 +275,11 @@ impl crate::readers::ACDataType for S2CPacket {
             size,
             iteration,
             server_switch,
+            logon_server_addr,
+            referral,
             retransmit_sequences,
             reject_sequences,
             ack_sequence,
-            logon_server_addr,
-            referral,
             connect_request,
             net_error,
             net_error_disconnect,
@@ -307,6 +307,14 @@ impl crate::writers::ACWritable for S2CPacket {
             && let Some(ref value) = self.server_switch {
                 value.write(writer)?;
             }
+        if (self.flags.bits() & PacketHeaderFlags::LOGON_SERVER_ADDR.bits()) != 0
+            && let Some(ref value) = self.logon_server_addr {
+                value.write(writer)?;
+            }
+        if (self.flags.bits() & PacketHeaderFlags::REFERRAL.bits()) != 0
+            && let Some(ref value) = self.referral {
+                value.write(writer)?;
+            }
         if (self.flags.bits() & PacketHeaderFlags::REQUEST_RETRANSMIT.bits()) != 0
             && let Some(ref value) = self.retransmit_sequences {
                 write_packable_list::<u32>(writer, value)?;
@@ -318,14 +326,6 @@ impl crate::writers::ACWritable for S2CPacket {
         if (self.flags.bits() & PacketHeaderFlags::ACK_SEQUENCE.bits()) != 0
             && let Some(ref value) = self.ack_sequence {
                 write_u32(writer, *value)?;
-            }
-        if (self.flags.bits() & PacketHeaderFlags::LOGON_SERVER_ADDR.bits()) != 0
-            && let Some(ref value) = self.logon_server_addr {
-                value.write(writer)?;
-            }
-        if (self.flags.bits() & PacketHeaderFlags::REFERRAL.bits()) != 0
-            && let Some(ref value) = self.referral {
-                value.write(writer)?;
             }
         if (self.flags.bits() & PacketHeaderFlags::CONNECT_REQUEST.bits()) != 0
             && let Some(ref value) = self.connect_request {

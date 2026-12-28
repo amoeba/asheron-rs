@@ -105,3 +105,59 @@ fn messages_are_found_after_both_lists() {
         assert_eq!(opcodes, [0xF7DF]);
     }
 }
+
+/// A `LogonServerAddr`, a `Referral`, both lists and an acknowledgment, then the
+/// message of `REQUEST_WITH_MESSAGE`. No capture has them together, so this packet
+/// is made up. The client of 2015 reads optional headers in the order of their flags.
+fn packet_with_addresses_and_lists() -> Vec<u8> {
+    let logon_server = "02002328010203040000000000000000";
+    let referral = concat!(
+        "8877665544332211",
+        "02002329050607080000000000000000",
+        "0b000000",
+        "00000000",
+    );
+    let lists = concat!("01000000c2010000", "01000000c3010000");
+    let acknowledgment = "2a000000";
+    let message = &REQUEST_WITH_MESSAGE[2 * (20 + 8 + 6)..];
+    let content = bytes(&[logon_server, referral, lists, acknowledgment, message].concat());
+    let flags = PacketHeaderFlags::LOGON_SERVER_ADDR
+        | PacketHeaderFlags::REFERRAL
+        | PacketHeaderFlags::REQUEST_RETRANSMIT
+        | PacketHeaderFlags::REJECT_RETRANSMIT
+        | PacketHeaderFlags::ACK_SEQUENCE
+        | PacketHeaderFlags::BLOB_FRAGMENTS;
+    let mut packet = bytes(&REQUEST_WITH_MESSAGE[..2 * 20]);
+    packet[4..8].copy_from_slice(&flags.bits().to_le_bytes());
+    packet[16..18].copy_from_slice(&(content.len() as u16).to_le_bytes());
+    packet.extend(content);
+    packet
+}
+
+#[test]
+fn addresses_come_before_the_lists() {
+    let bytes = packet_with_addresses_and_lists();
+    let hex: String = bytes.iter().map(|byte| format!("{byte:02x}")).collect();
+    let packet = read(&hex);
+    assert_eq!(packet.logon_server_addr.unwrap().port, 0x2823);
+    let referral = packet.referral.unwrap();
+    assert_eq!(referral.cookie, 0x1122_3344_5566_7788);
+    assert_eq!(referral.address.port, 0x2923);
+    assert_eq!(packet.retransmit_sequences.unwrap().list, [0x1C2]);
+    assert_eq!(packet.reject_sequences.unwrap().list, [0x1C3]);
+    assert_eq!(packet.ack_sequence, Some(42));
+    assert_eq!(packet.fragments.unwrap().data, 0xF7DF_u32.to_le_bytes());
+}
+
+/// The assembler for captures reads the headers on its own.
+#[test]
+fn messages_are_found_after_addresses_and_lists() {
+    let mut frame = vec![0; 42]; // Ethernet, IP and UDP
+    frame[14] = 0x45; // IPv4 with a 20-byte header
+    frame.extend(packet_with_addresses_and_lists());
+    let messages = FragmentAssembler::new()
+        .parse_packet_payload(&frame)
+        .unwrap();
+    let opcodes: Vec<_> = messages.iter().map(|message| message.opcode).collect();
+    assert_eq!(opcodes, [0xF7DF]);
+}
