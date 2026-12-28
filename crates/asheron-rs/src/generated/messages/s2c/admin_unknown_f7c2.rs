@@ -15,7 +15,7 @@ use super::*;
 #[allow(unused_imports)]
 use tracing::{span, Level};
 
-// Purpose unknown. First message from a new server after a referral, seen only around weekly maintenance shutdowns
+// Purpose unknown, so the name is made up. In captures, always the first message from a new server, and only around weekly maintenance
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename = "Admin_UnknownF7C2")]
 pub struct AdminUnknownF7C2 {
