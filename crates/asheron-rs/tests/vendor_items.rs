@@ -21,7 +21,7 @@ fn round_trip<T: ACDataType + ACWritable>(values: &[u32]) -> T {
     message
 }
 
-fn item(amount: u32, id: u32) -> ItemProfile {
+fn item(amount: i32, id: u32) -> ItemProfile {
     ItemProfile::Type0(ItemProfileType0 {
         packed_amount: amount,
         object_id: ObjectId(id),
@@ -60,6 +60,6 @@ fn items_for_sale_have_a_description() {
         panic!("expected an item with a description");
     };
     assert_eq!(reader.position(), bytes.len() as u64);
-    assert_eq!(item.packed_amount, 0xFFFF_FFFF);
+    assert_eq!(item.packed_amount, -1);
     assert_eq!(item.weenie_description.type_.bits(), 0x0800);
 }

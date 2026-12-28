@@ -2624,6 +2624,14 @@ pub struct ItemProfileTypeNeg1 {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ItemProfileType0 {
+    #[serde(rename = "PackedAmount")]
+    pub packed_amount: i32,
+    #[serde(rename = "ObjectId")]
+    pub object_id: ObjectId,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ItemProfileType1 {
     #[serde(rename = "PackedAmount")]
     pub packed_amount: i32,
@@ -2637,6 +2645,7 @@ pub struct ItemProfileType1 {
 #[serde(tag = "PwdType")]
 pub enum ItemProfile {
     TypeNeg1(ItemProfileTypeNeg1),
+    Type0(ItemProfileType0),
     Type1(ItemProfileType1),
 }
 
@@ -14368,6 +14377,20 @@ impl ItemProfileTypeNeg1 {
     }
 }
 
+impl ItemProfileType0 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn read(_reader: &mut dyn ACReader, packed_amount: int, object_id: ObjectId) -> Result<Self, Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "read", r#type = "ItemProfileType0").entered();
+
+
+        Ok(Self {
+            packed_amount,
+            object_id,
+        })
+    }
+}
+
 impl ItemProfileType1 {
     #[allow(clippy::too_many_arguments)]
     pub fn read(reader: &mut dyn ACReader, packed_amount: int, object_id: ObjectId) -> Result<Self, Box<dyn std::error::Error>> {
@@ -14399,6 +14422,10 @@ impl ItemProfile {
             -1 => {
                 let variant_struct = ItemProfileTypeNeg1::read(reader, packed_amount, object_id)?;
                 Ok(Self::TypeNeg1(variant_struct))
+            },
+            0x00 => {
+                let variant_struct = ItemProfileType0::read(reader, packed_amount, object_id)?;
+                Ok(Self::Type0(variant_struct))
             },
             0x01 => {
                 let variant_struct = ItemProfileType1::read(reader, packed_amount, object_id)?;
@@ -14434,6 +14461,24 @@ impl crate::writers::ACWritable for ItemProfileTypeNeg1 {
     }
 }
 
+impl ItemProfileType0 {
+    #[allow(clippy::too_many_arguments)]
+    pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        #[cfg(feature = "tracing")]
+        let _span = tracing::span!(tracing::Level::DEBUG, "write", r#type = "ItemProfileType0").entered();
+
+        write_i32(writer, self.packed_amount)?;
+        self.object_id.write(writer)?;
+        Ok(())
+    }
+}
+
+impl crate::writers::ACWritable for ItemProfileType0 {
+    fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
+        ItemProfileType0::write(self, writer)
+    }
+}
+
 impl ItemProfileType1 {
     #[allow(clippy::too_many_arguments)]
     pub fn write(&self, writer: &mut dyn ACWriter) -> Result<(), Box<dyn std::error::Error>> {
@@ -14462,6 +14507,9 @@ impl ItemProfile {
         match self {
             Self::TypeNeg1(variant_struct) => {
                 ItemProfileTypeNeg1::write(variant_struct, writer)?;
+            },
+            Self::Type0(variant_struct) => {
+                ItemProfileType0::write(variant_struct, writer)?;
             },
             Self::Type1(variant_struct) => {
                 ItemProfileType1::write(variant_struct, writer)?;
