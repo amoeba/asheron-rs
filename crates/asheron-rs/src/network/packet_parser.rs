@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::collections::btree_map::{BTreeMap, Entry};
 use std::io;
 
 use crate::readers::ACDataType;
@@ -10,6 +11,12 @@ use crate::enums::PacketHeaderFlags;
 
 /// Maximum size of a fragment chunk (in bytes)
 pub const FRAGMENT_CHUNK_SIZE: usize = 448;
+
+/// The most fragments to keep for messages that aren't complete
+///
+/// This is about 60 MB of data, and room for two of the longest messages. Past it,
+/// the messages that have waited longest for a fragment are dropped.
+const MAX_PENDING_FRAGMENTS: usize = 2 * u16::MAX as usize;
 
 /// Information about a fragment extracted from a packet
 #[derive(Debug, Clone)]
@@ -42,45 +49,95 @@ struct MessageKey {
 }
 
 /// A message that's still missing fragments
+#[derive(Default)]
 struct PendingMessage {
-    data: Vec<u8>,
-    received: Vec<bool>,
+    /// The data of the fragments that have arrived, by index
+    fragments: BTreeMap<u16, Vec<u8>>,
+    /// When its latest fragment arrived, as a key of [`PendingMessages::by_age`].
+    /// 0 before the first one
+    age: u64,
 }
 
 impl PendingMessage {
-    fn new(count: u16) -> Self {
-        Self {
-            data: vec![0; count as usize * FRAGMENT_CHUNK_SIZE],
-            received: vec![false; count as usize],
+    /// Joins the fragments, each starting at a multiple of [`FRAGMENT_CHUNK_SIZE`]
+    fn assemble(self) -> Vec<u8> {
+        let mut data = Vec::new();
+        for (index, fragment) in self.fragments {
+            // Only the last fragment should be shorter than a chunk
+            data.resize(index as usize * FRAGMENT_CHUNK_SIZE, 0);
+            data.extend(fragment);
         }
+        data
     }
+}
 
-    /// Adds a fragment's data, ignoring it if it doesn't fit in the message
-    fn add(&mut self, index: usize, data: &[u8]) {
-        let start = index * FRAGMENT_CHUNK_SIZE;
-        if let Some(received) = self.received.get_mut(index)
-            && let Some(chunk) = self.data.get_mut(start..start + data.len())
+/// The messages that are still missing fragments
+///
+/// Fragments say how many others to expect, but that can't be trusted. Memory is
+/// only allocated for the ones that arrive, and at most [`MAX_PENDING_FRAGMENTS`]
+/// are kept.
+#[derive(Default)]
+struct PendingMessages {
+    messages: HashMap<MessageKey, PendingMessage>,
+    /// The same messages, starting with the one that has waited longest for a fragment
+    by_age: BTreeMap<u64, MessageKey>,
+    /// How many fragments all of the messages have
+    fragments: usize,
+    latest_age: u64,
+}
+
+impl PendingMessages {
+    /// Adds a fragment, returning its message's data if that was the last one missing
+    ///
+    /// Fragments that don't fit in the message are ignored.
+    fn add(&mut self, key: MessageKey, index: u16, data: &[u8]) -> Option<Vec<u8>> {
+        if index >= key.count || data.len() > FRAGMENT_CHUNK_SIZE {
+            return None;
+        }
+
+        let message = self.messages.entry(key).or_default();
+        self.by_age.remove(&message.age);
+        self.latest_age += 1;
+        message.age = self.latest_age;
+        self.by_age.insert(message.age, key);
+
+        // If a fragment is repeated, the first one is kept
+        if let Entry::Vacant(entry) = message.fragments.entry(index) {
+            entry.insert(data.to_vec());
+            self.fragments += 1;
+        }
+        if message.fragments.len() == key.count as usize {
+            return self.remove(&key).map(PendingMessage::assemble);
+        }
+
+        // This message is the newest and fits by itself, so it's never dropped here
+        while self.fragments > MAX_PENDING_FRAGMENTS
+            && let Some((_, oldest)) = self.by_age.first_key_value()
         {
-            chunk.copy_from_slice(data);
-            *received = true;
+            let oldest = *oldest;
+            self.remove(&oldest);
         }
+        None
     }
 
-    fn is_complete(&self) -> bool {
-        self.received.iter().all(|&received| received)
+    fn remove(&mut self, key: &MessageKey) -> Option<PendingMessage> {
+        let message = self.messages.remove(key)?;
+        self.by_age.remove(&message.age);
+        self.fragments -= message.fragments.len();
+        Some(message)
     }
 }
 
 /// Parses packets and assembles fragments into complete messages
 pub struct FragmentAssembler {
-    pending_messages: HashMap<MessageKey, PendingMessage>,
+    pending: PendingMessages,
     next_message_id: u32,
 }
 
 impl FragmentAssembler {
     pub fn new() -> Self {
         Self {
-            pending_messages: HashMap::new(),
+            pending: PendingMessages::default(),
             next_message_id: 0,
         }
     }
@@ -312,42 +369,31 @@ impl FragmentAssembler {
 
         let data = reader.read_bytes(frag_length)?;
 
-        if index >= count {
-            return Ok(None);
-        }
         let key = MessageKey {
             stream,
             sequence,
             id,
             count,
         };
-        let message = self
-            .pending_messages
-            .entry(key)
-            .or_insert_with(|| PendingMessage::new(count));
-        message.add(index as usize, &data);
-
-        // Check if this completes the message
-        if message.is_complete() {
-            // Like C#, return the full buffer - message parsers are self-delimiting
-            let assembled_data = std::mem::take(&mut message.data);
-            self.pending_messages.remove(&key);
-
-            // Try to parse as a message
-            let msg_id = self.next_message_id;
-            self.next_message_id += 1;
-
-            let parsed_msg = RawMessage::from_fragment_with_iteration(
-                assembled_data,
-                sequence,
-                msg_id,
-                packet_iteration,
-                header_flags,
-            )?;
-            Ok(Some(parsed_msg))
-        } else {
-            Ok(None)
+        let Some(assembled_data) = self.pending.add(key, index, &data) else {
+            return Ok(None);
+        };
+        // Without an opcode, it isn't a message. An error would skip the rest of the packet
+        if assembled_data.len() < 4 {
+            return Ok(None);
         }
+
+        let msg_id = self.next_message_id;
+        self.next_message_id += 1;
+
+        RawMessage::from_fragment_with_iteration(
+            assembled_data,
+            sequence,
+            msg_id,
+            packet_iteration,
+            header_flags,
+        )
+        .map(Some)
     }
 
     /// Parse a single fragment from the reader
@@ -453,5 +499,118 @@ mod tests {
     fn ignores_fragments_past_the_end() {
         let mut assembler = FragmentAssembler::new();
         assert_eq!(assemble(&mut assembler, &packet(9000, 1, 2, [0; 4])), []);
+    }
+
+    /// A captured packet with one fragment, of a message with `count` fragments
+    fn packet_with_count(id: u32, count: u16, index: u16, data: &[u8]) -> Vec<u8> {
+        let mut packet = packet(9000, id, index, [0; 4]);
+        let size = 16 + data.len() as u16;
+        packet[58..60].copy_from_slice(&size.to_le_bytes());
+        packet[70..72].copy_from_slice(&count.to_le_bytes());
+        packet[72..74].copy_from_slice(&size.to_le_bytes());
+        packet.truncate(78);
+        packet.extend(data);
+        packet
+    }
+
+    #[test]
+    fn messages_have_the_length_that_was_sent() {
+        let mut assembler = FragmentAssembler::new();
+        let first = [1; FRAGMENT_CHUNK_SIZE];
+        // The last fragment can arrive first
+        let last = assembler.parse_packet_payload(&packet_with_count(1, 2, 1, &[2; 5]));
+        assert!(last.unwrap().is_empty());
+        let messages = assembler
+            .parse_packet_payload(&packet_with_count(1, 2, 0, &first))
+            .unwrap();
+        assert_eq!(messages.len(), 1);
+        assert_eq!(messages[0].data, [&first[..], &[2; 5]].concat());
+    }
+
+    #[test]
+    fn repeated_fragments_are_only_counted_once() {
+        let mut assembler = FragmentAssembler::new();
+        for _ in 0..2 {
+            assert_eq!(assemble(&mut assembler, &packet(9000, 1, 0, [1; 4])), []);
+        }
+        assert_eq!(assembler.pending.fragments, 1);
+        assert_eq!(
+            assemble(&mut assembler, &packet(9000, 1, 1, [2; 4])),
+            [(0x01010101, [2; 4])]
+        );
+        assert_eq!(assembler.pending.fragments, 0);
+        assert!(assembler.pending.messages.is_empty());
+        assert!(assembler.pending.by_age.is_empty());
+    }
+
+    #[test]
+    fn repeated_fragments_dont_replace_the_first() {
+        let mut assembler = FragmentAssembler::new();
+        assert_eq!(assemble(&mut assembler, &packet(9000, 1, 0, [1; 4])), []);
+        let empty = assembler.parse_packet_payload(&packet_with_count(1, 2, 0, &[]));
+        assert!(empty.unwrap().is_empty());
+        assert_eq!(
+            assemble(&mut assembler, &packet(9000, 1, 1, [2; 4])),
+            [(0x01010101, [2; 4])]
+        );
+    }
+
+    #[test]
+    fn messages_too_short_for_an_opcode_are_skipped() {
+        let mut assembler = FragmentAssembler::new();
+        // Both fragments are in one packet, and the second one is still read
+        let mut packet = packet_with_count(1, 1, 0, &[1; 2]);
+        let fragment = packet_with_count(2, 1, 0, &[2; 4])[62..].to_vec();
+        packet.extend(&fragment);
+        packet[58..60].copy_from_slice(&(18 + fragment.len() as u16).to_le_bytes());
+        let messages = assembler.parse_packet_payload(&packet).unwrap();
+        assert_eq!(messages.len(), 1);
+        assert_eq!(messages[0].data, [2; 4]);
+    }
+
+    fn key(id: u32) -> MessageKey {
+        MessageKey {
+            stream: Stream::default(),
+            sequence: 0,
+            id,
+            count: u16::MAX,
+        }
+    }
+
+    #[test]
+    fn only_keeps_so_many_fragments() {
+        let mut pending = PendingMessages::default();
+        for id in 0..MAX_PENDING_FRAGMENTS as u32 {
+            assert!(pending.add(key(id), 0, &[0]).is_none());
+        }
+        assert_eq!(pending.fragments, MAX_PENDING_FRAGMENTS);
+        assert_eq!(pending.by_age.len(), MAX_PENDING_FRAGMENTS);
+
+        // Message 0 was the first to start, but now message 1 has waited longest
+        pending.add(key(0), 1, &[0]);
+        assert_eq!(pending.fragments, MAX_PENDING_FRAGMENTS);
+        assert!(pending.messages.contains_key(&key(0)));
+        assert!(!pending.messages.contains_key(&key(1)));
+        assert!(pending.messages.contains_key(&key(2)));
+        assert_eq!(pending.messages.len(), pending.by_age.len());
+    }
+
+    #[test]
+    fn the_longest_message_fits() {
+        let mut pending = PendingMessages::default();
+        // Fill up with other messages, which make way for this one
+        for id in 1..=MAX_PENDING_FRAGMENTS as u32 {
+            pending.add(key(id), 0, &[0]);
+        }
+        let chunk = [7; FRAGMENT_CHUNK_SIZE];
+        for index in 0..u16::MAX - 1 {
+            assert!(pending.add(key(0), index, &chunk).is_none());
+        }
+        let data = pending.add(key(0), u16::MAX - 1, &[7]).unwrap();
+        assert_eq!(
+            data.len(),
+            (u16::MAX as usize - 1) * FRAGMENT_CHUNK_SIZE + 1
+        );
+        assert!(data.iter().all(|&byte| byte == 7));
     }
 }
