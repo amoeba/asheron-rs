@@ -50,7 +50,7 @@ pub struct C2SPacket {
     #[serde(rename = "CICMDCommand", skip_serializing_if = "Option::is_none")]
     pub cicmd_command: Option<CICMDCommandHeader>,
     #[serde(rename = "Time", skip_serializing_if = "Option::is_none")]
-    pub time: Option<u64>,
+    pub time: Option<f64>,
     #[serde(rename = "EchoTime", skip_serializing_if = "Option::is_none")]
     pub echo_time: Option<f32>,
     #[serde(rename = "Flow", skip_serializing_if = "Option::is_none")]
@@ -215,7 +215,7 @@ impl crate::readers::ACDataType for C2SPacket {
                 let pos = reader.stream_position().unwrap_or(0);
                 tracing::span!(tracing::Level::TRACE, "field", name = "Time", position = pos).entered()
             };
-            time = Some(read_u64(reader)?);
+            time = Some(read_f64(reader)?);
             #[cfg(feature = "tracing")]
             drop(_field_span_time);
         }
@@ -323,7 +323,7 @@ impl crate::writers::ACWritable for C2SPacket {
             }
         if (self.flags.bits() & PacketHeaderFlags::TIME_SYNC.bits()) != 0
             && let Some(ref value) = self.time {
-                write_u64(writer, *value)?;
+                write_f64(writer, *value)?;
             }
         if (self.flags.bits() & PacketHeaderFlags::ECHO_REQUEST.bits()) != 0
             && let Some(ref value) = self.echo_time {
