@@ -564,4 +564,42 @@ mod tests {
             generate_subfield_value(&fields.common_fields[0].subfields[0], &fields.common_fields);
         assert_eq!(value, "((dead as i32) & 0xdead) >> 8");
     }
+
+    fn subfield_value(subfield_type: &str, value: &str) -> String {
+        let fields = parse_fields(&format!(
+            r#"<field type="ushort" name="Size">
+                <subfield type="{subfield_type}" name="BodySize" value="{value}" />
+            </field>
+            <field type="ushort" name="Extra" />"#
+        ));
+        generate_subfield_value(&fields.common_fields[0].subfields[0], &fields.common_fields)
+    }
+
+    /// The field comes from the data being read, so it can be too small
+    #[test]
+    fn subfields_that_subtract_return_an_error_instead_of_overflowing() {
+        let checked =
+            r#"size.checked_sub(16).ok_or_else(|| format!("Size - 16 with a Size of {size}"))?"#;
+        for value in ["Size - 16", "Size-16"] {
+            assert_eq!(subfield_value("ushort", value), checked);
+        }
+        assert_eq!(
+            subfield_value("uint", "Size - 16"),
+            format!("({checked}) as u32")
+        );
+    }
+
+    #[test]
+    fn other_subtractions_in_subfields_are_rejected() {
+        for value in [
+            "Size - Extra",
+            "Size - 16 - 1",
+            "(Size - 16) &amp; 0xF",
+            "16 - Size",
+        ] {
+            let result = std::panic::catch_unwind(|| subfield_value("ushort", value));
+            let error = result.expect_err(value).downcast::<String>().unwrap();
+            assert!(error.contains("Unsupported subfield value"), "{error}");
+        }
+    }
 }

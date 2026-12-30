@@ -4,7 +4,7 @@ use crate::{
 };
 
 /// Check if a token is a numeric literal (integer, float, or hex)
-fn is_numeric_literal(token: &str) -> bool {
+pub(super) fn is_numeric_literal(token: &str) -> bool {
     if token.is_empty() {
         return false;
     }

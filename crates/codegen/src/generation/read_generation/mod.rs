@@ -7,6 +7,7 @@ pub use collection_readers::{
     generate_hashmap_read_with_length, generate_packable_hash_table_read,
     generate_packable_list_read, generate_phash_table_read, generate_vec_read_with_length,
 };
+use expression_readers::is_numeric_literal;
 pub use expression_readers::{
     convert_condition_expression, convert_expression, convert_length_expression,
 };
@@ -110,9 +111,39 @@ fn subfield_source<'a>(value_expression: &str, all_fields: &'a [Field]) -> Optio
     }
 }
 
+/// Convert a subfield's value to Rust code, using `format_name` for each name in it.
+///
+/// A subtraction returns an error from the reader if the field is too small, since
+/// it comes from the data being read. Only `Field - number` is supported. Any other
+/// subtraction panics rather than generating code that could overflow.
+///
+/// The other operators in use, shifts by a constant and `&`, can't overflow.
+fn convert_subfield_expression(
+    expr: &str,
+    all_fields: &[Field],
+    format_name: impl Fn(&str, &str) -> String,
+) -> String {
+    let Some((left, right)) = expr.split_once('-') else {
+        return convert_expression(expr, all_fields, format_name);
+    };
+    let (left, right) = (left.trim(), right.trim());
+    let field = all_fields.iter().find(|field| field.name == left);
+    let (Some(field), true) = (field, is_numeric_literal(right)) else {
+        panic!("Unsupported subfield value: {expr} (subtraction must be `Field - number`)");
+    };
+    let rust_name = safe_identifier(&field.name, IdentifierType::Field).name;
+    let value = format_name(left, &rust_name);
+    format!(
+        r#"{value}.checked_sub({right}).ok_or_else(|| format!("{left} - {right} with a {left} of {{{rust_name}}}"))?"#
+    )
+}
+
 /// Generate the expression for a subfield's value, in the subfield's own type
 pub fn generate_subfield_value(subfield: &Subfield, all_fields: &[Field]) -> String {
-    let expression = convert_condition_expression(&subfield.value_expression, all_fields);
+    let expression =
+        convert_subfield_expression(&subfield.value_expression, all_fields, |_, rust_name| {
+            rust_name.to_string()
+        });
     let rust_type = get_rust_type(&subfield.field_type);
 
     if let Some(source) = subfield_source(&subfield.value_expression, all_fields) {
@@ -126,7 +157,7 @@ pub fn generate_subfield_value(subfield: &Subfield, all_fields: &[Field]) -> Str
             ("u8", "i8") | ("u16", "i16") | ("u32", "i32") | ("u64", "i64")
         ) {
             // Convert it first, so that shifting right keeps the sign
-            return convert_expression(
+            return convert_subfield_expression(
                 &subfield.value_expression,
                 all_fields,
                 |name, rust_name| {
