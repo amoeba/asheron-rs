@@ -12245,7 +12245,7 @@ impl crate::readers::ACDataType for BlobFragments {
         let size = read_u16(reader)?;
         #[cfg(feature = "tracing")]
         drop(_field_span_size);
-        let body_size = size - 16;
+        let body_size = size.checked_sub(16).ok_or_else(|| format!("Size - 16 with a Size of {size}"))?;
         #[cfg(feature = "tracing")]
         let _field_span_index = {
             let pos = reader.stream_position().unwrap_or(0);

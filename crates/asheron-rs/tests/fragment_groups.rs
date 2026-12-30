@@ -3,6 +3,7 @@ use std::io::Cursor;
 use asheron_rs::enums::GameMessageGroup;
 use asheron_rs::message::S2CMessage;
 use asheron_rs::packets::c2s_packet::C2SPacket;
+use asheron_rs::packets::s2c_packet::S2CPacket;
 use asheron_rs::readers::ACDataType;
 
 fn packet_in_group(group: u16, opcode: u32) -> Vec<u8> {
@@ -50,4 +51,26 @@ fn parses_retail_unknown_f7c2() {
     let bytes = [0xC2, 0xF7, 0, 0, 1, 0, 0, 0];
     let message = S2CMessage::read(&mut Cursor::new(bytes)).unwrap();
     assert!(matches!(message, S2CMessage::AdminUnknownF7C2(_)));
+}
+
+/// The size includes the 16 bytes of the fragment's own header.
+#[test]
+fn fragments_that_are_smaller_than_their_header_are_errors() {
+    let mut packet = packet_in_group(0x4, 0x0000_f7c8);
+    for size in 0..16u16 {
+        packet[34..36].copy_from_slice(&size.to_le_bytes());
+        let errors = [
+            C2SPacket::read(&mut Cursor::new(&packet)).unwrap_err(),
+            S2CPacket::read(&mut Cursor::new(&packet)).unwrap_err(),
+        ];
+        for error in errors {
+            assert_eq!(
+                error.to_string(),
+                format!("Size - 16 with a Size of {size}")
+            );
+        }
+    }
+    packet[34..36].copy_from_slice(&16u16.to_le_bytes());
+    let parsed = S2CPacket::read(&mut Cursor::new(&packet)).unwrap();
+    assert!(parsed.fragments.unwrap().data.is_empty());
 }
